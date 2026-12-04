@@ -231,6 +231,7 @@ func main() {
 			protected.Delete("/feedback/{id}", feedbackHandler.Delete)
 			protected.With(writeLimit).Post("/map/missing", mapCoverageHandler.ReportMissing)
 			protected.Get("/map/missing", mapCoverageHandler.ListMissing)
+			protected.Delete("/map/missing/{id}", mapCoverageHandler.DeleteMissing)
 			protected.Get("/map/sources", mapCoverageHandler.ListSources)
 			protected.Post("/map/sources", mapCoverageHandler.CreateSource)
 			protected.Put("/map/sources/{id}", mapCoverageHandler.UpdateSource)

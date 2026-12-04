@@ -1,11 +1,12 @@
 import { api } from './person';
 
-/** A 1° × 1° area people viewed outside all our map files (shown with OpenStreetMap). */
+/** A city people viewed outside all our map files (shown with OpenStreetMap); one row per city. */
 export interface MapMissingArea {
-  cell_lat: number;
-  cell_lng: number;
+  id: string;
   /** ISO country code from the phone's geocoder ("IT"); empty when unknown. */
   country: string;
+  /** The country's nearest city of 100,000+; empty when the country is unknown or has none. */
+  city: string;
   hits: number;
   first_seen: string;
   last_seen: string;
@@ -62,6 +63,10 @@ export type MapSourceInput = Pick<MapSource, 'name' | 'url' | 'version' | 'activ
 export async function listMissingMapAreas(): Promise<MapMissingArea[]> {
   const { data } = await api.get<MapMissingArea[]>('/map/missing');
   return data ?? [];
+}
+
+export async function deleteMissingMapArea(id: string): Promise<void> {
+  await api.delete(`/map/missing/${id}`);
 }
 
 export async function listMapSources(): Promise<MapSource[]> {

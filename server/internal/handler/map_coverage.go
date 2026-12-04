@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"log"
-	"math"
 	"net/http"
 	"strings"
 	"sync"
@@ -57,9 +56,30 @@ func (h *MapCoverageHandler) ReportMissing(w http.ResponseWriter, r *http.Reques
 	if len(country) > 64 {
 		country = country[:64]
 	}
-	if err := h.repo.RecordMissing(r.Context(), int(math.Floor(req.Lat)), int(math.Floor(req.Lng)), country); err != nil {
+	// Counted under the country's nearest big city, so one city is one request however often it is viewed.
+	city, _ := mapbuild.NearestCity(country, req.Lat, req.Lng)
+	if err := h.repo.RecordMissing(r.Context(), country, city.Name); err != nil {
 		log.Printf("report missing map area error: %v", err)
 		writeError(w, http.StatusInternalServerError, "failed to record map area")
+		return
+	}
+	writeNoContent(w)
+}
+
+// DeleteMissing removes a city's request (admin console).
+func (h *MapCoverageHandler) DeleteMissing(w http.ResponseWriter, r *http.Request) {
+	if !IsAdmin(r) {
+		writeError(w, http.StatusForbidden, "admin access required")
+		return
+	}
+	id, err := uuid.Parse(chi.URLParam(r, "id"))
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "invalid request ID")
+		return
+	}
+	if err := h.repo.DeleteMissing(r.Context(), id); err != nil {
+		log.Printf("delete missing map area error: %v", err)
+		writeError(w, http.StatusInternalServerError, "failed to delete map request")
 		return
 	}
 	writeNoContent(w)

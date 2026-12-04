@@ -114,7 +114,8 @@ type FeedbackRepository interface {
 }
 
 type MapCoverageRepository interface {
-	RecordMissing(ctx context.Context, cellLat, cellLng int, country string) error
+	RecordMissing(ctx context.Context, country, city string) error
+	DeleteMissing(ctx context.Context, id uuid.UUID) error
 	ListMissing(ctx context.Context) ([]model.MapMissingArea, error)
 	ListSources(ctx context.Context) ([]model.MapSource, error)
 	ListAppMaps(ctx context.Context) ([]model.MapSource, error)

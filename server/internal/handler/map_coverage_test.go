@@ -5,6 +5,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"testing"
 
 	"github.com/go-chi/chi/v5"
@@ -16,26 +17,31 @@ import (
 )
 
 type mockMapCoverageRepo struct {
-	recorded  [][2]int
+	recorded  [][2]string
 	countries []string
 	created   []model.SaveMapSourceRequest
 	sources   []model.MapSource
 	// source is what GetSource returns; nil means not found
-	source   *model.MapSource
-	updated  int
-	deleted  int
-	started  []model.NewMapBuild
-	marked   int
-	finished chan int64
+	source         *model.MapSource
+	updated        int
+	deleted        int
+	deletedMissing int
+	started        []model.NewMapBuild
+	marked         int
+	finished       chan int64
 }
 
-func (m *mockMapCoverageRepo) RecordMissing(ctx context.Context, cellLat, cellLng int, country string) error {
-	m.recorded = append(m.recorded, [2]int{cellLat, cellLng})
+func (m *mockMapCoverageRepo) RecordMissing(ctx context.Context, country, city string) error {
+	m.recorded = append(m.recorded, [2]string{country, city})
 	m.countries = append(m.countries, country)
 	return nil
 }
+func (m *mockMapCoverageRepo) DeleteMissing(ctx context.Context, id uuid.UUID) error {
+	m.deletedMissing++
+	return nil
+}
 func (m *mockMapCoverageRepo) ListMissing(ctx context.Context) ([]model.MapMissingArea, error) {
-	return []model.MapMissingArea{{CellLat: 51, CellLng: -1, Hits: 3}}, nil
+	return []model.MapMissingArea{{Country: "GB", City: "London", Hits: 3}}, nil
 }
 func (m *mockMapCoverageRepo) ListSources(ctx context.Context) ([]model.MapSource, error) {
 	return m.sources, nil
@@ -111,20 +117,38 @@ func withID(req *http.Request) *http.Request {
 	return req.WithContext(context.WithValue(req.Context(), chi.RouteCtxKey, rctx))
 }
 
-func TestReportMissing_RoundsDownToCell(t *testing.T) {
+func TestReportMissing_CountsUnderNearestCity(t *testing.T) {
 	repo := &mockMapCoverageRepo{}
 	h := handler.NewMapCoverageHandler(repo, nil, "")
 
-	// London: 51.5, -0.12 -> cell (51, -1); floor, not truncation, for negative longitudes
-	req := httptest.NewRequest(http.MethodPost, "/map/missing", bytes.NewBufferString(`{"lat":51.5,"lng":-0.12}`))
-	rec := httptest.NewRecorder()
-	h.ReportMissing(rec, handler.WithTestAppEntity(req, "person", uuid.New()))
-
-	if rec.Code != http.StatusOK {
-		t.Fatalf("expected 200, got %d: %s", rec.Code, rec.Body)
+	// Two points in and near London, and one by Manchester
+	for _, body := range []string{`{"lat":51.5,"lng":-0.12,"country":"GB"}`, `{"lat":51.6,"lng":0.1,"country":"GB"}`, `{"lat":53.47,"lng":-2.25,"country":"GB"}`} {
+		rec := httptest.NewRecorder()
+		h.ReportMissing(rec, handler.WithTestAppEntity(httptest.NewRequest(http.MethodPost, "/map/missing", bytes.NewBufferString(body)), "person", uuid.New()))
+		if rec.Code != http.StatusOK {
+			t.Fatalf("expected 200, got %d: %s", rec.Code, rec.Body)
+		}
 	}
-	if len(repo.recorded) != 1 || repo.recorded[0] != [2]int{51, -1} {
-		t.Fatalf("expected cell (51,-1), got %v", repo.recorded)
+	want := [][2]string{{"GB", "London"}, {"GB", "London"}, {"GB", "Manchester"}}
+	if !reflect.DeepEqual(repo.recorded, want) {
+		t.Fatalf("expected %v, got %v", want, repo.recorded)
+	}
+}
+
+func TestDeleteMissing_AdminOnly(t *testing.T) {
+	repo := &mockMapCoverageRepo{}
+	h := handler.NewMapCoverageHandler(repo, nil, "")
+
+	rec := httptest.NewRecorder()
+	h.DeleteMissing(rec, handler.WithTestAppEntity(withID(httptest.NewRequest(http.MethodDelete, "/map/missing/x", nil)), "person", uuid.New()))
+	if rec.Code != http.StatusForbidden || repo.deletedMissing != 0 {
+		t.Fatalf("app user: expected 403 and nothing deleted, got %d, %d deleted", rec.Code, repo.deletedMissing)
+	}
+
+	rec = httptest.NewRecorder()
+	h.DeleteMissing(rec, handler.WithTestAdmin(withID(httptest.NewRequest(http.MethodDelete, "/map/missing/x", nil))))
+	if rec.Code != http.StatusOK || repo.deletedMissing != 1 {
+		t.Fatalf("admin: expected 200 and one deleted, got %d, %d deleted", rec.Code, repo.deletedMissing)
 	}
 }
 

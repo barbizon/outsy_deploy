@@ -7,17 +7,16 @@ import {
 import DeleteIcon from '@mui/icons-material/DeleteOutline';
 import { useTranslation } from 'react-i18next';
 import {
-  buildMap, countryName, createMapSource, deleteMapSource, estimateMap, formatBytes, isNewArea, listMapCities,
+  buildMap, countryName, createMapSource, deleteMapSource, deleteMissingMapArea, estimateMap, formatBytes, isNewArea, listMapCities,
   listMapCountries, listMapSources, listMissingMapAreas, markMapCoverageSeen, updateMapSource, type MapCity,
   type MapCountry, type MapEstimate, type MapMissingArea, type MapSource,
 } from '../api/mapCoverage';
 
-const areaKey = (a: MapMissingArea) => `${a.cell_lat},${a.cell_lng}`;
+const areaKey = (a: MapMissingArea) => a.id;
 
-/** "Italy · 41…42°, 12…13°" */
+/** "Italy · Rome" */
 function areaLabel(a: MapMissingArea): string {
-  const cell = `${a.cell_lat}…${a.cell_lat + 1}°, ${a.cell_lng}…${a.cell_lng + 1}°`;
-  return a.country ? `${countryName(a.country)} · ${cell}` : cell;
+  return [countryName(a.country), a.city].filter(Boolean).join(' · ') || '—';
 }
 
 /**
@@ -44,6 +43,12 @@ export default function MapCoverage() {
       })
       .catch((e: Error) => setError(e.message));
   }, []);
+
+  const removeArea = (a: MapMissingArea) => {
+    deleteMissingMapArea(a.id)
+      .then(() => setAreas((list) => list && list.filter((x) => x.id !== a.id)))
+      .catch((e: Error) => setError(e.message));
+  };
 
   const loadMaps = useCallback(() => {
     listMapSources().then(setMaps).catch((e: Error) => setError(e.message));
@@ -94,7 +99,7 @@ export default function MapCoverage() {
           <Table size="small">
             <TableHead>
               <TableRow>
-                <TableCell>{t('mapCoverage.area', { defaultValue: 'Country · area (lat, lng)' })}</TableCell>
+                <TableCell>{t('mapCoverage.area', { defaultValue: 'Country · city' })}</TableCell>
                 <TableCell align="right">{t('mapCoverage.views', { defaultValue: 'views' })}</TableCell>
                 <TableCell>{t('mapCoverage.firstSeen', { defaultValue: 'First seen' })}</TableCell>
                 <TableCell>{t('mapCoverage.lastSeen', { defaultValue: 'Last seen' })}</TableCell>
@@ -119,6 +124,9 @@ export default function MapCoverage() {
                       {a.country && !mappedCountries.has(a.country) && (
                         <BuildButton building={building} onClick={() => setBuildFor({ country: a.country, area: a })} />
                       )}
+                      <MuiTooltip title={t('mapCoverage.deleteRequest', { defaultValue: 'Delete this request' })}>
+                        <IconButton size="small" onClick={() => removeArea(a)}><DeleteIcon fontSize="small" /></IconButton>
+                      </MuiTooltip>
                     </Stack>
                   </TableCell>
                 </TableRow>
@@ -146,9 +154,9 @@ const CITY_SIZES = [25, 50, 100];
 // Cities listed in the dialog; smaller ones are rarely searched and the country list has hundreds
 const CITY_LIMIT = 25;
 
-/** Times people looked outside our maps in the 1° area holding the city. */
-function cityViews(c: MapCity, areas: MapMissingArea[]): number {
-  const a = areas.find((x) => x.cell_lat === Math.floor(c.lat) && x.cell_lng === Math.floor(c.lng));
+/** Times people looked outside our maps around the city. */
+function cityViews(country: string, c: MapCity, areas: MapMissingArea[]): number {
+  const a = areas.find((x) => x.country === country && x.city === c.name);
   return a ? a.hits : 0;
 }
 
@@ -185,9 +193,8 @@ function BuildDialog({ country, fromArea, areas, maps, onClose, onStarted }: {
       .then((list) => {
         const top = list.slice(0, CITY_LIMIT);
         setCities(top);
-        // Opened from an uncovered area: tick the biggest city in it
-        const inArea = fromArea && top.find((c) => Math.floor(c.lat) === fromArea.cell_lat
-          && Math.floor(c.lng) === fromArea.cell_lng && !hasMap.has(c.name));
+        // Opened from a city's request: tick that city
+        const inArea = fromArea && top.find((c) => c.name === fromArea.city && !hasMap.has(c.name));
         if (inArea) setPicked(new Set([inArea.name]));
         if (top.length === 0) setTab('country');
       })
@@ -265,7 +272,7 @@ function BuildDialog({ country, fromArea, areas, maps, onClose, onStarted }: {
               <TableBody>
                 {cities.map((c) => {
                   const done = hasMap.has(c.name);
-                  const views = cityViews(c, areas);
+                  const views = cityViews(country, c, areas);
                   return (
                     <TableRow key={c.name} hover={!done} onClick={() => !done && toggle(c.name)} sx={{ cursor: done ? 'default' : 'pointer' }}>
                       <TableCell padding="checkbox">
@@ -285,7 +292,7 @@ function BuildDialog({ country, fromArea, areas, maps, onClose, onStarted }: {
             </Table>
             <Typography variant="caption" color="text.secondary" component="div" sx={{ mt: 1 }}>
               {t('mapCoverage.citiesHelp', {
-                defaultValue: 'Views count people who looked in the ≈ 100 km area holding the city. Outside the city maps phones keep using OpenStreetMap.',
+                defaultValue: 'Views count the times people looked around the city. Outside the city maps phones keep using OpenStreetMap.',
               })}
             </Typography>
           </>
@@ -332,11 +339,9 @@ function BuildDialog({ country, fromArea, areas, maps, onClose, onStarted }: {
 
 const STATUS_COLOR = { queued: 'default', building: 'info', ready: 'success', failed: 'error' } as const;
 
-/** Built maps serving an uncovered area: the whole country, or a city whose centre is in it. */
+/** Built maps serving a requested city: the whole country, or that city. */
 function mapsForArea(a: MapMissingArea, maps: MapSource[]): MapSource[] {
-  return maps.filter((m) => m.country && m.country === a.country
-    && (!m.city || (m.lat !== undefined && m.lng !== undefined
-      && Math.floor(m.lat) === a.cell_lat && Math.floor(m.lng) === a.cell_lng)));
+  return maps.filter((m) => m.country && m.country === a.country && (!m.city || m.city === a.city));
 }
 
 /** Waiting… / Building… (spinning), Ready, In use, Failed (reason on hover). */

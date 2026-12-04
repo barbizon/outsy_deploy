@@ -22,14 +22,12 @@ func NewMapCoverageRepository(pool *pgxpool.Pool) *PostgresMapCoverageRepository
 // ErrMapSourceNotFound is returned when no hosted map has the given ID.
 var ErrMapSourceNotFound = errors.New("map source not found")
 
-// RecordMissing counts one view of an area none of our map files covers.
-// A known country replaces an unknown one; an empty country never erases a known one.
-func (r *PostgresMapCoverageRepository) RecordMissing(ctx context.Context, cellLat, cellLng int, country string) error {
+// RecordMissing counts one view outside our map files: a new row for a new city, one more hit for a known one.
+func (r *PostgresMapCoverageRepository) RecordMissing(ctx context.Context, country, city string) error {
 	_, err := r.pool.Exec(ctx,
-		`INSERT INTO map_missing_areas (cell_lat, cell_lng, country) VALUES ($1, $2, $3)
-		 ON CONFLICT (cell_lat, cell_lng) DO UPDATE SET hits = map_missing_areas.hits + 1, last_seen = NOW(),
-		   country = COALESCE(NULLIF(EXCLUDED.country, ''), map_missing_areas.country)`,
-		cellLat, cellLng, country,
+		`INSERT INTO map_missing_areas (country, city) VALUES ($1, $2)
+		 ON CONFLICT (country, city) DO UPDATE SET hits = map_missing_areas.hits + 1, last_seen = NOW()`,
+		country, city,
 	)
 	if err != nil {
 		return fmt.Errorf("record missing map area: %w", err)
@@ -37,10 +35,18 @@ func (r *PostgresMapCoverageRepository) RecordMissing(ctx context.Context, cellL
 	return nil
 }
 
-// ListMissing returns the uncovered areas, most viewed first.
+// DeleteMissing drops a city's request; the next view there starts a new count.
+func (r *PostgresMapCoverageRepository) DeleteMissing(ctx context.Context, id uuid.UUID) error {
+	if _, err := r.pool.Exec(ctx, `DELETE FROM map_missing_areas WHERE id = $1`, id); err != nil {
+		return fmt.Errorf("delete missing map area: %w", err)
+	}
+	return nil
+}
+
+// ListMissing returns the uncovered cities, most viewed first.
 func (r *PostgresMapCoverageRepository) ListMissing(ctx context.Context) ([]model.MapMissingArea, error) {
 	rows, err := r.pool.Query(ctx,
-		`SELECT cell_lat, cell_lng, country, hits, first_seen, last_seen FROM map_missing_areas ORDER BY hits DESC, last_seen DESC`)
+		`SELECT id, country, city, hits, first_seen, last_seen FROM map_missing_areas ORDER BY hits DESC, last_seen DESC`)
 	if err != nil {
 		return nil, fmt.Errorf("list missing map areas: %w", err)
 	}
@@ -49,7 +55,7 @@ func (r *PostgresMapCoverageRepository) ListMissing(ctx context.Context) ([]mode
 	var areas []model.MapMissingArea
 	for rows.Next() {
 		var a model.MapMissingArea
-		if err := rows.Scan(&a.CellLat, &a.CellLng, &a.Country, &a.Hits, &a.FirstSeen, &a.LastSeen); err != nil {
+		if err := rows.Scan(&a.ID, &a.Country, &a.City, &a.Hits, &a.FirstSeen, &a.LastSeen); err != nil {
 			return nil, fmt.Errorf("scan missing map area: %w", err)
 		}
 		areas = append(areas, a)

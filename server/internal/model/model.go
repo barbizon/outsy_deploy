@@ -946,11 +946,12 @@ type ReportMapMissingRequest struct {
 	Country string `json:"country"`
 }
 
-// MapMissingArea is a 1° × 1° cell outside our map file and how often people looked at it.
+// MapMissingArea is a city outside our map files and how often people looked around it.
 type MapMissingArea struct {
-	CellLat   int       `json:"cell_lat"`
-	CellLng   int       `json:"cell_lng"`
+	ID        uuid.UUID `json:"id"`
 	Country   string    `json:"country"`
+	// The country's nearest city of 100,000+; empty when the country is unknown or has none.
+	City      string    `json:"city"`
 	Hits      int       `json:"hits"`
 	FirstSeen time.Time `json:"first_seen"`
 	LastSeen  time.Time `json:"last_seen"`

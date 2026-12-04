@@ -69,6 +69,23 @@ func FindCity(country, name string) (City, bool) {
 	return City{}, false
 }
 
+// NearestCity returns the country's city closest to the point.
+func NearestCity(country string, lat, lng float64) (City, bool) {
+	list := Cities(country)
+	best, bestDist := -1, math.MaxFloat64
+	cosLat := math.Cos(lat * math.Pi / 180)
+	for i := range list {
+		dLat, dLng := list[i].Lat-lat, (list[i].Lng-lng)*cosLat
+		if d := dLat*dLat + dLng*dLng; d < bestDist {
+			best, bestDist = i, d
+		}
+	}
+	if best < 0 {
+		return City{}, false
+	}
+	return list[best], true
+}
+
 var nonSlug = regexp.MustCompile(`[^a-z0-9]+`)
 
 // CityRegion is a square of sizeKm × sizeKm around the city centre.
