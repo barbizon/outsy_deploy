@@ -12,6 +12,9 @@ type NotificationLimits struct {
 	NearPlaceDaily int `json:"near_place_daily"`
 	// PulseQuietMinutes: after "people are coming", a host hears nothing more about that spot for this long.
 	PulseQuietMinutes int `json:"pulse_quiet_minutes"`
+	// NearMatchInterests: "near your place" only for spots that fit the person's interests
+	// (people who chose none still hear about all). Off: every new public spot nearby.
+	NearMatchInterests bool `json:"near_match_interests"`
 }
 
 // DefaultNotificationLimits are the limits of a new database.

@@ -19,8 +19,8 @@ func NewNotificationLimitsRepository(pool *pgxpool.Pool) *PostgresNotificationLi
 func (r *PostgresNotificationLimitsRepository) Get(ctx context.Context) (model.NotificationLimits, error) {
 	var l model.NotificationLimits
 	err := r.pool.QueryRow(ctx,
-		`SELECT invite_quiet_minutes, new_spot_daily, near_place_daily, pulse_quiet_minutes FROM notification_limits`,
-	).Scan(&l.InviteQuietMinutes, &l.NewSpotDaily, &l.NearPlaceDaily, &l.PulseQuietMinutes)
+		`SELECT invite_quiet_minutes, new_spot_daily, near_place_daily, pulse_quiet_minutes, near_match_interests FROM notification_limits`,
+	).Scan(&l.InviteQuietMinutes, &l.NewSpotDaily, &l.NearPlaceDaily, &l.PulseQuietMinutes, &l.NearMatchInterests)
 	if err != nil {
 		return l, fmt.Errorf("read notification limits: %w", err)
 	}
@@ -29,8 +29,8 @@ func (r *PostgresNotificationLimitsRepository) Get(ctx context.Context) (model.N
 
 func (r *PostgresNotificationLimitsRepository) Save(ctx context.Context, l model.NotificationLimits) error {
 	_, err := r.pool.Exec(ctx,
-		`UPDATE notification_limits SET invite_quiet_minutes = $1, new_spot_daily = $2, near_place_daily = $3, pulse_quiet_minutes = $4`,
-		l.InviteQuietMinutes, l.NewSpotDaily, l.NearPlaceDaily, l.PulseQuietMinutes)
+		`UPDATE notification_limits SET invite_quiet_minutes = $1, new_spot_daily = $2, near_place_daily = $3, pulse_quiet_minutes = $4, near_match_interests = $5`,
+		l.InviteQuietMinutes, l.NewSpotDaily, l.NearPlaceDaily, l.PulseQuietMinutes, l.NearMatchInterests)
 	if err != nil {
 		return fmt.Errorf("save notification limits: %w", err)
 	}

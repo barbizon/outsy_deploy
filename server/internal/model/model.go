@@ -1075,4 +1075,6 @@ type PersonNearPlace struct {
 	PersonID uuid.UUID
 	Kind     string
 	Label    string
+	// Meters from that place to the spot.
+	Meters float64
 }

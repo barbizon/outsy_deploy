@@ -20,7 +20,7 @@ type NotifyAudience interface {
 
 // NearbyPeople finds who has a place near a point and an interest among the categories.
 type NearbyPeople interface {
-	PeopleNear(ctx context.Context, lat, lng float64, categories []string) ([]model.PersonNearPlace, error)
+	PeopleNear(ctx context.Context, lat, lng float64, categories []string, matchInterests bool) ([]model.PersonNearPlace, error)
 }
 
 // Notifications turns what happens in the app into push notifications. Each method returns at once;
@@ -59,13 +59,13 @@ func (n *Notifications) SetLimits(limits model.NotificationLimits) {
 
 // Notification texts per app language; English when a language is missing.
 var pushTexts = map[string]map[string]string{
-	"en": {"pulse": "%d going · %d interested", "moved": "New place: %s", "time": "The time has changed", "cancelled": "This spot was cancelled", "invite": "%s invites you", "near_home": "New near home", "near_work": "New near work", "near_star": "New near your place", "near_named": "New near %s"},
-	"he": {"pulse": "%d מגיעים · %d מתעניינים", "moved": "מקום חדש: %s", "time": "השעה השתנתה", "cancelled": "הספוט בוטל", "invite": "%s מזמין/ה אותך", "near_home": "חדש ליד הבית", "near_work": "חדש ליד העבודה", "near_star": "חדש ליד המקום שלך", "near_named": "חדש ליד %s"},
-	"ru": {"pulse": "Идут: %d · Интересуются: %d", "moved": "Новое место: %s", "time": "Время изменилось", "cancelled": "Спот отменён", "invite": "%s приглашает вас", "near_home": "Новое рядом с домом", "near_work": "Новое рядом с работой", "near_star": "Новое рядом с вашим местом", "near_named": "Новое рядом: %s"},
-	"ar": {"pulse": "%d قادمون · %d مهتمون", "moved": "مكان جديد: %s", "time": "تم تغيير الوقت", "cancelled": "تم إلغاء هذا النشاط", "invite": "%s يدعوك", "near_home": "جديد قرب البيت", "near_work": "جديد قرب العمل", "near_star": "جديد قرب مكانك", "near_named": "جديد قرب %s"},
-	"es": {"pulse": "%d van · %d interesados", "moved": "Nuevo lugar: %s", "time": "La hora ha cambiado", "cancelled": "Este spot se canceló", "invite": "%s te invita", "near_home": "Nuevo cerca de casa", "near_work": "Nuevo cerca del trabajo", "near_star": "Nuevo cerca de tu lugar", "near_named": "Nuevo cerca de %s"},
-	"fr": {"pulse": "%d viennent · %d intéressés", "moved": "Nouveau lieu : %s", "time": "L'heure a changé", "cancelled": "Ce spot a été annulé", "invite": "%s vous invite", "near_home": "Nouveau près de chez vous", "near_work": "Nouveau près du travail", "near_star": "Nouveau près de votre lieu", "near_named": "Nouveau près de %s"},
-	"it": {"pulse": "%d vengono · %d interessati", "moved": "Nuovo posto: %s", "time": "L'orario è cambiato", "cancelled": "Questo spot è stato annullato", "invite": "%s ti invita", "near_home": "Novità vicino a casa", "near_work": "Novità vicino al lavoro", "near_star": "Novità vicino al tuo posto", "near_named": "Novità vicino a %s"},
+	"en": {"pulse": "%d going · %d interested", "moved": "New place: %s", "time": "The time has changed", "cancelled": "This spot was cancelled", "invite": "%s invites you", "dropped": "%s dropped a spot", "new_spot": "New spot nearby", "from_home": "%s from home", "from_work": "%s from work", "from_star": "%s from your place", "from_named": "%s from %s", "m": "m", "km": "km"},
+	"he": {"pulse": "%d מגיעים · %d מתעניינים", "moved": "מקום חדש: %s", "time": "השעה השתנתה", "cancelled": "הספוט בוטל", "invite": "%s מזמין/ה אותך", "dropped": "%s פתח/ה ספוט", "new_spot": "ספוט חדש בסביבה", "from_home": "%s מהבית", "from_work": "%s מהעבודה", "from_star": "%s מהמקום שלך", "from_named": "%s מ%s", "m": "מ׳", "km": "ק״מ"},
+	"ru": {"pulse": "Идут: %d · Интересуются: %d", "moved": "Новое место: %s", "time": "Время изменилось", "cancelled": "Спот отменён", "invite": "%s приглашает вас", "dropped": "Новый спот от %s", "new_spot": "Новый спот рядом", "from_home": "%s от дома", "from_work": "%s от работы", "from_star": "%s от вашего места", "from_named": "%s от места «%s»", "m": "м", "km": "км"},
+	"ar": {"pulse": "%d قادمون · %d مهتمون", "moved": "مكان جديد: %s", "time": "تم تغيير الوقت", "cancelled": "تم إلغاء هذا النشاط", "invite": "%s يدعوك", "dropped": "%s أضاف نشاطًا", "new_spot": "نشاط جديد بالقرب", "from_home": "%s من البيت", "from_work": "%s من العمل", "from_star": "%s من مكانك", "from_named": "%s من %s", "m": "م", "km": "كم"},
+	"es": {"pulse": "%d van · %d interesados", "moved": "Nuevo lugar: %s", "time": "La hora ha cambiado", "cancelled": "Este spot se canceló", "invite": "%s te invita", "dropped": "%s creó un spot", "new_spot": "Nuevo spot cerca", "from_home": "a %s de casa", "from_work": "a %s del trabajo", "from_star": "a %s de tu lugar", "from_named": "a %s de %s", "m": "m", "km": "km"},
+	"fr": {"pulse": "%d viennent · %d intéressés", "moved": "Nouveau lieu : %s", "time": "L'heure a changé", "cancelled": "Ce spot a été annulé", "invite": "%s vous invite", "dropped": "%s a créé un spot", "new_spot": "Nouveau spot à proximité", "from_home": "à %s de chez vous", "from_work": "à %s du travail", "from_star": "à %s de votre lieu", "from_named": "à %s de %s", "m": "m", "km": "km"},
+	"it": {"pulse": "%d vengono · %d interessati", "moved": "Nuovo posto: %s", "time": "L'orario è cambiato", "cancelled": "Questo spot è stato annullato", "invite": "%s ti invita", "dropped": "%s ha creato uno spot", "new_spot": "Nuovo spot vicino", "from_home": "a %s da casa", "from_work": "a %s dal lavoro", "from_star": "a %s dal tuo posto", "from_named": "a %s da %s", "m": "m", "km": "km"},
 }
 
 func pushText(lang, key string, args ...any) string {
@@ -180,15 +180,17 @@ func (n *Notifications) SpotDropped(spotID, ownerID uuid.UUID, ownerName, title 
 	})
 }
 
-// SpotPlaced tells people with a place near a new public spot that matches their interests;
-// people who chose no interests hear about every such spot.
-// Call it when a spot gets its first location; lat and lng are that location.
+// SpotPlaced tells people with a place near a new public spot: "Dana dropped a spot" /
+// "Walk by the sea · 300 m from home". Call it when a spot gets its first location; lat and lng are it.
 func (n *Notifications) SpotPlaced(spot *model.Spot, lat, lng float64) {
 	if n == nil || spot.IsPrivate {
 		return
 	}
+	n.mu.Lock()
+	matchInterests := n.limits.NearMatchInterests
+	n.mu.Unlock()
 	n.run("near place", func(ctx context.Context) error {
-		people, err := n.nearby.PeopleNear(ctx, lat, lng, spot.Categories)
+		people, err := n.nearby.PeopleNear(ctx, lat, lng, spot.Categories, matchInterests)
 		if err != nil {
 			return err
 		}
@@ -196,18 +198,30 @@ func (n *Notifications) SpotPlaced(spot *model.Spot, lat, lng float64) {
 			if (spot.OwnerID != nil && p.PersonID == *spot.OwnerID) || !n.nearAllowed(p.PersonID) {
 				continue
 			}
-			title := func(lang string) string { return pushText(lang, "near_"+p.Kind) }
-			if p.Label != "" {
-				title = func(lang string) string { return pushText(lang, "near_named", p.Label) }
-			}
 			if _, err := n.notifier.Notify(ctx, p.PersonID, push.KindNearPlace, func(lang string) push.Message {
-				return push.Message{Title: title(lang), Body: spot.Title, Data: spotData(spot.ID)}
+				title := pushText(lang, "new_spot")
+				if spot.Name != "" {
+					title = pushText(lang, "dropped", spot.Name)
+				}
+				from := pushText(lang, "from_"+p.Kind, distanceText(lang, p.Meters))
+				if p.Label != "" {
+					from = pushText(lang, "from_named", distanceText(lang, p.Meters), p.Label)
+				}
+				return push.Message{Title: title, Body: spot.Title + " · " + from, Data: spotData(spot.ID)}
 			}); err != nil {
 				log.Printf("notify %s: %v", push.KindNearPlace, err)
 			}
 		}
 		return nil
 	})
+}
+
+// distanceText is "300 m" (to the nearest 50) or "1.2 km".
+func distanceText(lang string, meters float64) string {
+	if meters < 975 {
+		return fmt.Sprintf("%d %s", max(50, int(meters/50+0.5)*50), pushText(lang, "m"))
+	}
+	return fmt.Sprintf("%.1f %s", meters/1000, pushText(lang, "km"))
 }
 
 // inviteAllowed counts one more circle invite from the host to the person: one per host every

@@ -10,6 +10,8 @@ export interface NotificationLimits {
   near_place_daily: number;
   /** After "people are coming", a host hears nothing more about that spot for this long. */
   pulse_quiet_minutes: number;
+  /** "Near your place" only for spots that fit the person's interests; off: every new public spot nearby. */
+  near_match_interests: boolean;
 }
 
 export async function getNotificationLimits(): Promise<NotificationLimits> {

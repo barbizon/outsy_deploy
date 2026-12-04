@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Alert, Box, Button, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, FormControlLabel, FormHelperText, Stack, Switch, TextField, Typography } from '@mui/material';
 import { getNotificationLimits, saveNotificationLimits, type NotificationLimits as Limits } from '../api/notificationLimits';
 
-const FIELDS: { key: keyof Limits; label: string; help: string }[] = [
+type NumberKey = Exclude<keyof Limits, 'near_match_interests'>;
+
+const FIELDS: { key: NumberKey; label: string; help: string }[] = [
   {
     key: 'invite_quiet_minutes',
     label: 'Circle invites: minutes between invites from one host',
@@ -69,6 +71,21 @@ export default function NotificationLimits() {
           slotProps={{ htmlInput: { min: 0, max: 1440 } }}
         />
       ))}
+      <Box>
+        <FormControlLabel
+          control={
+            <Switch
+              checked={limits.near_match_interests}
+              onChange={(e) => {
+                setLimits({ ...limits, near_match_interests: e.target.checked });
+                setStatus('idle');
+              }}
+            />
+          }
+          label="Near your place: only spots that fit the person's interests"
+        />
+        <FormHelperText>Off: every new public spot within 3 km of a saved place notifies. On: people who chose no interests still hear about all.</FormHelperText>
+      </Box>
       {status === 'saved' && <Alert severity="success">Saved.</Alert>}
       {status === 'error' && <Alert severity="error">Could not save the limits.</Alert>}
       <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>

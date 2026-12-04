@@ -68,16 +68,17 @@ func (r *PostgresMyPlaceRepository) Rename(ctx context.Context, personID, id uui
 	return nil
 }
 
-// PeopleNear returns who has a place within 3 km of the point and an interest among the categories,
-// each with their nearest such place. People who chose no interests are interested in everything.
-func (r *PostgresMyPlaceRepository) PeopleNear(ctx context.Context, lat, lng float64, categories []string) ([]model.PersonNearPlace, error) {
+// PeopleNear returns who has a place within 3 km of the point, each with their nearest such place.
+// With matchInterests, only people with an interest among the categories, and people who chose none.
+func (r *PostgresMyPlaceRepository) PeopleNear(ctx context.Context, lat, lng float64, categories []string, matchInterests bool) ([]model.PersonNearPlace, error) {
 	rows, err := r.pool.Query(ctx,
-		`SELECT DISTINCT ON (mp.person_id) mp.person_id, mp.kind, mp.label
+		`SELECT DISTINCT ON (mp.person_id) mp.person_id, mp.kind, mp.label,
+		        ST_Distance(mp.location, ST_SetSRID(ST_MakePoint($1, $2), 4326)::geography)
 		 FROM my_places mp JOIN persons p ON p.id = mp.person_id
 		 WHERE ST_DWithin(mp.location, ST_SetSRID(ST_MakePoint($1, $2), 4326)::geography, $3)
-		   AND CASE WHEN jsonb_typeof(p.interests) = 'array' AND p.interests <> '[]' THEN p.interests ?| $4 ELSE TRUE END
+		   AND (NOT $5 OR CASE WHEN jsonb_typeof(p.interests) = 'array' AND p.interests <> '[]' THEN p.interests ?| $4 ELSE TRUE END)
 		 ORDER BY mp.person_id, ST_Distance(mp.location, ST_SetSRID(ST_MakePoint($1, $2), 4326)::geography)`,
-		lng, lat, nearPlaceMeters, categories)
+		lng, lat, nearPlaceMeters, categories, matchInterests)
 	if err != nil {
 		return nil, fmt.Errorf("find people near: %w", err)
 	}
@@ -86,7 +87,7 @@ func (r *PostgresMyPlaceRepository) PeopleNear(ctx context.Context, lat, lng flo
 	var people []model.PersonNearPlace
 	for rows.Next() {
 		var p model.PersonNearPlace
-		if err := rows.Scan(&p.PersonID, &p.Kind, &p.Label); err != nil {
+		if err := rows.Scan(&p.PersonID, &p.Kind, &p.Label, &p.Meters); err != nil {
 			return nil, fmt.Errorf("scan person near: %w", err)
 		}
 		people = append(people, p)

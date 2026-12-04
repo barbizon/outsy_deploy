@@ -49,7 +49,7 @@ func (m *mockPush) PeopleGoing(ctx context.Context, spotID uuid.UUID) ([]uuid.UU
 func (m *mockPush) CircleMembers(ctx context.Context, circleIDs []uuid.UUID) ([]uuid.UUID, error) {
 	return m.going, nil
 }
-func (m *mockPush) PeopleNear(ctx context.Context, lat, lng float64, categories []string) ([]model.PersonNearPlace, error) {
+func (m *mockPush) PeopleNear(ctx context.Context, lat, lng float64, categories []string, matchInterests bool) ([]model.PersonNearPlace, error) {
 	return m.near, nil
 }
 func (m *mockPush) CountBySpot(ctx context.Context, spotID uuid.UUID) (model.SignalCounts, error) {
@@ -235,14 +235,14 @@ func TestNotifications_NewSpotNearAPlace(t *testing.T) {
 	_, m := newPushHandler(true)
 	n := handler.NewNotifications(m, m, m, m)
 	host, neighbour := uuid.New(), uuid.New()
-	m.near = []model.PersonNearPlace{{PersonID: host, Kind: "home"}, {PersonID: neighbour, Kind: "home"}}
+	m.near = []model.PersonNearPlace{{PersonID: host, Kind: "home"}, {PersonID: neighbour, Kind: "home", Meters: 312}}
 
 	n.SpotPlaced(&model.Spot{ID: uuid.New(), OwnerID: &host, Title: "Padel", Categories: []string{"sports"}, IsPrivate: true}, 32, 34)
-	n.SpotPlaced(&model.Spot{ID: uuid.New(), OwnerID: &host, Title: "Padel", Categories: []string{"sports"}}, 32, 34)
+	n.SpotPlaced(&model.Spot{ID: uuid.New(), OwnerID: &host, Name: "Dana", Title: "Padel", Categories: []string{"sports"}}, 32, 34)
 	m.wait(t, 1)
 	time.Sleep(50 * time.Millisecond)
 
-	if len(m.sent) != 1 || m.to[0] != neighbour || m.sent[0].Title != "New near home" || m.sent[0].Body != "Padel" {
+	if len(m.sent) != 1 || m.to[0] != neighbour || m.sent[0].Title != "Dana dropped a spot" || m.sent[0].Body != "Padel · 300 m from home" {
 		t.Fatalf("expected one notification to the neighbour, got %+v", m.sent)
 	}
 }
@@ -250,13 +250,13 @@ func TestNotifications_NewSpotNearAPlace(t *testing.T) {
 func TestNotifications_NamedFavouriteIsInTheTitle(t *testing.T) {
 	_, m := newPushHandler(true)
 	n := handler.NewNotifications(m, m, m, m)
-	m.near = []model.PersonNearPlace{{PersonID: uuid.New(), Kind: "star", Label: "Gym"}}
+	m.near = []model.PersonNearPlace{{PersonID: uuid.New(), Kind: "star", Label: "Gym", Meters: 1240}}
 
 	n.SpotPlaced(&model.Spot{ID: uuid.New(), Title: "Run", Categories: []string{"sports"}}, 32, 34)
 	m.wait(t, 1)
 
-	if m.sent[0].Title != "New near Gym" {
-		t.Fatalf("expected the favourite's name in the title, got %q", m.sent[0].Title)
+	if m.sent[0].Title != "New spot nearby" || m.sent[0].Body != "Run · 1.2 km from Gym" {
+		t.Fatalf("expected the distance from the favourite, got %+v", m.sent[0])
 	}
 }
 
