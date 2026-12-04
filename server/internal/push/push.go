@@ -51,13 +51,20 @@ func NewSender(credentialsJSON string) (*Sender, error) {
 
 // Send delivers one message to one phone.
 func (s *Sender) Send(ctx context.Context, token string, m Message) error {
-	// A data message in the shape expo-notifications reads: the app shows it itself, so a tap always
-	// comes back to the app with Data ("body" is Data as JSON, "message" is the text).
-	extra, _ := json.Marshal(m.Data)
+	// A notification message, so it shows with the app open or closed, plus Data as JSON in "body":
+	// that is where expo-notifications reads it, also after a tap.
+	extra := []byte("{}")
+	if m.Data != nil {
+		extra, _ = json.Marshal(m.Data)
+	}
 	body, _ := json.Marshal(map[string]any{"message": map[string]any{
-		"token":   token,
-		"data":    map[string]string{"title": m.Title, "message": m.Body, "body": string(extra), "channelId": "default"},
-		"android": map[string]string{"priority": "HIGH"},
+		"token":        token,
+		"notification": map[string]string{"title": m.Title, "body": m.Body},
+		"data":         map[string]string{"body": string(extra)},
+		"android": map[string]any{
+			"priority":     "HIGH",
+			"notification": map[string]string{"channel_id": "default"},
+		},
 	}})
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, s.url, bytes.NewReader(body))
 	if err != nil {
