@@ -221,6 +221,36 @@
     @keyframes blink { 50% { opacity: .35; } }
     @keyframes shine { to { background-position: 100% 0; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } .pin::before { opacity: .5; transform: scale(3); } }
+
+    /* The user guide slides in over the page (#guide in the address opens it). */
+    .how { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 10px 18px; border-radius: 999px; color: #fff; text-decoration: none; font-weight: 800; font-size: 15px; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .24); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+    .how span { transition: translate .25s ease; } .how:hover span { translate: 4px 0; }
+    .guide { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; background: rgba(7, 11, 36, .86); -webkit-backdrop-filter: blur(22px) saturate(140%); backdrop-filter: blur(22px) saturate(140%); translate: 100% 0; visibility: hidden; transition: translate .55s cubic-bezier(.2, .8, .2, 1), visibility 0s .55s; }
+    .guide:target { translate: 0 0; visibility: visible; transition: translate .55s cubic-bezier(.2, .8, .2, 1); }
+    .ghead { display: flex; align-items: center; gap: 14px; padding: 18px clamp(16px, 4vw, 48px) 8px; font-size: clamp(20px, 2.2vw, 28px); font-weight: 900; }
+    .ghead .back { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 50%; color: #fff; text-decoration: none; font-size: 22px; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .24); }
+    .guide > input { position: absolute; opacity: 0; pointer-events: none; }
+    .gtabs { display: flex; gap: 8px; overflow-x: auto; padding: 8px clamp(16px, 4vw, 48px) 12px; scrollbar-width: none; flex: none; }
+    .gtabs label { flex: none; padding: 9px 16px; border-radius: 999px; cursor: pointer; font-weight: 800; font-size: 14px; white-space: nowrap; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .2); transition: background .25s ease; }
+    .track { display: none; flex: 1; min-height: 0; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px clamp(16px, 4vw, 48px) 26px; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .3) transparent; }
+    #gt0:checked ~ .gtabs label[for=gt0], #gt1:checked ~ .gtabs label[for=gt1], #gt2:checked ~ .gtabs label[for=gt2],
+    #gt3:checked ~ .gtabs label[for=gt3], #gt4:checked ~ .gtabs label[for=gt4], #gt5:checked ~ .gtabs label[for=gt5] { background: var(--orange); border-color: var(--orange); }
+    #gt0:checked ~ .track:nth-of-type(1), #gt1:checked ~ .track:nth-of-type(2), #gt2:checked ~ .track:nth-of-type(3),
+    #gt3:checked ~ .track:nth-of-type(4), #gt4:checked ~ .track:nth-of-type(5), #gt5:checked ~ .track:nth-of-type(6) { display: flex; animation: slidein .45s ease-out both; }
+    @keyframes slidein { from { opacity: 0; translate: 40px 0; } }
+    .step { flex: none; width: min(78vw, 300px); scroll-snap-align: center; display: flex; flex-direction: column; padding: 14px; border-radius: 22px; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .2); box-shadow: 0 14px 40px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .2); }
+    .step .shot { flex: 1; min-height: 0; display: grid; place-items: center; }
+    .step img { max-width: 100%; max-height: 100%; min-height: 0; border-radius: 16px; object-fit: contain; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); }
+    .step .noshot { font-size: 80px; }
+    .step h3 { display: flex; align-items: center; gap: 10px; margin: 12px 0 4px; font-size: 18px; font-weight: 900; }
+    .step h3 i { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--orange); font-style: normal; font-size: 13px; }
+    .step p { font-size: 14.5px; line-height: 1.45; color: rgba(255, 255, 255, .86); }
+    .step p + p { margin-top: 6px; }
+    .track.answers { flex-direction: column; overflow: hidden auto; scroll-snap-type: none; max-width: 820px; width: 100%; margin: 0 auto; }
+    .qa h3 { margin: 10px 0 8px; font-size: 18px; font-weight: 900; }
+    .qa details { margin-bottom: 8px; border-radius: 16px; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .2); }
+    .qa summary { padding: 13px 16px; cursor: pointer; font-weight: 800; }
+    .qa details p { padding: 0 16px 12px; font-size: 14.5px; line-height: 1.5; color: rgba(255, 255, 255, .86); }
   </style>
 </head>
 <body>
@@ -271,7 +301,149 @@
   <h1><span>What's happening</span><span class="hl">around you.</span><span>Right now.</span></h1>
   <p class="tag"><b>See it.</b> <b>Join it.</b> Or start your own.</p>
   <a class="get" href="https://github.com/barbizon/outsy_deploy/releases/download/apk/outsy.apk"><span class="ic">↓</span><span>Download for Android<small>APK · 86 MB</small></span></a>
+  <a class="how" href="#guide">How it works <span>→</span></a>
 </main>
+
+<!-- guide:start -->
+<section id="guide" class="guide" aria-label="How OUTSY works">
+<p class="ghead"><a class="back" href="#" aria-label="Back">←</a><b>How OUTSY works</b></p>
+<input type="radio" name="gt" id="gt0" checked><input type="radio" name="gt" id="gt1"><input type="radio" name="gt" id="gt2"><input type="radio" name="gt" id="gt3"><input type="radio" name="gt" id="gt4"><input type="radio" name="gt" id="gt5">
+<nav class="gtabs"><label for="gt0">🚀 Start</label><label for="gt1">🔎 Find</label><label for="gt2">📍 Drop a spot</label><label for="gt3">🗂️ My Plans</label><label for="gt4">⚙️ Settings</label><label for="gt5">💬 Q&amp;A</label></nav>
+<div class="track">
+<article class="step"><div class="shot"><img src="images/guide/first-time-setup-01-welcome.webp" alt="Welcome screen with a language button at the top and an orange 'Just ask Outsy' button" loading="lazy"></div><h3><i>1</i>Welcome</h3><p>Pick your language with the button at the top. You can change it later in your profile.</p></article>
+<article class="step"><div class="shot"><img src="images/guide/first-time-setup-02-terms.webp" alt="Terms &amp; Conditions screen with the I Agree checkbox ticked" loading="lazy"></div><h3><i>2</i>Terms</h3><p>The house rules. You agree once and never see this again.</p></article>
+<article class="step"><div class="shot"><img src="images/guide/first-time-setup-03-details.webp" alt="'Let's Begin' screen with name, phone number and email fields" loading="lazy"></div><h3><i>3</i>Your details</h3><p><b>Name</b> is what others see. <b>Phone + email</b> together are your account, so sign in later with the same pair. A family can share one email.</p></article>
+<article class="step"><div class="shot"><img src="images/guide/first-time-setup-04-privacy.webp" alt="Privacy screen with Open Book, Low Key and Off Grid options" loading="lazy"></div><h3><i>4</i>Privacy</h3><p>What a spot's host sees when you join. Your email is never shown.</p></article>
+<article class="step"><div class="shot"><img src="images/guide/first-time-setup-05-code.webp" alt="'Check Email' screen with a 6-digit code box" loading="lazy"></div><h3><i>5</i>Email code</h3><p>Enter the 6-digit code we emailed you. No passwords.</p></article>
+<article class="step"><div class="shot"><div class="noshot">📍</div></div><h3><i>6</i>Location</h3><p>Choose <b>While using the app</b>. OUTSY never tracks you in the background.</p></article>
+<article class="step"><div class="shot"><img src="images/guide/first-time-setup-06-map.webp" alt="The OUTSY map showing the area around you" loading="lazy"></div><h3><i>7</i>You're in!</h3><p>The map opens on your area. Next time OUTSY opens straight here.</p></article>
+</div>
+<div class="track">
+<article class="step"><div class="shot"><img src="images/guide/search-01-map.webp" alt="The map with eight blue spot pins and a red pin for you" loading="lazy"></div><h3><i>1</i>What's around you</h3><p>Every blue pin is a spot happening now. The counter at the top shows how many are in your area.</p></article>
+<article class="step"><div class="shot"><img src="images/guide/search-02-distance.webp" alt="The distance number being edited with the number keyboard open" loading="lazy"></div><h3><i>2</i>Closer or further</h3><p>Tap the blue number and type a distance in km. Or tap anywhere on the map to look around there.</p></article>
+<article class="step"><div class="shot"><img src="images/guide/search-03-word.webp" alt="Search bar with Football typed and the Pickup football result expanded" loading="lazy"></div><h3><i>3</i>Search for an activity</h3><p>Tap <b>Search</b> and type what you feel like, for example <i>football</i> or <i>coffee</i>. Tap a result to see more, then 👁 to open it.</p></article>
+<article class="step"><div class="shot"><img src="images/guide/search-04-place.webp" alt="The map moved to Tel Aviv after searching for it" loading="lazy"></div><h3><i>4</i>Search a place</h3><p>Type a city, street or address and the map jumps there. Tap ⌖ to come back to where you are.</p></article>
+<article class="step"><div class="shot"><img src="images/guide/search-05-stack.webp" alt="Three pins spread out from one place, with Yoga in the park labelled" loading="lazy"></div><h3><i>5</i>Several spots in one place</h3><p>Spots at the same place share one pin. Tap it to spread them out, then tap the one you want.</p></article>
+<article class="step"><div class="shot"><img src="images/guide/search-06-spot.webp" alt="A spot card for Basketball 3x3 showing the host, distance and time" loading="lazy"></div><h3><i>6</i>Open a spot</h3><p>Tap a pin to see what it is, who hosts it, when, and how far away it is. Then tell the host:</p><p>You can switch or cancel any time, and tap <b style="color:#8B5CF6">I'm here</b> when you arrive. The WhatsApp button shares the spot with friends.</p><p>Once a spot has started, tap the ★ stars to rate it. Everyone sees the average, even before they join.</p></article>
+</div>
+<div class="track">
+<article class="step"><div class="shot"><img src="images/guide/drop-01-place.webp" alt="Map with an orange pin and a card showing the address and Use this spot or tap map to change" loading="lazy"></div><h3><i>1</i>Pick the place</h3><p>Tap <b>Drop a Spot</b>. Your location is picked; tap the map to choose another place, then tap <b>Outsy</b>.</p></article>
+<article class="step"><div class="shot"><img src="images/guide/drop-02-what.webp" alt="Drop a Spot form with categories, Gaming selected, and an empty title field" loading="lazy"></div><h3><i>2</i>What is it?</h3><p>Pick at least one category and give it a title. A short description helps people decide.</p></article>
+<article class="step"><div class="shot"><img src="images/guide/drop-03-when.webp" alt="Form section with Everyone selected, the spot location and From and To times" loading="lazy"></div><h3><i>3</i>When</h3><p>It starts now and lasts 4 hours. Tap the date or time to change it.</p></article>
+<article class="step"><div class="shot"><img src="images/guide/drop-04-who.webp" alt="Circles selected, with a note that you have no circles yet" loading="lazy"></div><h3><i>4</i>Who can see it</h3><p><b>Everyone</b>, or only people in your <b>circles</b>. Create circles in Profile → Circles.</p></article>
+<article class="step"><div class="shot"><img src="images/guide/drop-05-live.webp" alt="The map showing 1 spot in 5 km with the new orange pin" loading="lazy"></div><h3><i>5</i>Go live</h3><p>Tap <b>Create &amp; Go Live</b>. Your spot is now on the map for people nearby.</p></article>
+<article class="step"><div class="shot"><img src="images/guide/drop-06-manage.webp" alt="My Plans, My Spots tab, showing Volleyball game on the beach with an Undrop button" loading="lazy"></div><h3><i>6</i>Manage it</h3><p>Find it in <b>My Plans → My Spots</b>. The map button moves it, the pulse button shows who's coming, and <b>Undrop</b> takes it off the map.</p></article>
+</div>
+<div class="track">
+<article class="step"><div class="shot"><img src="images/guide/mine-01-online.webp" alt="My Plans, My Spots, Online tab with Sunset volleyball and Coffee &amp; code" loading="lazy"></div><h3><i>1</i>Spots happening now</h3><p>Tap <b>My Plans</b> in the bottom bar. <b>My Spots → Online</b> shows your spots that are live right now. <b>Undrop</b> takes one off the map.</p></article>
+<article class="step"><div class="shot"><img src="images/guide/mine-06-coming.webp" alt="Who's coming list: Dana Levi Going, Yoni Cohen Maybe, Maya Katz Here, with call buttons" loading="lazy"></div><h3><i>2</i>Who's coming</h3><p>Tap the pulse button on a spot to see who's coming, whether they said Maybe, Going or Here, and their message. Tap 📞 to call people who share their number.</p></article>
+<article class="step"><div class="shot"><img src="images/guide/mine-02-upcoming.webp" alt="Upcoming tab with Saturday hike and Board games evening" loading="lazy"></div><h3><i>3</i>Coming up</h3><p><b>Upcoming</b> shows spots you scheduled for later.</p></article>
+<article class="step"><div class="shot"><img src="images/guide/mine-03-history.webp" alt="History tab with Morning run marked Expired and Jam session marked Undrop" loading="lazy"></div><h3><i>4</i>Past spots</h3><p><b>History</b> keeps spots that ended or that you undropped.</p></article>
+<article class="step"><div class="shot"><img src="images/guide/mine-04-pulses.webp" alt="My Pulses with Pickup football marked Online and Food truck Friday marked Upcoming" loading="lazy"></div><h3><i>5</i>Your pulses</h3><p><b>My Pulses</b> lists spots you said Maybe or Going to. The badge shows if it's on now or later.</p></article>
+<article class="step"><div class="shot"><img src="images/guide/mine-05-pulse-history.webp" alt="Pulse history with Yoga in the park and Live music night, each with Tap to rate" loading="lazy"></div><h3><i>6</i>Rate past spots</h3><p>Tap the clock for your past pulses. <b>Tap to rate</b> tells the host how it was.</p></article>
+</div>
+<div class="track">
+<article class="step"><div class="shot"><img src="images/guide/settings-01-details.webp" alt="Profile tab, My Info: display name, locked phone and email, and a Save button" loading="lazy"></div><h3><i>1</i>Your details</h3><p>Tap your picture (top right). Change your name, or tap <b>Photo</b> to add a picture. Phone and email can't be changed. Tap <b>Save</b>.</p><p><b>My places</b>: tap Home 🏠, Work 💼 or Favourite ⭐, then tap the map. Only you see them. A new spot within 3 km that fits your interests notifies you.</p></article>
+<article class="step"><div class="shot"><img src="images/guide/settings-02-language.webp" alt="Language options: English, Hebrew, Russian and Italian" loading="lazy"></div><h3><i>2</i>Language</h3><p>Tap <b>Language</b> and pick one. The app switches right away.</p></article>
+<article class="step"><div class="shot"><img src="images/guide/settings-03-privacy.webp" alt="Privacy options Open Book, Low Key and Off Grid" loading="lazy"></div><h3><i>3</i>Privacy</h3><p>Choose what hosts see when you join their spot, then tap <b>Save</b>.</p></article>
+<article class="step"><div class="shot"><img src="images/guide/settings-04-app.webp" alt="App settings with the Show Hints switch and a Logout button" loading="lazy"></div><h3><i>4</i>App settings</h3><p>Choose which notifications you get, turn tips on or off, log out or delete your account.</p><p> The 💬 button at the top opens <b>Talk to Us</b>.</p></article>
+<article class="step"><div class="shot"><img src="images/guide/settings-05-interests.webp" alt="Interests tab with categories like Gaming, Music and Sports" loading="lazy"></div><h3><i>5</i>Interests</h3><p>Pick what you're into.</p></article>
+<article class="step"><div class="shot"><img src="images/guide/settings-06-circles.webp" alt="New Circle form with the name Family and a description" loading="lazy"></div><h3><i>6</i>Circles</h3><p>Groups of friends for private spots. Tap <b>+</b> to create one.</p></article>
+</div>
+<div class="track answers">
+<div class="qa"><h3>✨ About OUTSY</h3><details>
+      <summary>What is a "spot"?</summary>
+      <p>A spot is something happening at a place, shown as a pin on the map: a game in the park, a meetup, a food truck. Anyone can drop one with the <b>Drop a Spot</b> button.</p>
+    </details>
+    <details>
+      <summary>What is a "pulse"?</summary>
+      <p>A pulse is how you tell a spot's host you're interested. It isn't a booking. There are three kinds:</p>
+      <p><b>Maybe</b>: you're interested. <b>Going</b>: you plan to come. <b>Here</b>: you've arrived (only possible while the spot is live).</p>
+      <p>You can switch between them or cancel your pulse at any time.</p>
+    </details>
+    <details>
+      <summary>Does OUTSY cost anything?</summary>
+      <p>No. There's nothing to pay for in the app: no tickets, no bookings, no payments.</p>
+    </details>
+    <details>
+      <summary>Is there an iPhone app?</summary>
+      <p>Not yet. OUTSY is on Android for now; the iPhone app is on the Roadmap.</p>
+    </details>
+    <details>
+      <summary>Which languages does OUTSY speak?</summary>
+      <p>English, Hebrew (עברית), Russian (Русский) and Italian (Italiano). Pick one on the welcome screen or later in your profile. In Hebrew the app reads right-to-left.</p>
+    </details></div>
+<div class="qa"><h3>🔑 Signing up &amp; signing in</h3><details>
+      <summary>Can my family share one email?</summary>
+      <p>Yes. Your account is your <b>phone number and email together</b>, so several people can use the same email as long as each enters their own phone. Each person gets their own account, and the sign-in codes all arrive in that shared inbox.</p>
+    </details>
+    <details>
+      <summary>Can someone else sign up with my phone number?</summary>
+      <p>They can type it, but it won't give them your account. Your account is your phone <b>and</b> your email together, and sign-in codes only go to the email on the account. Someone using your number with their own email just gets a separate account of their own, and you can always sign up or sign in with your phone and your email.</p>
+    </details>
+    <details>
+      <summary>Why is there no password?</summary>
+      <p>Each time you sign in, OUTSY emails you a 6-digit code. Typing it in proves the email is yours, so there's no password to remember. See First-time setup, step 5.</p>
+    </details>
+    <details>
+      <summary>The code email never arrived.</summary>
+      <p>Check your spam or promotions folder, and make sure the email address was typed correctly. If it was wrong, use the back arrow to fix it. Otherwise tap <b>Resend</b>. If you've asked too many times, wait 3 minutes first.</p>
+    </details>
+    <details>
+      <summary>I typed the code and it didn't work.</summary>
+      <p>The box clears so you can try again. Use the newest code if you asked for more than one. After 3 wrong tries, wait 3 minutes before trying again.</p>
+    </details>
+    <details>
+      <summary>I signed out. How do I get back in?</summary>
+      <p>You'll see a short screen titled <b>"Hey, I'm Outsy!"</b>. Enter the same phone number and email you signed up with and tap <b>Get Started</b>. We email you a new code; type it and tap <b>Verify Now</b>. You won't see the welcome pages or the terms again.</p>
+    </details>
+    <details>
+      <summary>How do I sign out?</summary>
+      <p>Tap your picture at the top right of the map. In the <b>Profile</b> tab, open <b>App Settings</b> (the ⚙️ gear) and tap <b>Logout</b>.</p>
+    </details></div>
+<div class="qa"><h3>🛡️ Privacy &amp; location</h3><details>
+      <summary>Who can see my phone number and email?</summary>
+      <p>It depends on the privacy option you picked when signing up. Your <b>email is never shown</b> to anyone. Your phone number is shown only to the hosts of spots you send a pulse to, and only with <b>Open Book</b>. With <b>Low Key</b> (the default) or <b>Off Grid</b>, hosts see just your name and photo. See First-time setup, step 4.</p>
+    </details>
+    <details>
+      <summary>Can I change my privacy, name or language later?</summary>
+      <p>Yes. Tap your picture at the top right of the map to open your profile. In the <b>Profile</b> tab you can change your language, your name and photo (<b>My Information</b>) and your <b>Privacy Level</b>. Don't forget to tap <b>Save</b>.</p>
+    </details>
+    <details>
+      <summary>Can I change my phone number or email?</summary>
+      <p>Not in the app. They're fixed after you sign up, because they're how OUTSY recognises you. Use <b>Talk to Us</b> if you need them changed (see the last question on this page).</p>
+    </details>
+    <details>
+      <summary>Does OUTSY track me in the background?</summary>
+      <p>No. OUTSY uses your location only while the app is open on your screen, to show what's around you. When you send a pulse, the spot's host can see where you were at that moment.</p>
+    </details>
+    <details>
+      <summary>The map says "GPS access is required to find spots."</summary>
+      <p>OUTSY isn't allowed to use your location. Open your phone's <b>Settings → Apps → OUTSY → Permissions → Location</b>, choose <b>Allow only while using the app</b>, then reopen OUTSY.</p>
+    </details>
+    <details>
+      <summary>Can I delete my account?</summary>
+      <p>Yes. Tap your picture at the top right of the map, open <b>App Settings</b> (the ⚙️ gear) and tap <b>Delete account</b>. It removes your profile, spots, pulses and circles, and can't be undone.</p>
+    </details></div>
+<div class="qa"><h3>🧰 Something's not working</h3><details>
+      <summary>The map is empty: "0 spots".</summary>
+      <p>Nobody nearby has dropped a spot right now. Make the search area bigger by tapping the blue number in "0 spots in 3 km", tap another part of the map to look around there, or be the first and tap <b>Drop a Spot</b>.</p>
+    </details>
+    <details>
+      <summary>I see "Oops: Connection lost. Please check your internet."</summary>
+      <p>OUTSY couldn't reach its server. Check that you have Wi-Fi or mobile data, then tap <b>Try Again</b>.</p>
+    </details>
+    <details>
+      <summary>I see a screen saying my account is locked.</summary>
+      <p>Your account has been paused by the OUTSY team. The screen lets you check again or sign out. Contact the OUTSY team if you think it's a mistake.</p>
+    </details>
+    <details>
+      <summary>How do I report a problem or ask something not covered here?</summary>
+      <p>Tap your picture at the top right of the map, then the 💬 speech-bubble icon at the top of the panel (<b>Talk to Us</b>). Choose a subject (<b>Report a bug</b>, <b>Application usage question</b> or <b>Other</b>), write your message (up to 300 characters) and tap <b>Send</b>.</p>
+    </details></div>
+</div>
+</section>
+<!-- guide:end -->
 
 <footer>© 2026 OUTSY</footer>
 
