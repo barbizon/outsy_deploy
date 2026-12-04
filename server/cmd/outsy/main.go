@@ -111,7 +111,9 @@ func main() {
 		log.Print("push notifications: on")
 	}
 	pushHandler := handler.NewPushHandler(pushTokenRepo, notifier)
-	notifications := handler.NewNotifications(notifier, pushTokenRepo, signalRepo)
+	myPlaceRepo := repository.NewMyPlaceRepository(pool)
+	myPlaceHandler := handler.NewMyPlaceHandler(myPlaceRepo)
+	notifications := handler.NewNotifications(notifier, pushTokenRepo, signalRepo, myPlaceRepo)
 	signalHandler.Notify, spotHandler.Notify, personHandler.Notify = notifications, notifications, notifications
 
 	r := chi.NewRouter()
@@ -248,6 +250,9 @@ func main() {
 			protected.Delete("/push/token", pushHandler.RemoveToken)
 			protected.Get("/push/settings", pushHandler.GetSettings)
 			protected.Put("/push/settings", pushHandler.SetSetting)
+			protected.Get("/places", myPlaceHandler.List)
+			protected.Put("/places/{kind}", myPlaceHandler.Save)
+			protected.Delete("/places/{kind}", myPlaceHandler.Delete)
 			protected.Post("/persons/{personId}/push-test", pushHandler.SendTest)
 			protected.With(writeLimit).Post("/map/missing", mapCoverageHandler.ReportMissing)
 			protected.Get("/map/missing", mapCoverageHandler.ListMissing)

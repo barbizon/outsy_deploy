@@ -1047,3 +1047,21 @@ func (r *SaveMapSourceRequest) Validate() error {
 	}
 	return nil
 }
+
+// MyPlace is one of a person's own places; only they see it.
+type MyPlace struct {
+	// Kind is "home", "work" or "star"; a person has one place per kind.
+	Kind string  `json:"kind"`
+	Lat  float64 `json:"lat"`
+	Lng  float64 `json:"lng"`
+	// Name is the address the phone found for the point.
+	Name string `json:"name"`
+}
+
+var MyPlaceKinds = []string{"home", "work", "star"}
+
+// PersonNearPlace is someone to tell about a new spot, with the kind of their place it is near.
+type PersonNearPlace struct {
+	PersonID uuid.UUID
+	Kind     string
+}

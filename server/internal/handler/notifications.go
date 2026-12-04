@@ -18,6 +18,14 @@ type NotifyAudience interface {
 	CircleMembers(ctx context.Context, circleIDs []uuid.UUID) ([]uuid.UUID, error)
 }
 
+// NearbyPeople finds who has a place near a point and an interest among the categories.
+type NearbyPeople interface {
+	PeopleNear(ctx context.Context, lat, lng float64, categories []string) ([]model.PersonNearPlace, error)
+}
+
+// nearPlaceDaily is the most "new near your place" notifications a person gets in a day.
+const nearPlaceDaily = 5
+
 // pulseQuiet is how long a host hears nothing more about a spot after one notification.
 const pulseQuiet = 10 * time.Minute
 
@@ -30,25 +38,29 @@ type Notifications struct {
 		CountBySpot(ctx context.Context, spotID uuid.UUID) (model.SignalCounts, error)
 	}
 
+	nearby NearbyPeople
+
 	mu        sync.Mutex
 	lastPulse map[uuid.UUID]time.Time
+	nearDay   string
+	nearSent  map[uuid.UUID]int
 }
 
 func NewNotifications(notifier PushNotifier, audience NotifyAudience, signals interface {
 	CountBySpot(ctx context.Context, spotID uuid.UUID) (model.SignalCounts, error)
-}) *Notifications {
-	return &Notifications{notifier: notifier, audience: audience, signals: signals, lastPulse: map[uuid.UUID]time.Time{}}
+}, nearby NearbyPeople) *Notifications {
+	return &Notifications{notifier: notifier, audience: audience, signals: signals, nearby: nearby, lastPulse: map[uuid.UUID]time.Time{}}
 }
 
 // Notification texts per app language; English when a language is missing.
 var pushTexts = map[string]map[string]string{
-	"en": {"pulse": "%d going · %d interested", "moved": "New place: %s", "time": "The time has changed", "cancelled": "This spot was cancelled", "invite": "%s invites you"},
-	"he": {"pulse": "%d מגיעים · %d מתעניינים", "moved": "מקום חדש: %s", "time": "השעה השתנתה", "cancelled": "הספוט בוטל", "invite": "%s מזמין/ה אותך"},
-	"ru": {"pulse": "Идут: %d · Интересуются: %d", "moved": "Новое место: %s", "time": "Время изменилось", "cancelled": "Спот отменён", "invite": "%s приглашает вас"},
-	"ar": {"pulse": "%d قادمون · %d مهتمون", "moved": "مكان جديد: %s", "time": "تم تغيير الوقت", "cancelled": "تم إلغاء هذا النشاط", "invite": "%s يدعوك"},
-	"es": {"pulse": "%d van · %d interesados", "moved": "Nuevo lugar: %s", "time": "La hora ha cambiado", "cancelled": "Este spot se canceló", "invite": "%s te invita"},
-	"fr": {"pulse": "%d viennent · %d intéressés", "moved": "Nouveau lieu : %s", "time": "L'heure a changé", "cancelled": "Ce spot a été annulé", "invite": "%s vous invite"},
-	"it": {"pulse": "%d vengono · %d interessati", "moved": "Nuovo posto: %s", "time": "L'orario è cambiato", "cancelled": "Questo spot è stato annullato", "invite": "%s ti invita"},
+	"en": {"pulse": "%d going · %d interested", "moved": "New place: %s", "time": "The time has changed", "cancelled": "This spot was cancelled", "invite": "%s invites you", "near_home": "New near home", "near_work": "New near work", "near_star": "New near your place"},
+	"he": {"pulse": "%d מגיעים · %d מתעניינים", "moved": "מקום חדש: %s", "time": "השעה השתנתה", "cancelled": "הספוט בוטל", "invite": "%s מזמין/ה אותך", "near_home": "חדש ליד הבית", "near_work": "חדש ליד העבודה", "near_star": "חדש ליד המקום שלך"},
+	"ru": {"pulse": "Идут: %d · Интересуются: %d", "moved": "Новое место: %s", "time": "Время изменилось", "cancelled": "Спот отменён", "invite": "%s приглашает вас", "near_home": "Новое рядом с домом", "near_work": "Новое рядом с работой", "near_star": "Новое рядом с вашим местом"},
+	"ar": {"pulse": "%d قادمون · %d مهتمون", "moved": "مكان جديد: %s", "time": "تم تغيير الوقت", "cancelled": "تم إلغاء هذا النشاط", "invite": "%s يدعوك", "near_home": "جديد قرب البيت", "near_work": "جديد قرب العمل", "near_star": "جديد قرب مكانك"},
+	"es": {"pulse": "%d van · %d interesados", "moved": "Nuevo lugar: %s", "time": "La hora ha cambiado", "cancelled": "Este spot se canceló", "invite": "%s te invita", "near_home": "Nuevo cerca de casa", "near_work": "Nuevo cerca del trabajo", "near_star": "Nuevo cerca de tu lugar"},
+	"fr": {"pulse": "%d viennent · %d intéressés", "moved": "Nouveau lieu : %s", "time": "L'heure a changé", "cancelled": "Ce spot a été annulé", "invite": "%s vous invite", "near_home": "Nouveau près de chez vous", "near_work": "Nouveau près du travail", "near_star": "Nouveau près de votre lieu"},
+	"it": {"pulse": "%d vengono · %d interessati", "moved": "Nuovo posto: %s", "time": "L'orario è cambiato", "cancelled": "Questo spot è stato annullato", "invite": "%s ti invita", "near_home": "Novità vicino a casa", "near_work": "Novità vicino al lavoro", "near_star": "Novità vicino al tuo posto"},
 }
 
 func pushText(lang, key string, args ...any) string {
@@ -153,4 +165,44 @@ func (n *Notifications) SpotDropped(spotID, ownerID uuid.UUID, ownerName, title 
 		})
 		return nil
 	})
+}
+
+// SpotPlaced tells people with a place near a new public spot that matches their interests.
+// Call it when a spot gets its first location; lat and lng are that location.
+func (n *Notifications) SpotPlaced(spot *model.Spot, lat, lng float64) {
+	if n == nil || spot.IsPrivate || len(spot.Categories) == 0 {
+		return
+	}
+	n.run("near place", func(ctx context.Context) error {
+		people, err := n.nearby.PeopleNear(ctx, lat, lng, spot.Categories)
+		if err != nil {
+			return err
+		}
+		for _, p := range people {
+			if (spot.OwnerID != nil && p.PersonID == *spot.OwnerID) || !n.nearAllowed(p.PersonID) {
+				continue
+			}
+			key := "near_" + p.Kind
+			if _, err := n.notifier.Notify(ctx, p.PersonID, push.KindNearPlace, func(lang string) push.Message {
+				return push.Message{Title: pushText(lang, key), Body: spot.Title, Data: spotData(spot.ID)}
+			}); err != nil {
+				log.Printf("notify %s: %v", push.KindNearPlace, err)
+			}
+		}
+		return nil
+	})
+}
+
+// nearAllowed counts one more "near your place" notification for the person, up to the daily limit.
+func (n *Notifications) nearAllowed(personID uuid.UUID) bool {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	if today := time.Now().Format(time.DateOnly); today != n.nearDay {
+		n.nearDay, n.nearSent = today, map[uuid.UUID]int{}
+	}
+	if n.nearSent[personID] >= nearPlaceDaily {
+		return false
+	}
+	n.nearSent[personID]++
+	return true
 }

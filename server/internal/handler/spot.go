@@ -141,7 +141,11 @@ func (h *SpotHandler) UpdateLocation(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "failed to update location")
 		return
 	}
-	h.Notify.SpotMoved(spot, req.LocationName)
+	if spot.Lat == nil {
+		h.Notify.SpotPlaced(spot, req.Lat, req.Lng)
+	} else {
+		h.Notify.SpotMoved(spot, req.LocationName)
+	}
 
 	writeNoContent(w)
 }

@@ -1,0 +1,87 @@
+package repository
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/outsy/server/internal/model"
+)
+
+// nearPlaceMeters is how close to a person's place a new spot must be to notify them.
+const nearPlaceMeters = 3000
+
+type PostgresMyPlaceRepository struct {
+	pool *pgxpool.Pool
+}
+
+func NewMyPlaceRepository(pool *pgxpool.Pool) *PostgresMyPlaceRepository {
+	return &PostgresMyPlaceRepository{pool: pool}
+}
+
+func (r *PostgresMyPlaceRepository) List(ctx context.Context, personID uuid.UUID) ([]model.MyPlace, error) {
+	rows, err := r.pool.Query(ctx,
+		`SELECT kind, ST_Y(location::geometry), ST_X(location::geometry), name
+		 FROM my_places WHERE person_id = $1 ORDER BY created_at`, personID)
+	if err != nil {
+		return nil, fmt.Errorf("list places: %w", err)
+	}
+	defer rows.Close()
+
+	places := []model.MyPlace{}
+	for rows.Next() {
+		var p model.MyPlace
+		if err := rows.Scan(&p.Kind, &p.Lat, &p.Lng, &p.Name); err != nil {
+			return nil, fmt.Errorf("scan place: %w", err)
+		}
+		places = append(places, p)
+	}
+	return places, rows.Err()
+}
+
+// Save sets the person's place of this kind, replacing the one they had.
+func (r *PostgresMyPlaceRepository) Save(ctx context.Context, personID uuid.UUID, p model.MyPlace) error {
+	_, err := r.pool.Exec(ctx,
+		`INSERT INTO my_places (person_id, kind, location, name)
+		 VALUES ($1, $2, ST_SetSRID(ST_MakePoint($3, $4), 4326)::geography, $5)
+		 ON CONFLICT (person_id, kind) DO UPDATE SET location = EXCLUDED.location, name = EXCLUDED.name`,
+		personID, p.Kind, p.Lng, p.Lat, p.Name)
+	if err != nil {
+		return fmt.Errorf("save place: %w", err)
+	}
+	return nil
+}
+
+func (r *PostgresMyPlaceRepository) Delete(ctx context.Context, personID uuid.UUID, kind string) error {
+	if _, err := r.pool.Exec(ctx, `DELETE FROM my_places WHERE person_id = $1 AND kind = $2`, personID, kind); err != nil {
+		return fmt.Errorf("delete place: %w", err)
+	}
+	return nil
+}
+
+// PeopleNear returns who has a place within 3 km of the point and an interest among the categories,
+// each with their nearest such place.
+func (r *PostgresMyPlaceRepository) PeopleNear(ctx context.Context, lat, lng float64, categories []string) ([]model.PersonNearPlace, error) {
+	rows, err := r.pool.Query(ctx,
+		`SELECT DISTINCT ON (mp.person_id) mp.person_id, mp.kind
+		 FROM my_places mp JOIN persons p ON p.id = mp.person_id
+		 WHERE ST_DWithin(mp.location, ST_SetSRID(ST_MakePoint($1, $2), 4326)::geography, $3)
+		   AND jsonb_typeof(p.interests) = 'array' AND p.interests ?| $4
+		 ORDER BY mp.person_id, ST_Distance(mp.location, ST_SetSRID(ST_MakePoint($1, $2), 4326)::geography)`,
+		lng, lat, nearPlaceMeters, categories)
+	if err != nil {
+		return nil, fmt.Errorf("find people near: %w", err)
+	}
+	defer rows.Close()
+
+	var people []model.PersonNearPlace
+	for rows.Next() {
+		var p model.PersonNearPlace
+		if err := rows.Scan(&p.PersonID, &p.Kind); err != nil {
+			return nil, fmt.Errorf("scan person near: %w", err)
+		}
+		people = append(people, p)
+	}
+	return people, rows.Err()
+}

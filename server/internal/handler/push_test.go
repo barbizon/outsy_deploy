@@ -26,6 +26,7 @@ type mockPush struct {
 	kinds   []string
 	to      []uuid.UUID
 	going   []uuid.UUID
+	near    []model.PersonNearPlace
 	mu      sync.Mutex
 }
 
@@ -47,6 +48,9 @@ func (m *mockPush) PeopleGoing(ctx context.Context, spotID uuid.UUID) ([]uuid.UU
 }
 func (m *mockPush) CircleMembers(ctx context.Context, circleIDs []uuid.UUID) ([]uuid.UUID, error) {
 	return m.going, nil
+}
+func (m *mockPush) PeopleNear(ctx context.Context, lat, lng float64, categories []string) ([]model.PersonNearPlace, error) {
+	return m.near, nil
 }
 func (m *mockPush) CountBySpot(ctx context.Context, spotID uuid.UUID) (model.SignalCounts, error) {
 	return model.SignalCounts{Interested: 1, Committed: 2}, nil
@@ -174,7 +178,7 @@ func TestPushSettings_AllOnUntilTurnedOff(t *testing.T) {
 
 func TestNotifications_HostHearsOncePerSpotInTenMinutes(t *testing.T) {
 	_, m := newPushHandler(true)
-	n := handler.NewNotifications(m, m, m)
+	n := handler.NewNotifications(m, m, m, m)
 	host := uuid.New()
 	spot := &model.Spot{ID: uuid.New(), OwnerID: &host, Title: "Volleyball"}
 
@@ -193,7 +197,7 @@ func TestNotifications_HostHearsOncePerSpotInTenMinutes(t *testing.T) {
 
 func TestNotifications_SpotChangeGoesToPeopleGoingNotTheHost(t *testing.T) {
 	_, m := newPushHandler(true)
-	n := handler.NewNotifications(m, m, m)
+	n := handler.NewNotifications(m, m, m, m)
 	host, guest := uuid.New(), uuid.New()
 	m.going = []uuid.UUID{host, guest}
 	spot := &model.Spot{ID: uuid.New(), OwnerID: &host, Title: "Volleyball"}
@@ -213,7 +217,7 @@ func TestNotifications_SpotChangeGoesToPeopleGoingNotTheHost(t *testing.T) {
 
 func TestNotifications_CircleMembersAreInvited(t *testing.T) {
 	_, m := newPushHandler(true)
-	n := handler.NewNotifications(m, m, m)
+	n := handler.NewNotifications(m, m, m, m)
 	host, friend := uuid.New(), uuid.New()
 	m.going = []uuid.UUID{friend}
 
@@ -224,5 +228,38 @@ func TestNotifications_CircleMembersAreInvited(t *testing.T) {
 
 	if len(m.sent) != 1 || m.to[0] != friend || m.sent[0].Title != "Dana invites you" || m.sent[0].Body != "Coffee" {
 		t.Fatalf("expected one invitation to the friend, got %+v", m.sent)
+	}
+}
+
+func TestNotifications_NewSpotNearAPlace(t *testing.T) {
+	_, m := newPushHandler(true)
+	n := handler.NewNotifications(m, m, m, m)
+	host, neighbour := uuid.New(), uuid.New()
+	m.near = []model.PersonNearPlace{{PersonID: host, Kind: "home"}, {PersonID: neighbour, Kind: "home"}}
+
+	n.SpotPlaced(&model.Spot{ID: uuid.New(), OwnerID: &host, Title: "Padel", Categories: []string{"sports"}, IsPrivate: true}, 32, 34)
+	n.SpotPlaced(&model.Spot{ID: uuid.New(), OwnerID: &host, Title: "Padel"}, 32, 34)
+	n.SpotPlaced(&model.Spot{ID: uuid.New(), OwnerID: &host, Title: "Padel", Categories: []string{"sports"}}, 32, 34)
+	m.wait(t, 1)
+	time.Sleep(50 * time.Millisecond)
+
+	if len(m.sent) != 1 || m.to[0] != neighbour || m.sent[0].Title != "New near home" || m.sent[0].Body != "Padel" {
+		t.Fatalf("expected one notification to the neighbour, got %+v", m.sent)
+	}
+}
+
+func TestNotifications_NearAPlaceStopsAtTheDailyLimit(t *testing.T) {
+	_, m := newPushHandler(true)
+	n := handler.NewNotifications(m, m, m, m)
+	m.near = []model.PersonNearPlace{{PersonID: uuid.New(), Kind: "work"}}
+
+	for i := 0; i < 7; i++ {
+		n.SpotPlaced(&model.Spot{ID: uuid.New(), Title: "Run", Categories: []string{"sports"}}, 32, 34)
+	}
+	m.wait(t, 5)
+	time.Sleep(50 * time.Millisecond)
+
+	if len(m.sent) != 5 {
+		t.Fatalf("expected 5 notifications in a day, got %d", len(m.sent))
 	}
 }

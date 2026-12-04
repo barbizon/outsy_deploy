@@ -93,10 +93,11 @@ const (
 	KindSpotChange = "spot_change"
 	KindCircleSpot = "circle_spot"
 	KindReminder   = "reminder"
+	KindNearPlace  = "near_place"
 )
 
 // Kinds lists every kind, in the order Settings shows them.
-var Kinds = []string{KindPulse, KindSpotChange, KindCircleSpot, KindReminder}
+var Kinds = []string{KindPulse, KindSpotChange, KindCircleSpot, KindNearPlace, KindReminder}
 
 // Phone is one registered phone and the language its app runs in.
 type Phone struct {
