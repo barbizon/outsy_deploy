@@ -22,30 +22,31 @@ const EXAMPLE = `{
   ]
 }`;
 
-const PROPERTIES: [string, string][] = [
-  ['name', 'The key the value is saved under. Shown as the label, with _ as spaces. Required.'],
-  ['type', 'text, number, upload or loop. Required.'],
-  ['description', 'Hint shown under the field.'],
-  ['max_length', 'Text only: longest value allowed; shows a counter.'],
-  ['fields', 'Loop only: the fields of each item.'],
+const PROPERTIES: [string, string, string][] = [
+  ['name', 'Always', 'The key the value is saved under. Also the label on the form, with _ shown as spaces.'],
+  ['type', 'Always', 'What the form shows for this field: one of the four types in the next table.'],
+  ['description', 'Optional', 'Hint shown under the field.'],
+  ['max_length', 'Optional, text only', 'Longest text allowed; the form shows a counter.'],
+  ['fields', 'Always for a loop', 'The fields each item of the list has.'],
 ];
 
-const TYPES: [string, string][] = [
-  ['text', 'One line of text.'],
-  ['number', 'A number.'],
-  ['upload', 'An image. It is resized to 800 px and saved as a link.'],
-  ['loop', 'A list the user can add items to; each item has its own fields.'],
+const TYPES: [string, string, string][] = [
+  ['text', 'A one-line text box.', '"Summer sale"'],
+  ['number', 'A box that takes digits only.', '3'],
+  ['upload', 'A "choose image" button with a preview. The image is shrunk to fit 800 px and stored on the server.', 'The link to the image'],
+  ['loop', 'A list with an "add" button. Each item is a small form made of the loop\'s own fields. Use it for anything repeated, like the slides of a campaign.', 'A list of items'],
 ];
 
 const code = { fontFamily: 'monospace', fontSize: '0.8rem' };
 
-function Rows({ rows }: { rows: [string, string][] }) {
+function Rows({ rows }: { rows: [string, string, string][] }) {
   return (
     <TableBody>
-      {rows.map(([key, text]) => (
+      {rows.map(([key, second, third]) => (
         <TableRow key={key}>
           <TableCell sx={{ ...code, whiteSpace: 'nowrap', verticalAlign: 'top' }}>{key}</TableCell>
-          <TableCell>{text}</TableCell>
+          <TableCell sx={{ verticalAlign: 'top' }}>{second}</TableCell>
+          <TableCell sx={{ verticalAlign: 'top' }}>{third}</TableCell>
         </TableRow>
       ))}
     </TableBody>
@@ -71,13 +72,17 @@ export default function ServiceConfigHelp({ open, onClose }: { open: boolean; on
 
         <Typography variant="h6">A field</Typography>
         <Table size="small">
-          <TableHead><TableRow><TableCell>Property</TableCell><TableCell>Meaning</TableCell></TableRow></TableHead>
+          <TableHead><TableRow><TableCell>Property</TableCell><TableCell>Needed</TableCell><TableCell>Meaning</TableCell></TableRow></TableHead>
           <Rows rows={PROPERTIES} />
         </Table>
 
         <Typography variant="h6">Field types</Typography>
+        <Typography variant="body2" sx={{ mb: 1 }}>
+          In the example: <code>caption</code> is a text box of up to 15 characters, <code>marker_url</code> an image, and{' '}
+          <code>steps</code> a list where every item has a title and an image.
+        </Typography>
         <Table size="small">
-          <TableHead><TableRow><TableCell>Type</TableCell><TableCell>The form shows</TableCell></TableRow></TableHead>
+          <TableHead><TableRow><TableCell>Type</TableCell><TableCell>The form shows</TableCell><TableCell>What is saved</TableCell></TableRow></TableHead>
           <Rows rows={TYPES} />
         </Table>
 
@@ -104,7 +109,7 @@ export default function ServiceConfigHelp({ open, onClose }: { open: boolean; on
           <ul style={{ margin: 0, paddingLeft: 20 }}>
             <li>It must be valid JSON: double quotes, no comma after the last item.</li>
             <li>Renaming a <code>name</code> hides the values already saved under the old one. Add fields freely; rename or remove only before the service is in use.</li>
-            <li>The app acts on the service <b>key</b>, not on the config. Today only <code>custom_marker</code> does something on the map, and it reads <code>marker_url</code>, <code>caption</code> and <code>usage_limit</code> by exactly these names.</li>
+            <li>The app acts on the service <b>key</b>, not on the config. Two keys do something today, and each reads its fields by exactly these names: <code>custom_marker</code> (<code>marker_url</code>, <code>caption</code>, <code>usage_limit</code>) and <code>outsy_campaign</code> (<code>steps</code> with <code>step_title</code> and <code>step_image</code>).</li>
             <li>A <code>"service"</code> line, as in older configs, is a note only; nothing reads it.</li>
           </ul>
         </Typography>
