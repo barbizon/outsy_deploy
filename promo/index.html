@@ -142,6 +142,23 @@
     .sheet .btns { display: flex; gap: 2.5cqw; margin-top: 3cqh; }
     .sheet .btns i { flex: 1; text-align: center; font-style: normal; font-weight: 900; font-size: 3cqh; padding: 2cqh 0; border-radius: 3.4cqw; background: var(--orange); }
     .sheet .btns i + i { background: var(--green); animation: glowbtn 2.2s ease-in-out 3.6s infinite; }
+    /* Outsy walks in from the left, skids, flips and stays. Frame 0 of the strip stands, 1 to 7 walk. */
+    .outsy {
+      --h: min(44vh, 30vw); --walk: 4.2s; --from: -62vw;
+      position: absolute; z-index: 4; bottom: 1.5vh; height: var(--h); aspect-ratio: 340 / 448;
+      right: calc(clamp(16px, 6vw, 110px) + min(66vh, 44vw) * .36);
+      animation: stroll var(--walk) linear 1.2s both; pointer-events: none;
+    }
+    .outsy::before {
+      content: ""; position: absolute; left: 14%; right: 14%; bottom: 1%; height: 7%; border-radius: 50%;
+      background: rgba(0, 0, 0, .4); filter: blur(8px);
+    }
+    .outsy i {
+      position: absolute; inset: 0; pointer-events: auto; transform-origin: 50% 96%;
+      background: url(images/outsy-walk.webp) 0 0 / 800% 100% no-repeat;
+      filter: drop-shadow(0 18px 30px rgba(0, 0, 0, .4));
+      animation: steps .7s steps(7) 1.2s 6, land 1.5s cubic-bezier(.3, 1.2, .5, 1) 5.4s both, idle 5s ease-in-out 7.2s infinite;
+    }
     footer { position: absolute; left: clamp(20px, 5vw, 72px); bottom: clamp(12px, 3vh, 28px); font-size: 13px; font-weight: 600; opacity: .55; }
 
     /* Phones and narrow windows: words on top, the city below. */
@@ -152,7 +169,11 @@
       .tag { font-size: clamp(15px, min(4.4vw, 2.6vh), 22px); }
       .pin { left: var(--mx, var(--x)); top: var(--my, var(--y)); --s: 32px; }
       .chip { left: var(--mx, var(--x)); top: var(--my, var(--y)); font-size: 13px; padding: 8px 13px 8px 10px; }
-      .chip:hover, .chip:focus, .chip.open { min-width: 14em; }
+      /* An open card takes the full width and the others step back. */
+      .chip:hover, .chip:focus, .chip.open { left: 4vw; min-width: 92vw; background: rgba(16, 24, 70, .9); }
+      .chip { transition: min-width .35s ease, background .35s ease, box-shadow .35s ease, border-color .35s ease, filter .25s ease; }
+      body:has(.chip:hover, .chip:focus) .chip:not(:hover, :focus) { filter: opacity(0); pointer-events: none; }
+      .outsy { --h: min(27vh, 46vw); --from: -110vw; right: auto; left: 2vw; bottom: 30px; }
       .wide { display: none; }
       .phone { right: 50%; translate: 50% 0; height: 44vh; bottom: -13vh; transform: perspective(1200px) rotateX(10deg); animation: none; }
       footer { left: 0; right: 0; bottom: 0; text-align: center; padding: 7px 0 max(7px, env(safe-area-inset-bottom)); opacity: 1; color: rgba(255, 255, 255, .7); background: rgba(7, 11, 36, .6); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
@@ -164,6 +185,7 @@
       .chip { display: none; }
       .get { margin-top: 10px; padding: 9px 18px 9px 10px; font-size: 14px; }
       .phone { right: 6vw; translate: none; height: 100vh; bottom: -34vh; }
+      .outsy { --h: 58vh; --from: -80vw; left: auto; right: 26vw; bottom: 0; }
       footer { display: none; }
     }
 
@@ -178,6 +200,17 @@
     @keyframes tilt { to { transform: perspective(1400px) rotateY(-9deg) rotateX(3deg) rotate(1deg) translateY(-14px); } }
     @keyframes sheet { from { opacity: 0; translate: 0 40%; } to { opacity: 1; translate: 0 0; } }
     @keyframes glowbtn { 50% { box-shadow: 0 0 0 1.6cqw rgba(16, 185, 129, .28); } }
+    @keyframes stroll { from { translate: var(--from) 0; } to { translate: 0 0; } }
+    @keyframes steps { from { background-position: 14.2857% 0; } to { background-position: 114.2857% 0; } }
+    @keyframes land {
+      0% { transform: rotate(-10deg) translateX(-6%); } 18% { transform: rotate(7deg) scale(1.08, .88); }
+      45% { transform: translateY(-34%) rotate(200deg); } 68% { transform: translateY(-6%) rotate(360deg); }
+      80% { transform: rotate(360deg) scale(1.14, .84); } 100% { transform: rotate(360deg); }
+    }
+    @keyframes idle {
+      0%, 62%, 100% { transform: none; } 31% { transform: scale(1.02, .98); }
+      70% { transform: rotate(-7deg); } 78% { transform: rotate(6deg) translateY(-5%); } 86% { transform: rotate(-4deg); } 93% { transform: scale(1.06, .93); }
+    }
     @keyframes blink { 50% { opacity: .35; } }
     @keyframes shine { to { background-position: 100% 0; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } .pin::before { opacity: .5; transform: scale(3); } }
@@ -202,7 +235,7 @@
 
 <div class="pin" style="--x:62%;--y:30%;--c:var(--blue);--d:.3s;--mx:13%;--my:63%"><b></b></div>
 <div class="pin" style="--x:83%;--y:22%;--c:var(--orange);--d:.7s;--s:46px;--mx:90%;--my:63%"><b></b></div>
-<div class="pin" style="--x:55%;--y:55%;--c:var(--green);--d:1.1s;--mx:10%;--my:78%"><b></b></div>
+<div class="pin" style="--x:49%;--y:50%;--c:var(--green);--d:1.1s;--mx:10%;--my:78%"><b></b></div>
 <div class="pin wide" style="--x:94%;--y:36%;--c:var(--violet);--d:1.5s;--s:32px"><b></b></div>
 <div class="pin" style="--x:47%;--y:78%;--c:var(--red);--d:1.9s;--s:32px;--mx:92%;--my:74%"><b></b></div>
 <div class="pin wide" style="--x:44%;--y:16%;--c:var(--blue);--d:2.2s;--s:30px"><b></b></div>
@@ -218,9 +251,11 @@
 </div></div>
 
 <div class="chip" tabindex="0" style="--x:64%;--y:33%;--d:1s;--mx:5%;--my:64%"><div class="top"><span class="e">⚽</span><span>Football 3×3<small><i></i>5 going</small></span></div><div class="more"><div><p>Two teams, need one more.</p><p class="meta">📍 1.2 km away · ⏰ today 18:30</p><div class="btns"><span class="m">Maybe</span><span class="g">Going</span></div></div></div></div>
-<div class="chip" tabindex="0" style="--x:53%;--y:57%;--d:1.6s;--mx:52%;--my:64%"><div class="top"><span class="e">☕</span><span>Coffee, anyone?<small><i></i>right now</small></span></div><div class="more"><div><p>Corner table. Come say hi.</p><p class="meta">📍 300 m away · ⏰ until 17:00</p><div class="btns"><span class="m">Maybe</span><span class="g">Going</span></div></div></div></div>
+<div class="chip" tabindex="0" style="--x:47%;--y:52%;--d:1.6s;--mx:52%;--my:64%"><div class="top"><span class="e">☕</span><span>Coffee, anyone?<small><i></i>right now</small></span></div><div class="more"><div><p>Corner table. Come say hi.</p><p class="meta">📍 300 m away · ⏰ until 17:00</p><div class="btns"><span class="m">Maybe</span><span class="g">Going</span></div></div></div></div>
 <div class="chip wide" tabindex="0" style="--x:72%;--y:9%;--d:2.1s"><div class="top"><span class="e">🎸</span><span>Jam in the park<small><i></i>3 going</small></span></div><div class="more"><div><p>Bring a guitar, or just listen.</p><p class="meta">📍 2.4 km away · ⏰ tonight 20:00</p><div class="btns"><span class="m">Maybe</span><span class="g">Going</span></div></div></div></div>
 <div class="chip wide" tabindex="0" style="--x:38%;--y:80%;--d:2.6s"><div class="top"><span class="e">🏃</span><span>Evening run<small><i></i>7 going</small></span></div><div class="more"><div><p>Easy 5 km along the river.</p><p class="meta">📍 800 m away · ⏰ today 19:15</p><div class="btns"><span class="m">Maybe</span><span class="g">Going</span></div></div></div></div>
+
+<div class="outsy" aria-hidden="true"><i></i></div>
 
 <header><img src="images/favicon-64.png" alt="">OUTSY</header>
 
