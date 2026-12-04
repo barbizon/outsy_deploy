@@ -93,6 +93,7 @@
     "internalName": "Internal Name (EN)",
     "allowEditConfig": "Allow editing Service Config (Dangerous)",
     "configLabel": "Service Config (JSON Schema)",
+    "configHelpTitle": "How to write a service config",
     "configHelperLocked": "This field is locked to prevent accidental changes.",
     "configHelperUnlocked": "Define fields for user-specific configuration. Proceed with caution.",
     "nameTranslations": "Name Translations",

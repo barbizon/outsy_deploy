@@ -9,11 +9,13 @@ import {
 import EditIcon from '@mui/icons-material/Edit';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { useTranslation } from 'react-i18next';
 import { listBusinessServices, createBusinessService, updateBusinessService, deleteBusinessService } from '../api/person';
 import { LANGUAGES } from '../i18n';
 import type { BusinessService } from '../types';
 import DangerConfirm from './DangerConfirm';
+import ServiceConfigHelp from './ServiceConfigHelp';
 
 export default function BusinessServices() {
   const { t } = useTranslation();
@@ -29,6 +31,7 @@ export default function BusinessServices() {
   const [serviceConfig, setServiceConfig] = useState('');
   const [configLocked, setConfigLocked] = useState(true);
   const [showConfigUnlockConfirm, setShowConfigUnlockConfirm] = useState(false);
+  const [showConfigHelp, setShowConfigHelp] = useState(false);
   const [nameTranslated, setNameTranslated] = useState<Record<string, string>>(
     Object.keys(LANGUAGES).reduce((acc, lang) => ({ ...acc, [lang]: '' }), {})
   );
@@ -264,6 +267,11 @@ export default function BusinessServices() {
               }
               sx={{ mb: 1, ml: 0 }}
             />
+            <Tooltip title={t('businessServices.configHelpTitle')}>
+              <IconButton size="small" color="primary" sx={{ mb: 1 }} onClick={() => setShowConfigHelp(true)}>
+                <InfoOutlinedIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
             <TextField
               fullWidth
               label={t('businessServices.configLabel')}
@@ -319,6 +327,8 @@ export default function BusinessServices() {
           </Button>
         </DialogActions>
       </Dialog>
+
+      <ServiceConfigHelp open={showConfigHelp} onClose={() => setShowConfigHelp(false)} />
 
       <DangerConfirm
         open={!!deleteItem}
