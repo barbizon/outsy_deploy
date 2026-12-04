@@ -22,7 +22,7 @@ func NewMyPlaceRepository(pool *pgxpool.Pool) *PostgresMyPlaceRepository {
 
 func (r *PostgresMyPlaceRepository) List(ctx context.Context, personID uuid.UUID) ([]model.MyPlace, error) {
 	rows, err := r.pool.Query(ctx,
-		`SELECT id, kind, ST_Y(location::geometry), ST_X(location::geometry), name
+		`SELECT id, kind, ST_Y(location::geometry), ST_X(location::geometry), name, label
 		 FROM my_places WHERE person_id = $1 ORDER BY created_at`, personID)
 	if err != nil {
 		return nil, fmt.Errorf("list places: %w", err)
@@ -32,7 +32,7 @@ func (r *PostgresMyPlaceRepository) List(ctx context.Context, personID uuid.UUID
 	places := []model.MyPlace{}
 	for rows.Next() {
 		var p model.MyPlace
-		if err := rows.Scan(&p.ID, &p.Kind, &p.Lat, &p.Lng, &p.Name); err != nil {
+		if err := rows.Scan(&p.ID, &p.Kind, &p.Lat, &p.Lng, &p.Name, &p.Label); err != nil {
 			return nil, fmt.Errorf("scan place: %w", err)
 		}
 		places = append(places, p)
@@ -60,11 +60,19 @@ func (r *PostgresMyPlaceRepository) Delete(ctx context.Context, personID, id uui
 	return nil
 }
 
+// Rename sets the name of one of the person's places.
+func (r *PostgresMyPlaceRepository) Rename(ctx context.Context, personID, id uuid.UUID, label string) error {
+	if _, err := r.pool.Exec(ctx, `UPDATE my_places SET label = $3 WHERE person_id = $1 AND id = $2`, personID, id, label); err != nil {
+		return fmt.Errorf("rename place: %w", err)
+	}
+	return nil
+}
+
 // PeopleNear returns who has a place within 3 km of the point and an interest among the categories,
 // each with their nearest such place.
 func (r *PostgresMyPlaceRepository) PeopleNear(ctx context.Context, lat, lng float64, categories []string) ([]model.PersonNearPlace, error) {
 	rows, err := r.pool.Query(ctx,
-		`SELECT DISTINCT ON (mp.person_id) mp.person_id, mp.kind
+		`SELECT DISTINCT ON (mp.person_id) mp.person_id, mp.kind, mp.label
 		 FROM my_places mp JOIN persons p ON p.id = mp.person_id
 		 WHERE ST_DWithin(mp.location, ST_SetSRID(ST_MakePoint($1, $2), 4326)::geography, $3)
 		   AND jsonb_typeof(p.interests) = 'array' AND p.interests ?| $4
@@ -78,7 +86,7 @@ func (r *PostgresMyPlaceRepository) PeopleNear(ctx context.Context, lat, lng flo
 	var people []model.PersonNearPlace
 	for rows.Next() {
 		var p model.PersonNearPlace
-		if err := rows.Scan(&p.PersonID, &p.Kind); err != nil {
+		if err := rows.Scan(&p.PersonID, &p.Kind, &p.Label); err != nil {
 			return nil, fmt.Errorf("scan person near: %w", err)
 		}
 		people = append(people, p)

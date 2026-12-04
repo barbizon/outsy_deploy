@@ -252,6 +252,7 @@ func main() {
 			protected.Put("/push/settings", pushHandler.SetSetting)
 			protected.Get("/places", myPlaceHandler.List)
 			protected.Post("/places", myPlaceHandler.Save)
+			protected.Put("/places/{id}", myPlaceHandler.Rename)
 			protected.Delete("/places/{id}", myPlaceHandler.Delete)
 			protected.Post("/persons/{personId}/push-test", pushHandler.SendTest)
 			protected.With(writeLimit).Post("/map/missing", mapCoverageHandler.ReportMissing)

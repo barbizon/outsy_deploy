@@ -248,6 +248,19 @@ func TestNotifications_NewSpotNearAPlace(t *testing.T) {
 	}
 }
 
+func TestNotifications_NamedFavouriteIsInTheTitle(t *testing.T) {
+	_, m := newPushHandler(true)
+	n := handler.NewNotifications(m, m, m, m)
+	m.near = []model.PersonNearPlace{{PersonID: uuid.New(), Kind: "star", Label: "Gym"}}
+
+	n.SpotPlaced(&model.Spot{ID: uuid.New(), Title: "Run", Categories: []string{"sports"}}, 32, 34)
+	m.wait(t, 1)
+
+	if m.sent[0].Title != "New near Gym" {
+		t.Fatalf("expected the favourite's name in the title, got %q", m.sent[0].Title)
+	}
+}
+
 func TestNotifications_NearAPlaceStopsAtTheDailyLimit(t *testing.T) {
 	_, m := newPushHandler(true)
 	n := handler.NewNotifications(m, m, m, m)

@@ -1057,6 +1057,8 @@ type MyPlace struct {
 	Lng  float64 `json:"lng"`
 	// Name is the address the phone found for the point.
 	Name string `json:"name"`
+	// Label is the name the person gave a favourite ("Gym").
+	Label string `json:"label"`
 }
 
 var MyPlaceKinds = []string{"home", "work", "star"}
@@ -1065,4 +1067,5 @@ var MyPlaceKinds = []string{"home", "work", "star"}
 type PersonNearPlace struct {
 	PersonID uuid.UUID
 	Kind     string
+	Label    string
 }

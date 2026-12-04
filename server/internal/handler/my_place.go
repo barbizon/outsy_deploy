@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/http"
 	"slices"
+	"strings"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
@@ -15,6 +16,7 @@ import (
 type MyPlaceStore interface {
 	List(ctx context.Context, personID uuid.UUID) ([]model.MyPlace, error)
 	Save(ctx context.Context, personID uuid.UUID, place model.MyPlace) error
+	Rename(ctx context.Context, personID, id uuid.UUID, label string) error
 	Delete(ctx context.Context, personID, id uuid.UUID) error
 }
 
@@ -81,6 +83,32 @@ func (h *MyPlaceHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	if err := h.store.Delete(r.Context(), personID, id); err != nil {
 		log.Printf("delete place error: %v", err)
 		writeError(w, http.StatusInternalServerError, "failed to remove the place")
+		return
+	}
+	writeNoContent(w)
+}
+
+// Rename gives one of the caller's places a name.
+func (h *MyPlaceHandler) Rename(w http.ResponseWriter, r *http.Request) {
+	personID, ok := callerPerson(w, r)
+	if !ok {
+		return
+	}
+	id, err := uuid.Parse(chi.URLParam(r, "id"))
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "invalid place ID")
+		return
+	}
+	var req struct {
+		Label string `json:"label"`
+	}
+	if err := decodeJSON(r, &req); err != nil || len([]rune(req.Label)) > 30 {
+		writeError(w, http.StatusBadRequest, "label must be at most 30 characters")
+		return
+	}
+	if err := h.store.Rename(r.Context(), personID, id, strings.TrimSpace(req.Label)); err != nil {
+		log.Printf("rename place error: %v", err)
+		writeError(w, http.StatusInternalServerError, "failed to rename the place")
 		return
 	}
 	writeNoContent(w)
