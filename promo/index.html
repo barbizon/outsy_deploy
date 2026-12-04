@@ -143,7 +143,7 @@
     .sheet .btns { display: flex; gap: 2.5cqw; margin-top: 3cqh; }
     .sheet .btns i { flex: 1; text-align: center; font-style: normal; font-weight: 900; font-size: 3cqh; padding: 2cqh 0; border-radius: 3.4cqw; background: var(--orange); }
     .sheet .btns i + i { background: var(--green); animation: glowbtn 2.2s ease-in-out 3.6s infinite; }
-    /* Outsy walks in from the left, skids, flips and stays. Frame 0 of the strip stands, 1 to 7 walk. */
+    /* Outsy walks in from the left, and stops. Frame 0 of the strip stands, 1 to 7 walk. */
     .outsy {
       --h: min(44vh, 30vw); --walk: 4.2s; --from: -62vw;
       position: absolute; z-index: 4; bottom: 1.5vh; height: var(--h); aspect-ratio: 340 / 448;
@@ -158,7 +158,7 @@
       position: absolute; inset: 0; transform-origin: 50% 96%;
       background: url(images/outsy-walk.webp) 0 0 / 800% 100% no-repeat;
       filter: drop-shadow(0 18px 30px rgba(0, 0, 0, .4));
-      animation: steps .7s steps(7) 1.2s 6, land 1.5s cubic-bezier(.3, 1.2, .5, 1) 5.4s both, idle 3.6s ease-in-out 7.2s infinite;
+      animation: steps .7s steps(7) 1.2s 6, land .5s ease-out 5.4s both, idle 3.6s ease-in-out 6.2s infinite;
     }
     footer { position: absolute; left: clamp(20px, 5vw, 72px); bottom: clamp(12px, 3vh, 28px); font-size: 13px; font-weight: 600; opacity: .55; }
 
@@ -216,11 +216,7 @@
     @keyframes glowbtn { 50% { box-shadow: 0 0 0 1.6cqw rgba(16, 185, 129, .28); } }
     @keyframes stroll { from { translate: var(--from) 0; } to { translate: 0 0; } }
     @keyframes steps { from { background-position: 14.2857% 0; } to { background-position: 114.2857% 0; } }
-    @keyframes land {
-      0% { transform: rotate(-10deg) translateX(-6%); } 18% { transform: rotate(7deg) scale(1.08, .88); }
-      45% { transform: translateY(-34%) rotate(200deg); } 68% { transform: translateY(-6%) rotate(360deg); }
-      80% { transform: rotate(360deg) scale(1.14, .84); } 100% { transform: rotate(360deg); }
-    }
+    @keyframes land { 0% { transform: scale(1.05, .93); } 55% { transform: translateY(-3%) scale(.98, 1.03); } 100% { transform: none; } }
     @keyframes idle { 50% { transform: scale(1.015, .985); } }
     @keyframes blink { 50% { opacity: .35; } }
     @keyframes shine { to { background-position: 100% 0; } }
