@@ -98,7 +98,7 @@ export default function App() {
               iconPosition="start"
               sx={{ gap: 1 }}
               label={
-                <Badge badgeContent={tab === MAP_COVERAGE_TAB ? 0 : newMapAreas} color="warning" sx={{ '& .MuiBadge-badge': { right: -12 } }}>
+                <Badge badgeContent={tab === MAP_COVERAGE_TAB ? 0 : newMapAreas} color="warning" sx={{ alignItems: 'center', '& .MuiBadge-badge': { position: 'static', transform: 'none', ml: 1 } }}>
                   {t('nav.mapCoverage', { defaultValue: 'Map coverage' })}
                 </Badge>
               }
