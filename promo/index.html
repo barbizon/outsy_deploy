@@ -223,7 +223,9 @@
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } .pin::before { opacity: .5; transform: scale(3); } }
 
     /* The user guide slides in over the page (#guide in the address opens it). */
-    .how { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 10px 18px; border-radius: 999px; color: #fff; text-decoration: none; font-weight: 800; font-size: 15px; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .24); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+    .how { display: flex; width: fit-content; align-items: center; gap: 8px; margin: 18px 0 0; padding: 10px 18px; border-radius: 999px; color: #fff; text-decoration: none; font-weight: 800; font-size: 15px; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .24); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+    @media (max-width: 820px), (max-aspect-ratio: 1/1) { .how { margin-inline: auto; } }
+    @media (max-height: 460px) { .how { display: inline-flex; margin: 10px 16px 0; } }
     .how span { transition: translate .25s ease; } .how:hover span { translate: 4px 0; }
     .guide { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; background: rgba(7, 11, 36, .86); -webkit-backdrop-filter: blur(22px) saturate(140%); backdrop-filter: blur(22px) saturate(140%); translate: 100% 0; visibility: hidden; transition: translate .55s cubic-bezier(.2, .8, .2, 1), visibility 0s .55s; }
     .guide:target { translate: 0 0; visibility: visible; transition: translate .55s cubic-bezier(.2, .8, .2, 1); }
@@ -232,7 +234,8 @@
     .guide > input { position: absolute; opacity: 0; pointer-events: none; }
     .gtabs { display: flex; gap: 8px; overflow-x: auto; padding: 8px clamp(16px, 4vw, 48px) 12px; scrollbar-width: none; flex: none; }
     .gtabs label { flex: none; padding: 9px 16px; border-radius: 999px; cursor: pointer; font-weight: 800; font-size: 14px; white-space: nowrap; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .2); transition: background .25s ease; }
-    .track { display: none; flex: 1; min-height: 0; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px clamp(16px, 4vw, 48px) 26px; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .3) transparent; }
+    .track { display: none; flex: 1; min-height: 0; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px clamp(16px, 4vw, 48px) 26px; scrollbar-width: none; }
+    .track::-webkit-scrollbar { display: none; }
     #gt0:checked ~ .gtabs label[for=gt0], #gt1:checked ~ .gtabs label[for=gt1], #gt2:checked ~ .gtabs label[for=gt2],
     #gt3:checked ~ .gtabs label[for=gt3], #gt4:checked ~ .gtabs label[for=gt4], #gt5:checked ~ .gtabs label[for=gt5] { background: var(--orange); border-color: var(--orange); }
     #gt0:checked ~ .track:nth-of-type(1), #gt1:checked ~ .track:nth-of-type(2), #gt2:checked ~ .track:nth-of-type(3),
@@ -447,5 +450,18 @@
 
 <footer>© 2026 OUTSY</footer>
 
+<script>
+  // The guide's step cards scroll sideways: a mouse wheel moves one card at a time.
+  document.querySelectorAll('.track:not(.answers)').forEach((track) => {
+    let last = 0;
+    track.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      if (Date.now() - last < 300) return;
+      last = Date.now();
+      track.scrollBy({ left: Math.sign(e.deltaY) * (track.firstElementChild.offsetWidth + 18), behavior: 'smooth' });
+    }, { passive: false });
+  });
+</script>
 </body>
 </html>
