@@ -234,41 +234,49 @@
     .guide > input { position: absolute; opacity: 0; pointer-events: none; }
     .gtabs { display: flex; gap: 8px; overflow-x: auto; padding: 8px clamp(16px, 4vw, 48px) 12px; scrollbar-width: none; flex: none; }
     .gtabs label { flex: none; padding: 9px 16px; border-radius: 999px; cursor: pointer; font-weight: 800; font-size: 14px; white-space: nowrap; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .2); transition: background .25s ease; }
-    /* Step cards: all of a tab's cards fit the screen as thumbnails; a tap grows one over the others. */
+    /* Step cards: all of a tab's cards fit the screen as thumbnails. A tapped card grows where it stands
+       and pushes its neighbours aside; the ones pushed past the edge fade out. */
     .guide { --td: flex; }
-    .track { display: none; flex: 1; min-height: 0; gap: clamp(8px, 1.2vw, 16px); align-items: center; justify-content: center; padding: 6px clamp(12px, 3vw, 48px) 22px; }
+    .track { display: none; flex: 1; min-height: 0; flex-direction: column; padding: 2px 0 22px; }
+    .intro { flex: none; padding: 0 clamp(16px, 4vw, 48px) 12px; }
+    .intro h2 { font-size: clamp(18px, 2vw, 24px); font-weight: 900; }
+    .intro p { margin-top: 2px; max-width: 70ch; font-size: clamp(13px, 1.2vw, 15.5px); line-height: 1.4; color: rgba(255, 255, 255, .78); }
+    .strip:has(.step.open) { -webkit-mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent); }
     #gt0:checked ~ .gtabs label[for=gt0], #gt1:checked ~ .gtabs label[for=gt1], #gt2:checked ~ .gtabs label[for=gt2],
     #gt3:checked ~ .gtabs label[for=gt3], #gt4:checked ~ .gtabs label[for=gt4], #gt5:checked ~ .gtabs label[for=gt5] { background: var(--orange); border-color: var(--orange); }
     #gt0:checked ~ .track:nth-of-type(1), #gt1:checked ~ .track:nth-of-type(2), #gt2:checked ~ .track:nth-of-type(3),
     #gt3:checked ~ .track:nth-of-type(4), #gt4:checked ~ .track:nth-of-type(5), #gt5:checked ~ .track:nth-of-type(6) { display: var(--td); animation: fadein .4s ease-out both; }
     @keyframes fadein { from { opacity: 0; } }
-    .step { flex: 1 1 0; min-width: 0; max-width: 230px; aspect-ratio: 9 / 22; max-height: 100%; }
-    .card { width: 100%; height: 100%; display: flex; flex-direction: column; padding: clamp(6px, .8vw, 12px); border-radius: clamp(12px, 1.4vw, 20px); cursor: zoom-in; outline: none; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .2); box-shadow: 0 10px 28px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .2); transition: background .2s ease, translate .2s ease; }
-    .card:hover, .card:focus-visible { background: rgba(255, 255, 255, .18); translate: 0 -4px; }
+    .strip { --gap: clamp(8px, 1.2vw, 16px); --pad: clamp(12px, 3vw, 48px); flex: 1; min-height: 0; overflow: hidden; container-type: size; display: flex; justify-content: center; align-items: center; gap: var(--gap); }
+    .row { --w: min(230px, calc((100cqw - 2 * var(--pad) - (var(--n) - 1) * var(--gap)) / var(--n))); flex: none; height: 100%; display: flex; justify-content: center; align-items: center; gap: var(--gap); transition: translate .45s ease, flex-grow .45s ease; }
+    .step { flex: none; width: var(--w); height: min(100cqh, calc(var(--w) * 22 / 9)); transition: width .45s ease, height .45s ease; }
+    .step.open { width: min(100cqw - 2 * var(--pad) - 40px, 380px); height: 100cqh; }
+    .notrans, .notrans * { transition: none !important; }
+    .card { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden; padding: clamp(6px, .8vw, 12px); border-radius: clamp(12px, 1.4vw, 20px); cursor: zoom-in; outline: none; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .2); box-shadow: 0 10px 28px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .2); transition: background .2s ease; }
+    .card:hover, .card:focus-visible { background: rgba(255, 255, 255, .18); }
     .card .shot { flex: 1; min-height: 0; display: grid; place-items: center; }
     .card img { max-width: 100%; max-height: 100%; min-height: 0; border-radius: clamp(8px, 1vw, 14px); object-fit: contain; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
     .card .noshot { font-size: clamp(30px, 5vw, 70px); }
-    .card h3 { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font-size: clamp(11px, 1.05vw, 14px); font-weight: 900; line-height: 1.2; }
+    .card h3 { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font-size: clamp(11px, 1.05vw, 14px); font-weight: 900; line-height: 1.2; white-space: nowrap; }
     .card h3 i { width: 1.7em; height: 1.7em; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--orange); font-style: normal; font-size: .85em; }
     .card .txt { display: none; }
     .card p { font-size: 14.5px; line-height: 1.45; color: rgba(255, 255, 255, .88); }
     .card p + p { margin-top: 6px; }
-    .step.open .card { position: fixed; z-index: 60; left: 50%; top: 50%; translate: -50% -50%; width: min(92vw, 400px); height: min(92dvh, 820px); padding: 16px; border-radius: 24px; cursor: zoom-out; background: #1a2350; border-color: rgba(255, 255, 255, .3); box-shadow: 0 0 0 100vmax rgba(4, 7, 26, .72), 0 24px 60px rgba(0, 0, 0, .5); animation: grow .28s cubic-bezier(.2, .9, .3, 1.15) both; transition: none; }
-    @keyframes grow { from { scale: .55; opacity: 0; } }
-    .step.open .card img { border-radius: 16px; }
-    .step.open .card h3 { margin: 12px 0 4px; font-size: 19px; gap: 10px; }
-    .step.open .card .txt { display: block; }
-    .step.open .card::after { content: "✕"; position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; font-weight: 900; background: rgba(0, 0, 0, .45); border: 1px solid rgba(255, 255, 255, .3); }
-    /* Upright phones: two rows instead of one. */
+    .step.open .card { cursor: zoom-out; padding: 14px; background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .34); }
+    .step.open .card h3 { margin: 12px 0 4px; font-size: 18px; gap: 10px; }
+    .step.open .card .txt { display: block; animation: fadein .35s ease-out .25s both; }
+    /* Upright phones: two rows, one above the other; the row with the open card takes most of the height. */
     @media (max-aspect-ratio: 4/5) {
-      .guide { --td: grid; }
-      .track { grid-template-columns: repeat(3, 1fr); grid-auto-rows: minmax(0, 1fr); align-items: stretch; justify-items: center; }
-      .track:has(.step:nth-child(7)) { grid-template-columns: repeat(4, 1fr); }
-      .step { flex: none; width: 100%; height: 100%; max-width: none; aspect-ratio: auto; }
+      .strip { flex-direction: column; align-items: stretch; }
+      .row { --w: calc((100cqw - 2 * var(--pad) - (var(--k) - 1) * var(--gap)) / var(--k)); flex: 1 1 0; min-height: 0; height: auto; }
+      .row:has(.step.open) { flex-grow: 4; }
+      .step, .step.open { height: 100%; }
+      .step.open { width: min(100cqw - 2 * var(--pad) - 24px, 380px); }
       .card h3 { font-size: 11px; }
     }
-    .track.answers { --td: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; overflow: hidden auto; scrollbar-width: none; max-width: 820px; width: 100%; margin: 0 auto; }
+    .track.answers { box-sizing: border-box; padding-inline: clamp(16px, 4vw, 48px); overflow: hidden auto; scrollbar-width: none; max-width: 820px; width: 100%; margin: 0 auto; }
     .track.answers::-webkit-scrollbar { display: none; }
+    .track.answers .intro { padding-inline: 0; }
     .qa h3 { margin: 10px 0 8px; font-size: 18px; font-weight: 900; }
     .qa details { margin-bottom: 8px; border-radius: 16px; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .2); }
     .qa summary { padding: 13px 16px; cursor: pointer; font-weight: 800; }
@@ -332,47 +340,83 @@
 <input type="radio" name="gt" id="gt0" checked><input type="radio" name="gt" id="gt1"><input type="radio" name="gt" id="gt2"><input type="radio" name="gt" id="gt3"><input type="radio" name="gt" id="gt4"><input type="radio" name="gt" id="gt5">
 <nav class="gtabs"><label for="gt0">🚀 Start</label><label for="gt1">🔎 Find</label><label for="gt2">📍 Drop a spot</label><label for="gt3">🗂️ My Plans</label><label for="gt4">⚙️ Settings</label><label for="gt5">💬 Q&amp;A</label></nav>
 <div class="track">
+<div class="intro"><h2>First-time setup</h2><p>Seven short screens, once. No password: a code sent to your email signs you in.</p></div>
+<div class="strip" style="--n:7">
+<div class="row" style="--k:4">
 <article class="step"><div class="card" tabindex="0"><div class="shot"><img src="images/guide/first-time-setup-01-welcome.webp" alt="Welcome screen with a language button at the top and an orange 'Just ask Outsy' button" loading="lazy"></div><h3><i>1</i>Welcome</h3><div class="txt"><p>Pick your language with the button at the top. You can change it later in your profile.</p></div></div></article>
 <article class="step"><div class="card" tabindex="0"><div class="shot"><img src="images/guide/first-time-setup-02-terms.webp" alt="Terms &amp; Conditions screen with the I Agree checkbox ticked" loading="lazy"></div><h3><i>2</i>Terms</h3><div class="txt"><p>The house rules. You agree once and never see this again.</p></div></div></article>
 <article class="step"><div class="card" tabindex="0"><div class="shot"><img src="images/guide/first-time-setup-03-details.webp" alt="'Let's Begin' screen with name, phone number and email fields" loading="lazy"></div><h3><i>3</i>Your details</h3><div class="txt"><p><b>Name</b> is what others see. <b>Phone + email</b> together are your account, so sign in later with the same pair. A family can share one email.</p></div></div></article>
 <article class="step"><div class="card" tabindex="0"><div class="shot"><img src="images/guide/first-time-setup-04-privacy.webp" alt="Privacy screen with Open Book, Low Key and Off Grid options" loading="lazy"></div><h3><i>4</i>Privacy</h3><div class="txt"><p>What a spot's host sees when you join. Your email is never shown.</p></div></div></article>
+</div>
+<div class="row" style="--k:3">
 <article class="step"><div class="card" tabindex="0"><div class="shot"><img src="images/guide/first-time-setup-05-code.webp" alt="'Check Email' screen with a 6-digit code box" loading="lazy"></div><h3><i>5</i>Email code</h3><div class="txt"><p>Enter the 6-digit code we emailed you. No passwords.</p></div></div></article>
 <article class="step"><div class="card" tabindex="0"><div class="shot"><div class="noshot">📍</div></div><h3><i>6</i>Location</h3><div class="txt"><p>Choose <b>While using the app</b>. OUTSY never tracks you in the background.</p></div></div></article>
 <article class="step"><div class="card" tabindex="0"><div class="shot"><img src="images/guide/first-time-setup-06-map.webp" alt="The OUTSY map showing the area around you" loading="lazy"></div><h3><i>7</i>You're in!</h3><div class="txt"><p>The map opens on your area. Next time OUTSY opens straight here.</p></div></div></article>
 </div>
+</div>
+</div>
 <div class="track">
+<div class="intro"><h2>Search for activities</h2><p>The map shows what is on around you. Widen the circle, search by activity or place, tap a spot to join.</p></div>
+<div class="strip" style="--n:6">
+<div class="row" style="--k:3">
 <article class="step"><div class="card" tabindex="0"><div class="shot"><img src="images/guide/search-01-map.webp" alt="The map with eight blue spot pins and a red pin for you" loading="lazy"></div><h3><i>1</i>What's around you</h3><div class="txt"><p>Every blue pin is a spot happening now. The counter at the top shows how many are in your area.</p></div></div></article>
 <article class="step"><div class="card" tabindex="0"><div class="shot"><img src="images/guide/search-02-distance.webp" alt="The distance number being edited with the number keyboard open" loading="lazy"></div><h3><i>2</i>Closer or further</h3><div class="txt"><p>Tap the blue number and type a distance in km. Or tap anywhere on the map to look around there.</p></div></div></article>
 <article class="step"><div class="card" tabindex="0"><div class="shot"><img src="images/guide/search-03-word.webp" alt="Search bar with Football typed and the Pickup football result expanded" loading="lazy"></div><h3><i>3</i>Search for an activity</h3><div class="txt"><p>Tap <b>Search</b> and type what you feel like, for example <i>football</i> or <i>coffee</i>. Tap a result to see more, then 👁 to open it.</p></div></div></article>
+</div>
+<div class="row" style="--k:3">
 <article class="step"><div class="card" tabindex="0"><div class="shot"><img src="images/guide/search-04-place.webp" alt="The map moved to Tel Aviv after searching for it" loading="lazy"></div><h3><i>4</i>Search a place</h3><div class="txt"><p>Type a city, street or address and the map jumps there. Tap ⌖ to come back to where you are.</p></div></div></article>
 <article class="step"><div class="card" tabindex="0"><div class="shot"><img src="images/guide/search-05-stack.webp" alt="Three pins spread out from one place, with Yoga in the park labelled" loading="lazy"></div><h3><i>5</i>Several spots in one place</h3><div class="txt"><p>Spots at the same place share one pin. Tap it to spread them out, then tap the one you want.</p></div></div></article>
 <article class="step"><div class="card" tabindex="0"><div class="shot"><img src="images/guide/search-06-spot.webp" alt="A spot card for Basketball 3x3 showing the host, distance and time" loading="lazy"></div><h3><i>6</i>Open a spot</h3><div class="txt"><p>Tap a pin to see what it is, who hosts it, when, and how far away it is. Then tell the host:</p><p>You can switch or cancel any time, and tap <b style="color:#8B5CF6">I'm here</b> when you arrive. The WhatsApp button shares the spot with friends.</p><p>Once a spot has started, tap the ★ stars to rate it. Everyone sees the average, even before they join.</p></div></div></article>
 </div>
+</div>
+</div>
 <div class="track">
+<div class="intro"><h2>Drop a spot</h2><p>Start your own in under a minute: pick the place, say what and when, choose who sees it.</p></div>
+<div class="strip" style="--n:6">
+<div class="row" style="--k:3">
 <article class="step"><div class="card" tabindex="0"><div class="shot"><img src="images/guide/drop-01-place.webp" alt="Map with an orange pin and a card showing the address and Use this spot or tap map to change" loading="lazy"></div><h3><i>1</i>Pick the place</h3><div class="txt"><p>Tap <b>Drop a Spot</b>. Your location is picked; tap the map to choose another place, then tap <b>Outsy</b>.</p></div></div></article>
 <article class="step"><div class="card" tabindex="0"><div class="shot"><img src="images/guide/drop-02-what.webp" alt="Drop a Spot form with categories, Gaming selected, and an empty title field" loading="lazy"></div><h3><i>2</i>What is it?</h3><div class="txt"><p>Pick at least one category and give it a title. A short description helps people decide.</p></div></div></article>
 <article class="step"><div class="card" tabindex="0"><div class="shot"><img src="images/guide/drop-03-when.webp" alt="Form section with Everyone selected, the spot location and From and To times" loading="lazy"></div><h3><i>3</i>When</h3><div class="txt"><p>It starts now and lasts 4 hours. Tap the date or time to change it.</p></div></div></article>
+</div>
+<div class="row" style="--k:3">
 <article class="step"><div class="card" tabindex="0"><div class="shot"><img src="images/guide/drop-04-who.webp" alt="Circles selected, with a note that you have no circles yet" loading="lazy"></div><h3><i>4</i>Who can see it</h3><div class="txt"><p><b>Everyone</b>, or only people in your <b>circles</b>. Create circles in Profile → Circles.</p></div></div></article>
 <article class="step"><div class="card" tabindex="0"><div class="shot"><img src="images/guide/drop-05-live.webp" alt="The map showing 1 spot in 5 km with the new orange pin" loading="lazy"></div><h3><i>5</i>Go live</h3><div class="txt"><p>Tap <b>Create &amp; Go Live</b>. Your spot is now on the map for people nearby.</p></div></div></article>
 <article class="step"><div class="card" tabindex="0"><div class="shot"><img src="images/guide/drop-06-manage.webp" alt="My Plans, My Spots tab, showing Volleyball game on the beach with an Undrop button" loading="lazy"></div><h3><i>6</i>Manage it</h3><div class="txt"><p>Find it in <b>My Plans → My Spots</b>. The map button moves it, the pulse button shows who's coming, and <b>Undrop</b> takes it off the map.</p></div></div></article>
 </div>
+</div>
+</div>
 <div class="track">
+<div class="intro"><h2>My Plans</h2><p>Everything you host and everything you joined: now, coming up and past.</p></div>
+<div class="strip" style="--n:6">
+<div class="row" style="--k:3">
 <article class="step"><div class="card" tabindex="0"><div class="shot"><img src="images/guide/mine-01-online.webp" alt="My Plans, My Spots, Online tab with Sunset volleyball and Coffee &amp; code" loading="lazy"></div><h3><i>1</i>Spots happening now</h3><div class="txt"><p>Tap <b>My Plans</b> in the bottom bar. <b>My Spots → Online</b> shows your spots that are live right now. <b>Undrop</b> takes one off the map.</p></div></div></article>
 <article class="step"><div class="card" tabindex="0"><div class="shot"><img src="images/guide/mine-06-coming.webp" alt="Who's coming list: Dana Levi Going, Yoni Cohen Maybe, Maya Katz Here, with call buttons" loading="lazy"></div><h3><i>2</i>Who's coming</h3><div class="txt"><p>Tap the pulse button on a spot to see who's coming, whether they said Maybe, Going or Here, and their message. Tap 📞 to call people who share their number.</p></div></div></article>
 <article class="step"><div class="card" tabindex="0"><div class="shot"><img src="images/guide/mine-02-upcoming.webp" alt="Upcoming tab with Saturday hike and Board games evening" loading="lazy"></div><h3><i>3</i>Coming up</h3><div class="txt"><p><b>Upcoming</b> shows spots you scheduled for later.</p></div></div></article>
+</div>
+<div class="row" style="--k:3">
 <article class="step"><div class="card" tabindex="0"><div class="shot"><img src="images/guide/mine-03-history.webp" alt="History tab with Morning run marked Expired and Jam session marked Undrop" loading="lazy"></div><h3><i>4</i>Past spots</h3><div class="txt"><p><b>History</b> keeps spots that ended or that you undropped.</p></div></div></article>
 <article class="step"><div class="card" tabindex="0"><div class="shot"><img src="images/guide/mine-04-pulses.webp" alt="My Pulses with Pickup football marked Online and Food truck Friday marked Upcoming" loading="lazy"></div><h3><i>5</i>Your pulses</h3><div class="txt"><p><b>My Pulses</b> lists spots you said Maybe or Going to. The badge shows if it's on now or later.</p></div></div></article>
 <article class="step"><div class="card" tabindex="0"><div class="shot"><img src="images/guide/mine-05-pulse-history.webp" alt="Pulse history with Yoga in the park and Live music night, each with Tap to rate" loading="lazy"></div><h3><i>6</i>Rate past spots</h3><div class="txt"><p>Tap the clock for your past pulses. <b>Tap to rate</b> tells the host how it was.</p></div></div></article>
 </div>
+</div>
+</div>
 <div class="track">
+<div class="intro"><h2>Settings</h2><p>Your details, language, privacy, notifications, interests and circles.</p></div>
+<div class="strip" style="--n:6">
+<div class="row" style="--k:3">
 <article class="step"><div class="card" tabindex="0"><div class="shot"><img src="images/guide/settings-01-details.webp" alt="Profile tab, My Info: display name, locked phone and email, and a Save button" loading="lazy"></div><h3><i>1</i>Your details</h3><div class="txt"><p>Tap your picture (top right). Change your name, or tap <b>Photo</b> to add a picture. Phone and email can't be changed. Tap <b>Save</b>.</p><p><b>My places</b>: tap Home 🏠, Work 💼 or Favourite ⭐, then tap the map. Only you see them. A new spot within 3 km notifies you, with the distance.</p></div></div></article>
 <article class="step"><div class="card" tabindex="0"><div class="shot"><img src="images/guide/settings-02-language.webp" alt="Language options: English, Hebrew, Russian and Italian" loading="lazy"></div><h3><i>2</i>Language</h3><div class="txt"><p>Tap <b>Language</b> and pick one. The app switches right away.</p></div></div></article>
 <article class="step"><div class="card" tabindex="0"><div class="shot"><img src="images/guide/settings-03-privacy.webp" alt="Privacy options Open Book, Low Key and Off Grid" loading="lazy"></div><h3><i>3</i>Privacy</h3><div class="txt"><p>Choose what hosts see when you join their spot, then tap <b>Save</b>.</p></div></div></article>
+</div>
+<div class="row" style="--k:3">
 <article class="step"><div class="card" tabindex="0"><div class="shot"><img src="images/guide/settings-04-app.webp" alt="App settings with the Show Hints switch and a Logout button" loading="lazy"></div><h3><i>4</i>App settings</h3><div class="txt"><p>Choose which notifications you get, turn tips on or off, log out or delete your account.</p><p> The 💬 button at the top opens <b>Talk to Us</b>.</p></div></div></article>
 <article class="step"><div class="card" tabindex="0"><div class="shot"><img src="images/guide/settings-05-interests.webp" alt="Interests tab with categories like Gaming, Music and Sports" loading="lazy"></div><h3><i>5</i>Interests</h3><div class="txt"><p>Pick what you're into.</p></div></div></article>
 <article class="step"><div class="card" tabindex="0"><div class="shot"><img src="images/guide/settings-06-circles.webp" alt="New Circle form with the name Family and a description" loading="lazy"></div><h3><i>6</i>Circles</h3><div class="txt"><p>Groups of friends for private spots. Tap <b>+</b> to create one.</p></div></div></article>
 </div>
+</div>
+</div>
 <div class="track answers">
+<div class="intro"><h2>Questions &amp; answers</h2><p>Short answers to what people ask most.</p></div>
 <div class="qa"><h3>✨ About OUTSY</h3><details>
       <summary>What is a "spot"?</summary>
       <p>A spot is something happening at a place, shown as a pin on the map: a game in the park, a meetup, a food truck. Anyone can drop one with the <b>Drop a Spot</b> button.</p>
@@ -470,19 +514,50 @@
 <footer>© 2026 OUTSY</footer>
 
 <script>
-  // The guide: a tap grows a step card over the others; a tap anywhere, or Esc, puts it back.
+  // The guide: a tapped step card grows where it stands; its row slides so the card stays in view.
   const guide = document.getElementById('guide');
-  const shrink = () => guide.querySelectorAll('.step.open').forEach((s) => s.classList.remove('open'));
+  const shrink = () => {
+    guide.querySelectorAll('.step.open').forEach((s) => s.classList.remove('open'));
+    guide.querySelectorAll('.row').forEach((r) => { r.style.translate = ''; });
+  };
+  const grow = (step) => {
+    const strip = step.closest('.strip');
+    // Rows that move together: every row when they stand side by side, the card's own row when stacked.
+    const stacked = getComputedStyle(strip).flexDirection === 'column';
+    const rows = stacked ? [step.parentElement] : [...strip.children];
+    // Where everything ends up, measured without the animation.
+    strip.classList.add('notrans');
+    step.classList.add('open');
+    const box = strip.getBoundingClientRect();
+    const card = step.getBoundingClientRect();
+    const left = rows[0].firstElementChild.getBoundingClientRect().left;
+    const right = rows.at(-1).lastElementChild.getBoundingClientRect().right;
+    const pad = 16;
+    let shift = 0;
+    if (right - left > box.width - 2 * pad) {
+      shift = (box.left + box.right) / 2 - (card.left + card.right) / 2;
+      shift = Math.max(box.right - pad - right, Math.min(box.left + pad - left, shift));
+    }
+    step.classList.remove('open');
+    void strip.offsetWidth;
+    strip.classList.remove('notrans');
+    void strip.offsetWidth;
+    step.classList.add('open');
+    rows.forEach((r) => { r.style.translate = shift + 'px 0'; });
+  };
   guide.addEventListener('click', (e) => {
     const step = e.target.closest('.step');
-    const grow = step && !step.classList.contains('open');
+    const wasOpen = step && step.classList.contains('open');
     shrink();
-    if (grow) step.classList.add('open');
+    if (step && !wasOpen) grow(step);
   });
   guide.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') shrink();
     if (e.key === 'Enter' && e.target.classList.contains('card')) e.target.click();
   });
+  // A phone's address bar sliding away also fires resize; only a new width changes the layout.
+  let width = innerWidth;
+  addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; shrink(); } });
 </script>
 </body>
 </html>
