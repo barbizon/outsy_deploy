@@ -160,7 +160,8 @@
       filter: drop-shadow(0 18px 30px rgba(0, 0, 0, .4));
       animation: steps .7s steps(7) 1.2s 6, land .5s ease-out 5.4s both, idle 3.6s ease-in-out 6.2s infinite;
     }
-    footer { position: absolute; left: clamp(20px, 5vw, 72px); bottom: clamp(12px, 3vh, 28px); font-size: 13px; font-weight: 600; opacity: .55; }
+    footer a { color: inherit; font-weight: 800; }
+    footer { z-index: 5; position: absolute; left: clamp(20px, 5vw, 72px); bottom: clamp(12px, 3vh, 28px); font-size: 13px; font-weight: 600; opacity: .55; }
 
     /* Phones and narrow windows: words on top, the city below. */
     @media (max-width: 820px), (max-aspect-ratio: 1/1) {
@@ -277,6 +278,8 @@
     .track.answers { box-sizing: border-box; padding-inline: clamp(16px, 4vw, 48px); overflow: hidden auto; scrollbar-width: none; max-width: 820px; width: 100%; margin: 0 auto; }
     .track.answers::-webkit-scrollbar { display: none; }
     .track.answers .intro { padding-inline: 0; }
+    .ask { margin: 14px 0 8px; text-align: center; font-weight: 700; color: rgba(255, 255, 255, .8); }
+    .ask a { color: #FFB36B; font-weight: 900; }
     .qa h3 { margin: 10px 0 8px; font-size: 18px; font-weight: 900; }
     .qa details { margin-bottom: 8px; border-radius: 16px; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .2); }
     .qa summary { padding: 13px 16px; cursor: pointer; font-weight: 800; }
@@ -507,11 +510,12 @@
       <summary>How do I report a problem or ask something not covered here?</summary>
       <p>Tap your picture at the top right of the map, then the 💬 speech-bubble icon at the top of the panel (<b>Talk to Us</b>). Choose a subject (<b>Report a bug</b>, <b>Application usage question</b> or <b>Other</b>), write your message (up to 300 characters) and tap <b>Send</b>.</p>
     </details></div>
+<p class="ask">Something else? <a href="mailto:trucker.app.service@gmail.com?subject=OUTSY">Write to us</a></p>
 </div>
 </section>
 <!-- guide:end -->
 
-<footer>© 2026 OUTSY</footer>
+<footer>© 2026 OUTSY · <a href="mailto:trucker.app.service@gmail.com?subject=OUTSY">Contact us</a></footer>
 
 <script>
   // The guide: a tapped step card grows where it stands; its row slides so the card stays in view.
