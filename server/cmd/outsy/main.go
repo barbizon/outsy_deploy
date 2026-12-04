@@ -115,6 +115,7 @@ func main() {
 	myPlaceRepo := repository.NewMyPlaceRepository(pool)
 	myPlaceHandler := handler.NewMyPlaceHandler(myPlaceRepo)
 	notifications := handler.NewNotifications(notifier, pushTokenRepo, signalRepo, myPlaceRepo)
+	notificationLimitsHandler := handler.NewNotificationLimitsHandler(repository.NewNotificationLimitsRepository(pool), notifications)
 	signalHandler.Notify, spotHandler.Notify, personHandler.Notify = notifications, notifications, notifications
 
 	r := chi.NewRouter()
@@ -252,6 +253,8 @@ func main() {
 			protected.Get("/push/settings", pushHandler.GetSettings)
 			protected.Put("/push/settings", pushHandler.SetSetting)
 			protected.Get("/campaigns", campaignHandler.List)
+			protected.Get("/notifications/limits", notificationLimitsHandler.Get)
+			protected.Put("/notifications/limits", notificationLimitsHandler.Save)
 			protected.Get("/places", myPlaceHandler.List)
 			protected.Post("/places", myPlaceHandler.Save)
 			protected.Put("/places/{id}", myPlaceHandler.Rename)

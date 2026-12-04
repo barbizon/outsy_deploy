@@ -23,12 +23,6 @@ type NearbyPeople interface {
 	PeopleNear(ctx context.Context, lat, lng float64, categories []string) ([]model.PersonNearPlace, error)
 }
 
-// nearPlaceDaily is the most "new near your place" notifications a person gets in a day.
-const nearPlaceDaily = 5
-
-// pulseQuiet is how long a host hears nothing more about a spot after one notification.
-const pulseQuiet = 10 * time.Minute
-
 // Notifications turns what happens in the app into push notifications. Each method returns at once;
 // sending runs in the background and never fails the request. A nil *Notifications does nothing.
 type Notifications struct {
@@ -41,15 +35,26 @@ type Notifications struct {
 	nearby NearbyPeople
 
 	mu        sync.Mutex
+	limits    model.NotificationLimits
 	lastPulse map[uuid.UUID]time.Time
-	nearDay   string
-	nearSent  map[uuid.UUID]int
+	// lastInvite is when a host last invited a person: [host, person].
+	lastInvite map[[2]uuid.UUID]time.Time
+	sentDay    string
+	nearSent   map[uuid.UUID]int
+	newSent    map[uuid.UUID]int
 }
 
 func NewNotifications(notifier PushNotifier, audience NotifyAudience, signals interface {
 	CountBySpot(ctx context.Context, spotID uuid.UUID) (model.SignalCounts, error)
 }, nearby NearbyPeople) *Notifications {
-	return &Notifications{notifier: notifier, audience: audience, signals: signals, nearby: nearby, lastPulse: map[uuid.UUID]time.Time{}}
+	return &Notifications{notifier: notifier, audience: audience, signals: signals, nearby: nearby, lastPulse: map[uuid.UUID]time.Time{}, lastInvite: map[[2]uuid.UUID]time.Time{}, limits: model.DefaultNotificationLimits}
+}
+
+// SetLimits changes how often people are notified, from now on.
+func (n *Notifications) SetLimits(limits model.NotificationLimits) {
+	n.mu.Lock()
+	n.limits = limits
+	n.mu.Unlock()
 }
 
 // Notification texts per app language; English when a language is missing.
@@ -102,7 +107,7 @@ func (n *Notifications) PulseRaised(spot *model.Spot) {
 		return
 	}
 	n.mu.Lock()
-	quiet := time.Since(n.lastPulse[spot.ID]) < pulseQuiet
+	quiet := time.Since(n.lastPulse[spot.ID]) < time.Duration(n.limits.PulseQuietMinutes)*time.Minute
 	if !quiet {
 		n.lastPulse[spot.ID] = time.Now()
 	}
@@ -142,7 +147,9 @@ func (n *Notifications) spotChanged(spot *model.Spot, key string, args ...any) {
 }
 
 // SpotMoved: the host changed the place.
-func (n *Notifications) SpotMoved(spot *model.Spot, place string) { n.spotChanged(spot, "moved", place) }
+func (n *Notifications) SpotMoved(spot *model.Spot, place string) {
+	n.spotChanged(spot, "moved", place)
+}
 
 // SpotTimeChanged: the host changed when it starts.
 func (n *Notifications) SpotTimeChanged(spot *model.Spot) { n.spotChanged(spot, "time") }
@@ -160,7 +167,13 @@ func (n *Notifications) SpotDropped(spotID, ownerID uuid.UUID, ownerName, title 
 		if err != nil {
 			return err
 		}
-		n.toAll(ctx, people, &ownerID, push.KindCircleSpot, func(lang string) push.Message {
+		var invited []uuid.UUID
+		for _, id := range people {
+			if id != ownerID && n.inviteAllowed(ownerID, id) {
+				invited = append(invited, id)
+			}
+		}
+		n.toAll(ctx, invited, nil, push.KindCircleSpot, func(lang string) push.Message {
 			return push.Message{Title: pushText(lang, "invite", ownerName), Body: title, Data: spotData(spotID)}
 		})
 		return nil
@@ -196,16 +209,45 @@ func (n *Notifications) SpotPlaced(spot *model.Spot, lat, lng float64) {
 	})
 }
 
-// nearAllowed counts one more "near your place" notification for the person, up to the daily limit.
+// inviteAllowed counts one more circle invite from the host to the person: one per host every
+// limits.InviteQuietMinutes, within the person's daily limit of new-spot notifications.
+func (n *Notifications) inviteAllowed(host, person uuid.UUID) bool {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	key := [2]uuid.UUID{host, person}
+	if time.Since(n.lastInvite[key]) < time.Duration(n.limits.InviteQuietMinutes)*time.Minute || !n.countNewSpot(person) {
+		return false
+	}
+	n.lastInvite[key] = time.Now()
+	return true
+}
+
+// nearAllowed counts one more "near your place" notification for the person, up to the daily limits.
 func (n *Notifications) nearAllowed(personID uuid.UUID) bool {
 	n.mu.Lock()
 	defer n.mu.Unlock()
-	if today := time.Now().Format(time.DateOnly); today != n.nearDay {
-		n.nearDay, n.nearSent = today, map[uuid.UUID]int{}
-	}
-	if n.nearSent[personID] >= nearPlaceDaily {
+	n.newDay()
+	if n.nearSent[personID] >= n.limits.NearPlaceDaily || !n.countNewSpot(personID) {
 		return false
 	}
 	n.nearSent[personID]++
+	return true
+}
+
+// newDay empties the daily counts when the date changes. Call it with mu held.
+func (n *Notifications) newDay() {
+	if today := time.Now().Format(time.DateOnly); today != n.sentDay {
+		n.sentDay, n.nearSent, n.newSent = today, map[uuid.UUID]int{}, map[uuid.UUID]int{}
+	}
+}
+
+// countNewSpot counts one more new-spot notification for the person, up to limits.NewSpotDaily.
+// Call it with mu held.
+func (n *Notifications) countNewSpot(personID uuid.UUID) bool {
+	n.newDay()
+	if n.newSent[personID] >= n.limits.NewSpotDaily {
+		return false
+	}
+	n.newSent[personID]++
 	return true
 }

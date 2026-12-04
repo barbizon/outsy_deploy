@@ -276,3 +276,39 @@ func TestNotifications_NearAPlaceStopsAtTheDailyLimit(t *testing.T) {
 		t.Fatalf("expected 5 notifications in a day, got %d", len(m.sent))
 	}
 }
+
+func TestNotifications_OneInvitePerHostWhileQuiet(t *testing.T) {
+	_, m := newPushHandler(true)
+	n := handler.NewNotifications(m, m, m, m)
+	host, other := uuid.New(), uuid.New()
+	m.going = []uuid.UUID{uuid.New()}
+	circles := []uuid.UUID{uuid.New()}
+
+	for i := 0; i < 3; i++ {
+		n.SpotDropped(uuid.New(), host, "Dana", "Coffee", circles)
+	}
+	n.SpotDropped(uuid.New(), other, "Noa", "Run", circles)
+	m.wait(t, 2)
+	time.Sleep(50 * time.Millisecond)
+
+	if len(m.sent) != 2 {
+		t.Fatalf("expected one invite per host, got %d", len(m.sent))
+	}
+}
+
+func TestNotifications_LimitsCanBeChanged(t *testing.T) {
+	_, m := newPushHandler(true)
+	n := handler.NewNotifications(m, m, m, m)
+	n.SetLimits(model.NotificationLimits{InviteQuietMinutes: 0, NewSpotDaily: 4})
+	m.going = []uuid.UUID{uuid.New()}
+
+	for i := 0; i < 6; i++ {
+		n.SpotDropped(uuid.New(), uuid.New(), "Dana", "Coffee", []uuid.UUID{uuid.New()})
+	}
+	m.wait(t, 4)
+	time.Sleep(50 * time.Millisecond)
+
+	if len(m.sent) != 4 {
+		t.Fatalf("expected the daily limit of 4, got %d", len(m.sent))
+	}
+}

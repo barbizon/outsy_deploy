@@ -11,6 +11,8 @@ import CategoryIcon from '@mui/icons-material/Category';
 import { LANGUAGES } from '../i18n';
 import BusinessServices from './BusinessServices';
 import UserTypes from './UserTypes';
+import NotificationLimits from './NotificationLimits';
+import NotificationsIcon from '@mui/icons-material/Notifications';
 
 interface TabPanelProps {
   children: React.ReactNode;
@@ -80,6 +82,11 @@ export default function System() {
             iconPosition="start" 
             label={t('nav.businessServices', { defaultValue: 'Services' })} 
           />
+          <Tab
+            icon={<NotificationsIcon />}
+            iconPosition="start"
+            label={t('system.notifications', { defaultValue: 'Notifications' })}
+          />
         </Tabs>
 
         <TabPanel value={tab} index={0}>
@@ -136,6 +143,12 @@ export default function System() {
         <TabPanel value={tab} index={2}>
           <Box sx={{ px: 3 }}>
             <BusinessServices />
+          </Box>
+        </TabPanel>
+
+        <TabPanel value={tab} index={3}>
+          <Box sx={{ px: 3 }}>
+            <NotificationLimits />
           </Box>
         </TabPanel>
       </Paper>
