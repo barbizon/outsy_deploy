@@ -15,24 +15,25 @@ import { listSpots, deleteSpot, bulkDeleteSpots, listUserTypes } from '../api/pe
 import type { SpotListItem, UserType } from '../types';
 import DangerConfirm from './DangerConfirm';
 
+// Category names as the app shows them (mobile/locales/en.json).
 const CATEGORIES = [
-  { id: "creativity", labelKey: "home.tour.step2.title", color: "#E91E63" },
-  { id: "food", labelKey: "home.tour.step3.title", color: "#FF9800" },
-  { id: "gaming", labelKey: "home.tour.step4.title", color: "#673AB7" },
-  { id: "learning", labelKey: "home.tour.step5.title", color: "#2196F3" },
-  { id: "music", labelKey: "home.tour.step6.title", color: "#9C27B0" },
-  { id: "nightlife", labelKey: "home.tour.step7.title", color: "#3F51B5" },
-  { id: "outdoor", labelKey: "home.tour.step8.title", color: "#4CAF50" },
-  { id: "shopping", labelKey: "home.tour.step9.title", color: "#795548" },
-  { id: "sports", labelKey: "home.tour.step10.title", color: "#F44336" },
-  { id: "theater", labelKey: "home.tour.step11.title", color: "#607D8B" },
-  { id: "wellness", labelKey: "home.tour.step12.title", color: "#00BCD4" },
-  { id: "work", labelKey: "home.tour.step13.title", color: "#9E9E9E" },
-  { id: "trucks", labelKey: "home.tour.step14.title", color: "#FFEB3B" },
-  { id: "cars", labelKey: "home.tour.step16.title", color: "#455A64" },
-  { id: "new", labelKey: "home.tour.step17.title", color: "#CDDC39" },
-  { id: "authentic", labelKey: "home.tour.step18.title", color: "#795548" },
-  { id: "other", labelKey: "common.untitled", color: "#757575" },
+  { id: "creativity", label: "Art & Create", color: "#E91E63" },
+  { id: "food", label: "Dining", color: "#FF9800" },
+  { id: "gaming", label: "Gaming", color: "#673AB7" },
+  { id: "learning", label: "Learn & Grow", color: "#2196F3" },
+  { id: "music", label: "Music", color: "#9C27B0" },
+  { id: "nightlife", label: "Nightlife", color: "#3F51B5" },
+  { id: "outdoor", label: "Outdoors", color: "#4CAF50" },
+  { id: "shopping", label: "Shopping", color: "#795548" },
+  { id: "sports", label: "Sports & Fun", color: "#F44336" },
+  { id: "theater", label: "Theater", color: "#607D8B" },
+  { id: "wellness", label: "Wellness", color: "#00BCD4" },
+  { id: "work", label: "Networking", color: "#9E9E9E" },
+  { id: "trucks", label: "Food Trucks", color: "#FFEB3B" },
+  { id: "cars", label: "Cars & Jeeps", color: "#455A64" },
+  { id: "new", label: "New & Hot", color: "#CDDC39" },
+  { id: "authentic", label: "Authentic", color: "#795548" },
+  { id: "other", label: "Other", color: "#757575" },
 ];
 
 export default function Spots() {
@@ -306,7 +307,7 @@ export default function Spots() {
                         return (
                           <Chip
                             key={id}
-                            label={t(cat.labelKey)}
+                            label={t(`categories.${cat.id}`, { defaultValue: cat.label })}
                             size="small"
                             sx={{
                               backgroundColor: cat.color,
