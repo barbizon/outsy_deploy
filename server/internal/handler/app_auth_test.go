@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"regexp"
 	"testing"
 	"time"
 
@@ -51,7 +52,7 @@ type authFixture struct {
 func newAuthFixture() *authFixture {
 	model.SetDefaultPhoneRegion("IL")
 	f := &authFixture{repo: &mockPersonRepo{}, tokens: &mockAppTokenRepo{}, sender: &mockCodeSender{}}
-	f.h = handler.NewAppAuthHandler(f.repo, f.tokens, f.sender)
+	f.h = handler.NewAppAuthHandler(f.repo, f.tokens, f.sender, false)
 	return f
 }
 
@@ -80,6 +81,26 @@ func TestAuthenticate_NewPhoneCreatesWithNormalizedPhone(t *testing.T) {
 	}
 	if len(f.sender.sent) != 1 || f.tokens.codesSet != 1 {
 		t.Fatalf("expected one code sent, got sent=%d stored=%d", len(f.sender.sent), f.tokens.codesSet)
+	}
+}
+
+func TestAuthenticate_CodeInAppSendsNoEmail(t *testing.T) {
+	f := newAuthFixture()
+	f.h = handler.NewAppAuthHandler(f.repo, f.tokens, f.sender, true)
+	f.repo.createFn = func(ctx context.Context, req model.RegisterPersonRequest) (uuid.UUID, error) {
+		return uuid.New(), nil
+	}
+
+	rec := f.authenticate(t, "054-235-5525", "a@example.com")
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d: %s", rec.Code, rec.Body)
+	}
+	if len(f.sender.sent) != 0 {
+		t.Fatalf("expected no email, got %d", len(f.sender.sent))
+	}
+	if !regexp.MustCompile(`"code":"\d{6}"`).Match(rec.Body.Bytes()) {
+		t.Fatalf("expected a 6-digit code in the response, got %s", rec.Body)
 	}
 }
 

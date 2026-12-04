@@ -18,7 +18,6 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-
 const (
 	maxOTPAttempts   = 3
 	otpBlockDuration = 3 * time.Minute
@@ -76,9 +75,11 @@ type codeSender interface {
 }
 
 type AppAuthHandler struct {
-	personRepo    repository.PersonRepository
-	appAuth       repository.AppTokenRepository
-	email         codeSender
+	personRepo repository.PersonRepository
+	appAuth    repository.AppTokenRepository
+	email      codeSender
+	// codeInApp hands the code to the app in the response and sends no email (testing).
+	codeInApp     bool
 	sendLimiter   *otpRateLimiter
 	verifyLimiter *otpRateLimiter
 }
@@ -87,11 +88,13 @@ func NewAppAuthHandler(
 	personRepo repository.PersonRepository,
 	appAuth repository.AppTokenRepository,
 	emailSender codeSender,
+	codeInApp bool,
 ) *AppAuthHandler {
 	return &AppAuthHandler{
 		personRepo:    personRepo,
 		appAuth:       appAuth,
 		email:         emailSender,
+		codeInApp:     codeInApp,
 		sendLimiter:   newOTPRateLimiter(),
 		verifyLimiter: newOTPRateLimiter(),
 	}
@@ -185,6 +188,15 @@ func (h *AppAuthHandler) Authenticate(w http.ResponseWriter, r *http.Request) {
 	if err := h.appAuth.SetVerifyCode(ctx, req.Role, entityID, string(hash), expiresAt); err != nil {
 		log.Printf("set verify code: %v", err)
 		writeError(w, http.StatusInternalServerError, "failed to store verification code")
+		return
+	}
+
+	if h.codeInApp {
+		writeJSON(w, http.StatusOK, map[string]string{
+			"status":    "code_sent",
+			"entity_id": entityID.String(),
+			"code":      code,
+		})
 		return
 	}
 
@@ -286,7 +298,6 @@ func (h *AppAuthHandler) Verify(w http.ResponseWriter, r *http.Request) {
 		Role:     req.Role,
 	})
 }
-
 
 func generateOTPCode() (string, error) {
 	n, err := rand.Int(rand.Reader, big.NewInt(1000000))

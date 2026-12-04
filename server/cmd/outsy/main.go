@@ -80,7 +80,10 @@ func main() {
 	signalHistoryHandler := handler.NewSignalHistoryHandler(signalHistoryRepo, files)
 	ratingHandler := handler.NewRatingHandler(ratingRepo, spotRepo)
 	authHandler := handler.NewAuthHandler(authRepo, cfg.IsProduction(), cfg.SessionMaxAge)
-	appAuthHandler := handler.NewAppAuthHandler(personRepo, appTokenRepo, emailSender)
+	appAuthHandler := handler.NewAppAuthHandler(personRepo, appTokenRepo, emailSender, cfg.LoginCodeInApp)
+	if cfg.LoginCodeInApp {
+		log.Println("LOGIN_CODE_DELIVERY=app: login codes go to the app, no emails are sent")
+	}
 	photoHandler := handler.NewPhotoHandler(pool, files)
 	circleHandler := handler.NewCircleHandler(circleRepo)
 	feedbackHandler := handler.NewFeedbackHandler(feedbackRepo)

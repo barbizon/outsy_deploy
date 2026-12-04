@@ -33,6 +33,9 @@ type Config struct {
 	MapMaxZoom string
 	// MapDebug shows the zoom level and map source on the app's map (testing). Empty: hidden.
 	MapDebug bool
+	// LoginCodeInApp: login codes are handed to the app, which fills them in, and no email is sent
+	// (LOGIN_CODE_DELIVERY=app). For testing where email can't be sent; it skips the email check.
+	LoginCodeInApp bool
 	SMTPHost      string
 	SMTPPort      string
 	SMTPUser      string
@@ -73,6 +76,7 @@ func Load() Config {
 		MapDebug:      os.Getenv("MAP_DEBUG") == "true",
 		MapMinZoom:    getEnv("MAP_MIN_ZOOM", "11"),
 		MapMaxZoom:    getEnv("MAP_MAX_ZOOM", "18"),
+		LoginCodeInApp: os.Getenv("LOGIN_CODE_DELIVERY") == "app",
 		SMTPHost:      getEnv("SMTP_HOST", "smtp.gmail.com"),
 		SMTPPort:      getEnv("SMTP_PORT", "587"),
 		SMTPUser:      os.Getenv("SMTP_USER"),
