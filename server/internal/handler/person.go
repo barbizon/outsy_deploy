@@ -18,6 +18,8 @@ type PersonHandler struct {
 	repo      repository.PersonRepository
 	spotRepo repository.SpotRepository
 	files     *filestore.Store
+	// Notify, when set, invites circle members to a new spot and tells people going when it is cancelled.
+	Notify *Notifications
 }
 
 func NewPersonHandler(repo repository.PersonRepository, files *filestore.Store, spotRepo ...repository.SpotRepository) *PersonHandler {
@@ -357,6 +359,7 @@ func (h *PersonHandler) CreateActivity(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "failed to create activity")
 		return
 	}
+	h.Notify.SpotDropped(id, personID, name, req.Title, req.CircleIDs)
 
 	writeJSON(w, http.StatusCreated, model.IDResponse{ID: id})
 }
@@ -429,6 +432,7 @@ func (h *PersonHandler) UndropActivity(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	h.Notify.SpotCancelled(spot)
 	if err := h.spotRepo.Undrop(r.Context(), spotID); err != nil {
 		log.Printf("undrop activity error: %v", err)
 		writeError(w, http.StatusInternalServerError, "failed to undrop activity")

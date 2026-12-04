@@ -14,6 +14,8 @@ import (
 type SignalHandler struct {
 	repo      repository.SignalRepository
 	spotRepo repository.SpotRepository
+	// Notify, when set, tells the host about new pulses.
+	Notify *Notifications
 }
 
 func NewSignalHandler(repo repository.SignalRepository, spotRepo ...repository.SpotRepository) *SignalHandler {
@@ -37,9 +39,11 @@ func (h *SignalHandler) RaiseSignal(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Fetch spot to validate ownership and set expiry
+	var raisedOn *model.Spot
 	if h.spotRepo != nil {
 		spot, err := h.spotRepo.FindByID(r.Context(), req.SpotID)
 		if err == nil && spot != nil {
+			raisedOn = spot
 			if spot.OwnerID != nil && *spot.OwnerID == req.PersonID {
 				writeError(w, http.StatusForbidden, "cannot interact with your own activity")
 				return
@@ -68,6 +72,9 @@ func (h *SignalHandler) RaiseSignal(w http.ResponseWriter, r *http.Request) {
 		log.Printf("raise signal error: %v", err)
 		writeError(w, http.StatusInternalServerError, "failed to raise signal")
 		return
+	}
+	if raisedOn != nil {
+		h.Notify.PulseRaised(raisedOn)
 	}
 
 	writeJSON(w, http.StatusCreated, model.IDResponse{ID: id})

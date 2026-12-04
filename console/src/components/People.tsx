@@ -12,6 +12,7 @@ import LockIcon from '@mui/icons-material/Lock';
 import LockOpenIcon from '@mui/icons-material/LockOpen';
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import MapIcon from '@mui/icons-material/Map';
+import NotificationsIcon from '@mui/icons-material/NotificationsNone';
 import SettingsIcon from '@mui/icons-material/Settings';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -29,6 +30,7 @@ import {
 } from '../api/person';
 import type { PersonListItem, UserType, BusinessService, UserService, UserServiceInstance } from '../types';
 import UserMapDialog from './UserMapDialog';
+import PushTestDialog from './PushTestDialog';
 
 export default function People() {
   const { t, i18n } = useTranslation();
@@ -44,6 +46,7 @@ export default function People() {
 
   // Map view dialog
   const [mapPerson, setMapPerson] = useState<PersonListItem | null>(null);
+  const [pushPerson, setPushPerson] = useState<PersonListItem | null>(null);
 
   // User services dialog
   const [configServicesPerson, setConfigServicesPerson] = useState<PersonListItem | null>(null);
@@ -292,6 +295,11 @@ export default function People() {
                           <MapIcon fontSize="small" />
                         </IconButton>
                       </Tooltip>
+                      <Tooltip title={t('users.pushTest', { defaultValue: 'Send test notification' })}>
+                        <IconButton size="small" color="primary" onClick={() => setPushPerson(p)}>
+                          <NotificationsIcon fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
                       <Tooltip title={p.locked ? t('users.unlock') : t('users.lock')}>
                         <IconButton
                           size="small"
@@ -457,6 +465,7 @@ export default function People() {
         </DialogActions>
       </Dialog>
 
+      {pushPerson && <PushTestDialog person={pushPerson} onClose={() => setPushPerson(null)} />}
       <UserMapDialog
         open={!!mapPerson}
         user={mapPerson}

@@ -26,6 +26,7 @@ import (
 	"github.com/outsy/server/internal/handler"
 	"github.com/outsy/server/internal/mapbuild"
 	"github.com/outsy/server/internal/model"
+	"github.com/outsy/server/internal/push"
 	"github.com/outsy/server/internal/repository"
 	"github.com/outsy/server/migrations"
 )
@@ -98,6 +99,20 @@ func main() {
 			mapBuilder.Remove(files[i] + ".part")
 		}
 	}
+
+	pushTokenRepo := repository.NewPushTokenRepository(pool)
+	notifier := &push.Notifier{Tokens: pushTokenRepo}
+	if cfg.FirebaseCredentials != "" {
+		sender, err := push.NewSender(cfg.FirebaseCredentials)
+		if err != nil {
+			log.Fatalf("push: %v", err)
+		}
+		notifier.Sender = sender
+		log.Print("push notifications: on")
+	}
+	pushHandler := handler.NewPushHandler(pushTokenRepo, notifier)
+	notifications := handler.NewNotifications(notifier, pushTokenRepo, signalRepo)
+	signalHandler.Notify, spotHandler.Notify, personHandler.Notify = notifications, notifications, notifications
 
 	r := chi.NewRouter()
 
@@ -229,6 +244,11 @@ func main() {
 			protected.Get("/feedback", feedbackHandler.List)
 			protected.With(writeLimit).Post("/feedback", feedbackHandler.Create)
 			protected.Delete("/feedback/{id}", feedbackHandler.Delete)
+			protected.Put("/push/token", pushHandler.SaveToken)
+			protected.Delete("/push/token", pushHandler.RemoveToken)
+			protected.Get("/push/settings", pushHandler.GetSettings)
+			protected.Put("/push/settings", pushHandler.SetSetting)
+			protected.Post("/persons/{personId}/push-test", pushHandler.SendTest)
 			protected.With(writeLimit).Post("/map/missing", mapCoverageHandler.ReportMissing)
 			protected.Get("/map/missing", mapCoverageHandler.ListMissing)
 			protected.Delete("/map/missing/{id}", mapCoverageHandler.DeleteMissing)

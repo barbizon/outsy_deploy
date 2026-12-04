@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
@@ -14,6 +15,8 @@ import (
 
 type SpotHandler struct {
 	repo repository.SpotRepository
+	// Notify, when set, tells people going to a spot that it changed.
+	Notify *Notifications
 }
 
 func NewSpotHandler(repo repository.SpotRepository) *SpotHandler {
@@ -66,6 +69,11 @@ func (h *SpotHandler) Update(w http.ResponseWriter, r *http.Request) {
 	if err := h.repo.Update(r.Context(), spotID, req); err != nil {
 		writeError(w, http.StatusInternalServerError, "failed to update spot")
 		return
+	}
+	if spot.EventStart != nil && req.EventStart != nil {
+		if start, err := time.Parse(time.RFC3339, *req.EventStart); err == nil && !start.Equal(*spot.EventStart) {
+			h.Notify.SpotTimeChanged(spot)
+		}
 	}
 
 	writeNoContent(w)
@@ -133,6 +141,7 @@ func (h *SpotHandler) UpdateLocation(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "failed to update location")
 		return
 	}
+	h.Notify.SpotMoved(spot, req.LocationName)
 
 	writeNoContent(w)
 }
