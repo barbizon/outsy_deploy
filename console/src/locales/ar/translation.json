@@ -1,0 +1,68 @@
+{
+  "nav": {
+    "users": "المستخدمون",
+    "activities": "الأنشطة",
+    "joins": "الانضمامات"
+  },
+  "common": {
+    "close": "إغلاق",
+    "cancel": "إلغاء",
+    "save": "حفظ",
+    "loading": "جاري التحميل...",
+    "name": "الاسم",
+    "phone": "الهاتف",
+    "email": "البريد الإلكتروني",
+    "created": "تاريخ الإنشاء",
+    "actions": "إجراءات",
+    "message": "رسالة",
+    "title": "العنوان",
+    "active": "نشط",
+    "rowsPerPage": "صفوف في الصفحة:",
+    "paginationOf": "{{from}}–{{to}} من {{count}}"
+  },
+  "users": {
+    "title": "المستخدمون",
+    "total": "{{count}} مستخدمين إجمالاً",
+    "noPeople": "لا يوجد مستخدمون مسجلون",
+    "search": "البحث بالاسم أو الهاتف أو البريد الإلكتروني...",
+    "locked": "مقفل",
+    "lock": "قفل المستخدم",
+    "unlock": "فتح قفل المستخدم",
+    "add": "إضافة مستخدم",
+    "addTitle": "إضافة مستخدم جديد",
+    "addAllFields": "جميع الحقول مطلوبة",
+    "edit": "Edit User",
+    "editTitle": "Edit User",
+    "joinClickMap": "Click on the map to set join location",
+    "joinSelectActivity": "انقر على علامة النشاط على الخريطة لتحديده"
+  },
+  "activities": {
+    "title": "الأنشطة",
+    "total": "{{count}} أنشطة إجمالاً",
+    "noSpots": "لم يتم العثور على أنشطة",
+    "search": "البحث بالعنوان أو الاسم أو البريد الإلكتروني...",
+    "all": "الكل",
+    "active": "نشطة",
+    "inactive": "غير نشطة",
+    "organizer": "المنظم"
+  },
+  "joins": {
+    "title": "الانضمامات",
+    "selectActivity": "اختر نشاطاً",
+    "searchPlaceholder": "البحث عن نشاط بالعنوان أو الاسم...",
+    "selectPrompt": "اختر نشاطاً لعرض الانضمامات",
+    "noSignals": "لا توجد انضمامات نشطة لهذا النشاط",
+    "count": "{{count}} انضمامات نشطة",
+    "participant": "المشارك",
+    "timeLeft": "الوقت المتبقي"
+  },
+  "auth": {
+    "loginTitle": "إدارة OUTSY",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "login": "تسجيل الدخول",
+    "loggingIn": "جاري تسجيل الدخول...",
+    "logout": "تسجيل الخروج",
+    "invalidCredentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة"
+  }
+}

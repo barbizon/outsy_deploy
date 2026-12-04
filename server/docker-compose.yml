@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    container_name: outsy-db
+    environment:
+      POSTGRES_USER: outsy
+      POSTGRES_PASSWORD: outsy
+      POSTGRES_DB: outsy
+    ports:
+      - "5432:5432"
+    volumes:
+      - outsy-data:/var/lib/postgresql/data
+
+volumes:
+  outsy-data:
+  outsy-files:
