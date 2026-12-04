@@ -10,6 +10,7 @@ import {
 import SearchIcon from '@mui/icons-material/Search';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import DeleteIcon from '@mui/icons-material/Delete';
+import CloseIcon from '@mui/icons-material/Close';
 import { useTranslation } from 'react-i18next';
 import { listSpots, deleteSpot, bulkDeleteSpots, listUserTypes } from '../api/person';
 import type { SpotListItem, UserType } from '../types';
@@ -284,8 +285,11 @@ export default function Spots() {
           const description = viewSpot.message;
           return (
             <>
-              <DialogTitle sx={{ fontWeight: 'bold' }}>
-                {viewSpot.title || viewSpot.name}
+              <DialogTitle sx={{ fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Box sx={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>{viewSpot.title || viewSpot.name}</Box>
+                <IconButton onClick={() => setViewSpot(null)} aria-label={t('common.close')} edge="end">
+                  <CloseIcon />
+                </IconButton>
               </DialogTitle>
               <DialogContent dividers>
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -432,16 +436,16 @@ export default function Spots() {
                   )}
                 </Box>
               </DialogContent>
-              <DialogActions>
-                <Button 
-                  color="error" 
-                  startIcon={<DeleteIcon />} 
+              <DialogActions sx={{ px: 3, py: 2, gap: 1 }}>
+                <Button
+                  variant="outlined"
+                  color="error"
+                  startIcon={<DeleteIcon />}
                   onClick={() => signalDelete(viewSpot.id)}
-                  sx={{ mr: 'auto' }}
                 >
                   {t('common.delete', { defaultValue: 'Delete' })}
                 </Button>
-                <Button onClick={() => setViewSpot(null)}>{t('common.close')}</Button>
+                <Button variant="contained" disableElevation onClick={() => setViewSpot(null)}>{t('common.close')}</Button>
               </DialogActions>
             </>
           );
