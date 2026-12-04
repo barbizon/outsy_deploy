@@ -1,0 +1,21 @@
+# Render Blueprint: the API + admin console as one web service with a disk for photos and maps.
+# The Postgres database already exists in Render; paste its Internal Database URL when asked.
+services:
+  - type: web
+    name: outsy
+    runtime: docker
+    plan: starter
+    region: frankfurt
+    branch: main
+    healthCheckPath: /health
+    disk:
+      name: outsy-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: SERVER_PORT
+        value: "10000"
+      - key: DATABASE_URL
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false

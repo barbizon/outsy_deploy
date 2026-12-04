@@ -1,0 +1,9 @@
+{
+  "en": { "label": "English", "dir": "ltr", "enabled": true },
+  "he": { "label": "עברית", "dir": "rtl", "enabled": true },
+  "ar": { "label": "العربية", "dir": "rtl", "enabled": true },
+  "ru": { "label": "Русский", "dir": "ltr", "enabled": true },
+  "fr": { "label": "Français", "dir": "ltr", "enabled": true },
+  "es": { "label": "Español", "dir": "ltr", "enabled": true },
+  "it": { "label": "Italiano", "dir": "ltr", "enabled": true }
+}

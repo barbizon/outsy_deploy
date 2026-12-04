@@ -1,0 +1,99 @@
+body {
+  margin: 0;
+  font-family: 'Roboto', sans-serif;
+}
+
+th.MuiTableCell-root,
+td.MuiTableCell-root {
+  text-align: start !important;
+}
+
+th.MuiTableCell-alignCenter,
+td.MuiTableCell-alignCenter {
+  text-align: center !important;
+}
+
+[dir="rtl"] .MuiToggleButtonGroup-root .MuiToggleButtonGroup-firstButton {
+  border-radius: 0 4px 4px 0;
+}
+
+[dir="rtl"] .MuiToggleButtonGroup-root .MuiToggleButtonGroup-lastButton {
+  border-radius: 4px 0 0 4px;
+}
+
+[dir="rtl"] .MuiInputLabel-root {
+  right: 26px;
+  left: auto;
+  transform-origin: top right;
+}
+
+[dir="rtl"] .MuiInputLabel-shrink {
+  right: 26px;
+  transform-origin: top right;
+}
+
+[dir="rtl"] .MuiOutlinedInput-notchedOutline legend {
+  text-align: right;
+}
+
+[dir="rtl"] .MuiTablePagination-toolbar {
+  direction: rtl;
+}
+
+[dir="rtl"] .MuiTablePagination-spacer {
+  order: -1;
+}
+
+[dir="rtl"] .MuiTablePagination-actions {
+  display: flex;
+  margin-left: 0;
+  margin-right: auto;
+}
+
+[dir="rtl"] .MuiTablePagination-actions button svg {
+  transform: scaleX(-1);
+}
+
+[dir="rtl"] .MuiTablePagination-selectLabel {
+  margin-left: 8px;
+  margin-right: 0;
+}
+
+[dir="rtl"] .MuiTablePagination-select {
+  margin-left: 24px;
+  margin-right: 8px;
+}
+
+[dir="rtl"] .MuiTablePagination-displayedRows {
+  margin-left: 0;
+  margin-right: 24px;
+}
+
+[dir="rtl"] select {
+  direction: rtl;
+  text-align: right;
+  padding-right: 10px;
+  padding-left: 24px;
+  background-position: left 8px center;
+}
+
+[dir="rtl"] .MuiSelect-icon {
+  right: auto;
+  left: 7px;
+}
+
+[dir="rtl"] .MuiSelect-select {
+  padding-right: 14px !important;
+  padding-left: 32px !important;
+  text-align: right;
+}
+
+[dir="rtl"] .MuiAutocomplete-endAdornment {
+  right: auto;
+  left: 9px;
+}
+
+[dir="rtl"] .MuiAutocomplete-inputRoot {
+  padding-right: 14px !important;
+  padding-left: 56px !important;
+}

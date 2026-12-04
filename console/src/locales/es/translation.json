@@ -1,0 +1,68 @@
+{
+  "nav": {
+    "users": "Usuarios",
+    "activities": "Actividades",
+    "joins": "Inscripciones"
+  },
+  "common": {
+    "close": "Cerrar",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "loading": "Cargando...",
+    "name": "Nombre",
+    "phone": "Teléfono",
+    "email": "Correo electrónico",
+    "created": "Creado",
+    "actions": "Acciones",
+    "message": "Mensaje",
+    "title": "Título",
+    "active": "Activo",
+    "rowsPerPage": "Filas por página:",
+    "paginationOf": "{{from}}–{{to}} de {{count}}"
+  },
+  "users": {
+    "title": "Usuarios",
+    "total": "{{count}} usuarios en total",
+    "noPeople": "No hay usuarios registrados",
+    "search": "Buscar por nombre, teléfono o correo electrónico...",
+    "locked": "Bloqueado",
+    "lock": "Bloquear usuario",
+    "unlock": "Desbloquear usuario",
+    "add": "Agregar usuario",
+    "addTitle": "Agregar nuevo usuario",
+    "addAllFields": "Todos los campos son obligatorios",
+    "edit": "Edit User",
+    "editTitle": "Edit User",
+    "joinClickMap": "Click on the map to set join location",
+    "joinSelectActivity": "Haz clic en un marcador de actividad en el mapa para seleccionarlo"
+  },
+  "activities": {
+    "title": "Actividades",
+    "total": "{{count}} actividades en total",
+    "noSpots": "No se encontraron actividades",
+    "search": "Buscar por título, nombre o correo electrónico...",
+    "all": "Todas",
+    "active": "Activas",
+    "inactive": "Inactivas",
+    "organizer": "Organizador"
+  },
+  "joins": {
+    "title": "Inscripciones",
+    "selectActivity": "Seleccionar actividad",
+    "searchPlaceholder": "Buscar actividad por título o nombre...",
+    "selectPrompt": "Selecciona una actividad para ver sus inscripciones",
+    "noSignals": "No hay inscripciones activas para esta actividad",
+    "count": "{{count}} inscripciones activas",
+    "participant": "Participante",
+    "timeLeft": "Tiempo restante"
+  },
+  "auth": {
+    "loginTitle": "OUTSY Admin",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "login": "Iniciar sesión",
+    "loggingIn": "Iniciando sesión...",
+    "logout": "Cerrar sesión",
+    "invalidCredentials": "Correo electrónico o contraseña incorrectos"
+  }
+}

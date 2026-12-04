@@ -1,0 +1,68 @@
+{
+  "nav": {
+    "users": "Utilisateurs",
+    "activities": "Activités",
+    "joins": "Inscriptions"
+  },
+  "common": {
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "loading": "Chargement...",
+    "name": "Nom",
+    "phone": "Téléphone",
+    "email": "E-mail",
+    "created": "Créé",
+    "actions": "Actions",
+    "message": "Message",
+    "title": "Titre",
+    "active": "Actif",
+    "rowsPerPage": "Lignes par page :",
+    "paginationOf": "{{from}}–{{to}} sur {{count}}"
+  },
+  "users": {
+    "title": "Utilisateurs",
+    "total": "{{count}} utilisateurs au total",
+    "noPeople": "Aucun utilisateur enregistré",
+    "search": "Rechercher par nom, téléphone ou e-mail...",
+    "locked": "Verrouillé",
+    "lock": "Verrouiller l'utilisateur",
+    "unlock": "Déverrouiller l'utilisateur",
+    "add": "Ajouter un utilisateur",
+    "addTitle": "Ajouter un nouvel utilisateur",
+    "addAllFields": "Tous les champs sont obligatoires",
+    "edit": "Edit User",
+    "editTitle": "Edit User",
+    "joinClickMap": "Click on the map to set join location",
+    "joinSelectActivity": "Cliquez sur un marqueur d'activité sur la carte pour le sélectionner"
+  },
+  "activities": {
+    "title": "Activités",
+    "total": "{{count}} activités au total",
+    "noSpots": "Aucune activité trouvée",
+    "search": "Rechercher par titre, nom ou e-mail...",
+    "all": "Toutes",
+    "active": "Actives",
+    "inactive": "Inactives",
+    "organizer": "Organisateur"
+  },
+  "joins": {
+    "title": "Inscriptions",
+    "selectActivity": "Sélectionner une activité",
+    "searchPlaceholder": "Rechercher une activité par titre ou nom...",
+    "selectPrompt": "Sélectionnez une activité pour voir ses inscriptions",
+    "noSignals": "Aucune inscription active pour cette activité",
+    "count": "{{count}} inscriptions actives",
+    "participant": "Participant",
+    "timeLeft": "Temps restant"
+  },
+  "auth": {
+    "loginTitle": "OUTSY Admin",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "login": "Se connecter",
+    "loggingIn": "Connexion en cours...",
+    "logout": "Se déconnecter",
+    "invalidCredentials": "E-mail ou mot de passe incorrect"
+  }
+}

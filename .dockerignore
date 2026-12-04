@@ -1,0 +1,13 @@
+*
+!console
+!server
+console/node_modules
+console/dist
+console/.env
+server/maps
+server/files/photos
+server/files/exports
+server/.env*
+server/*.log
+server/outsy
+server/main
