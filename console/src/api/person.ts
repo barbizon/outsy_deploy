@@ -239,20 +239,30 @@ export async function uploadUserFile(userId: string, file: File): Promise<{ url:
 
 
 // --- User Service Instances (Campaigns) ---
+// The server keeps from/to as UTC "YYYY-MM-DDTHH:mm"; the forms work in the admin's local time.
+
+const pad = (n: number) => n.toString().padStart(2, '0');
+const utcToLocal = (v?: string) => {
+  if (!v) return v;
+  const d = new Date(`${v}Z`);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
+const localToUtc = (v?: string) => (v ? new Date(v).toISOString().slice(0, 16) : v);
+const datesToUtc = (i: Partial<UserServiceInstance>) => ({ ...i, from_date: localToUtc(i.from_date), to_date: localToUtc(i.to_date) });
 
 export async function listUserServiceInstances(userId: string): Promise<UserServiceInstance[]> {
   const { data } = await api.get<any>(`/business/users/${userId}/instances`);
-  if (Array.isArray(data)) return data;
-  return data?.data || data?.instances || [];
+  const list: UserServiceInstance[] = Array.isArray(data) ? data : data?.data || data?.instances || [];
+  return list.map((i) => ({ ...i, from_date: utcToLocal(i.from_date)!, to_date: utcToLocal(i.to_date)! }));
 }
 
 export async function createUserServiceInstance(userId: string, instance: Partial<UserServiceInstance>): Promise<IDResponse> {
-  const { data } = await api.post<IDResponse>(`/business/users/${userId}/instances`, instance);
+  const { data } = await api.post<IDResponse>(`/business/users/${userId}/instances`, datesToUtc(instance));
   return data;
 }
 
 export async function updateUserServiceInstance(userId: string, instanceId: string, instance: Partial<UserServiceInstance>): Promise<void> {
-  await api.put(`/business/users/${userId}/instances/${instanceId}`, instance);
+  await api.put(`/business/users/${userId}/instances/${instanceId}`, datesToUtc(instance));
 }
 
 export async function deleteUserServiceInstance(userId: string, instanceId: string): Promise<void> {

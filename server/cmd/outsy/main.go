@@ -147,7 +147,7 @@ func main() {
 	}))
 
 	// Infrastructure endpoints (no version prefix)
-	r.Get("/service-metadata", serviceMetadataHandler(cfg, appTokenRepo, personRepo, mapRepo))
+	r.Get("/service-metadata", serviceMetadataHandler(cfg, appTokenRepo, personRepo, mapRepo, repository.NewCampaignRepository(pool)))
 	r.Get("/health", healthHandler(pool))
 
 	// API-04: versioned API routes
@@ -294,7 +294,7 @@ func main() {
 
 // serviceMetadataHandler returns base64-encoded JSON config.
 // API URL includes the /api/v1 prefix so persons use versioned routes.
-func serviceMetadataHandler(cfg config.Config, appTokenRepo repository.AppTokenRepository, personRepo repository.PersonRepository, mapRepo repository.MapCoverageRepository) http.HandlerFunc {
+func serviceMetadataHandler(cfg config.Config, appTokenRepo repository.AppTokenRepository, personRepo repository.PersonRepository, mapRepo repository.MapCoverageRepository, campaignRepo *repository.PostgresCampaignRepository) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		apiURL := cfg.APIBaseURL + "/api/v1"
 		meta := map[string]any{
@@ -326,6 +326,12 @@ func serviceMetadataHandler(cfg config.Config, appTokenRepo repository.AppTokenR
 			token := strings.TrimPrefix(auth, "Bearer ")
 			entityType, entityID, err := appTokenRepo.FindByAppToken(r.Context(), token)
 			if err == nil && entityType == "person" {
+				// Every business's running campaigns; the app shows each one once as a popup.
+				if campaigns, err := campaignRepo.ListActive(r.Context()); err != nil {
+					log.Printf("service metadata: list campaigns: %v", err)
+				} else {
+					meta["campaigns"] = campaigns
+				}
 				instances, err := personRepo.ListUserServiceInstances(r.Context(), entityID)
 				userServices, _ := personRepo.ListUserServices(r.Context(), entityID)
 

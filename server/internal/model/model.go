@@ -258,7 +258,7 @@ func (d Date) MarshalJSON() ([]byte, error) {
 	if t.IsZero() {
 		return []byte("null"), nil
 	}
-	return []byte("\"" + t.Format("2006-01-02T15:04") + "\""), nil
+	return []byte("\"" + t.UTC().Format("2006-01-02T15:04") + "\""), nil
 }
 
 func (d Date) IsZero() bool {
