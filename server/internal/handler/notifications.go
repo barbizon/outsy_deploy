@@ -180,10 +180,11 @@ func (n *Notifications) SpotDropped(spotID, ownerID uuid.UUID, ownerName, title 
 	})
 }
 
-// SpotPlaced tells people with a place near a new public spot that matches their interests.
+// SpotPlaced tells people with a place near a new public spot that matches their interests;
+// people who chose no interests hear about every such spot.
 // Call it when a spot gets its first location; lat and lng are that location.
 func (n *Notifications) SpotPlaced(spot *model.Spot, lat, lng float64) {
-	if n == nil || spot.IsPrivate || len(spot.Categories) == 0 {
+	if n == nil || spot.IsPrivate {
 		return
 	}
 	n.run("near place", func(ctx context.Context) error {

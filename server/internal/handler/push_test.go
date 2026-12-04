@@ -238,7 +238,6 @@ func TestNotifications_NewSpotNearAPlace(t *testing.T) {
 	m.near = []model.PersonNearPlace{{PersonID: host, Kind: "home"}, {PersonID: neighbour, Kind: "home"}}
 
 	n.SpotPlaced(&model.Spot{ID: uuid.New(), OwnerID: &host, Title: "Padel", Categories: []string{"sports"}, IsPrivate: true}, 32, 34)
-	n.SpotPlaced(&model.Spot{ID: uuid.New(), OwnerID: &host, Title: "Padel"}, 32, 34)
 	n.SpotPlaced(&model.Spot{ID: uuid.New(), OwnerID: &host, Title: "Padel", Categories: []string{"sports"}}, 32, 34)
 	m.wait(t, 1)
 	time.Sleep(50 * time.Millisecond)
