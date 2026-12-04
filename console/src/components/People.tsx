@@ -29,6 +29,8 @@ import {
   updateUserServiceInstance, deleteUserServiceInstance 
 } from '../api/person';
 import type { PersonListItem, UserType, BusinessService, UserService, UserServiceInstance } from '../types';
+import { listMapCountries, listMapCities } from '../api/mapCoverage';
+import type { MapCountry, MapCity } from '../api/mapCoverage';
 import UserMapDialog from './UserMapDialog';
 import PushTestDialog from './PushTestDialog';
 
@@ -998,6 +1000,17 @@ function UserServiceInstancesDialog({ open, user, userTypes, onClose }: { open: 
     }
   };
 
+  // Country and city choices for a campaign's "where to show".
+  const [campaignCountries, setCampaignCountries] = useState<MapCountry[]>([]);
+  const [campaignCities, setCampaignCities] = useState<MapCity[]>([]);
+  const campaignCountry = editInstance?.service_key === 'outsy_campaign' ? editInstance.country || '' : null;
+  useEffect(() => {
+    if (campaignCountry === null) return;
+    if (campaignCountries.length === 0) listMapCountries().then(setCampaignCountries).catch(() => {});
+    if (campaignCountry) listMapCities(campaignCountry).then(setCampaignCities).catch(() => setCampaignCities([]));
+    else setCampaignCities([]);
+  }, [campaignCountry]);
+
   const handleDeleteInstance = async (id: string) => {
     if (!user || !window.confirm('Are you sure you want to delete this instance?')) return;
     setLoading(true);
@@ -1355,6 +1368,27 @@ function UserServiceInstancesDialog({ open, user, userTypes, onClose }: { open: 
               onChange={(e) => setEditInstance(prev => prev ? ({ ...prev, to_date: e.target.value }) : null)}
             />
           </Box>
+
+          {editInstance?.service_key === 'outsy_campaign' && (
+            <Box sx={{ display: 'flex', gap: 2, mb: 3 }}>
+              <TextField
+                select fullWidth label="Show in country"
+                value={editInstance.country || ''}
+                onChange={(e) => setEditInstance(prev => prev ? ({ ...prev, country: e.target.value, city: '' }) : null)}
+              >
+                <MenuItem value="">Everywhere</MenuItem>
+                {campaignCountries.map(c => <MenuItem key={c.code} value={c.code}>{c.name}</MenuItem>)}
+              </TextField>
+              <TextField
+                select fullWidth label="City" disabled={!editInstance.country}
+                value={editInstance.city || ''}
+                onChange={(e) => setEditInstance(prev => prev ? ({ ...prev, city: e.target.value }) : null)}
+              >
+                <MenuItem value="">Whole country</MenuItem>
+                {campaignCities.map(c => <MenuItem key={c.name} value={c.name}>{c.name}</MenuItem>)}
+              </TextField>
+            </Box>
+          )}
 
           <Box sx={{ mb: 3 }}>
             <FormControlLabel

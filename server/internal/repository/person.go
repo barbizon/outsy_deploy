@@ -392,7 +392,7 @@ if err != nil {
 
 func (r *PostgresPersonRepository) ListUserServiceInstances(ctx context.Context, userID uuid.UUID) ([]model.UserServiceInstance, error) {
 	rows, err := r.pool.Query(ctx,
-		"SELECT id, user_id, service_key, user_config, from_date, to_date, active, created_at, updated_at FROM user_service_instances WHERE user_id = $1 ORDER BY created_at DESC",
+		"SELECT id, user_id, service_key, user_config, from_date, to_date, active, country, city, created_at, updated_at FROM user_service_instances WHERE user_id = $1 ORDER BY created_at DESC",
 		userID,
 	)
 	if err != nil {
@@ -403,7 +403,7 @@ func (r *PostgresPersonRepository) ListUserServiceInstances(ctx context.Context,
 	var result []model.UserServiceInstance
 	for rows.Next() {
 		var i model.UserServiceInstance
-		if err := rows.Scan(&i.ID, &i.UserID, &i.ServiceKey, &i.UserConfig, &i.FromDate, &i.ToDate, &i.Active, &i.CreatedAt, &i.UpdatedAt); err != nil {
+		if err := rows.Scan(&i.ID, &i.UserID, &i.ServiceKey, &i.UserConfig, &i.FromDate, &i.ToDate, &i.Active, &i.Country, &i.City, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, fmt.Errorf("scan user service instance: %w", err)
 		}
 		result = append(result, i)
@@ -414,9 +414,9 @@ func (r *PostgresPersonRepository) ListUserServiceInstances(ctx context.Context,
 func (r *PostgresPersonRepository) GetUserServiceInstance(ctx context.Context, userID, instanceID uuid.UUID) (*model.UserServiceInstance, error) {
 	var i model.UserServiceInstance
 	err := r.pool.QueryRow(ctx,
-		"SELECT id, user_id, service_key, user_config, from_date, to_date, active, created_at, updated_at FROM user_service_instances WHERE id = $1 AND user_id = $2",
+		"SELECT id, user_id, service_key, user_config, from_date, to_date, active, country, city, created_at, updated_at FROM user_service_instances WHERE id = $1 AND user_id = $2",
 		instanceID, userID,
-	).Scan(&i.ID, &i.UserID, &i.ServiceKey, &i.UserConfig, &i.FromDate, &i.ToDate, &i.Active, &i.CreatedAt, &i.UpdatedAt)
+	).Scan(&i.ID, &i.UserID, &i.ServiceKey, &i.UserConfig, &i.FromDate, &i.ToDate, &i.Active, &i.Country, &i.City, &i.CreatedAt, &i.UpdatedAt)
 	if err != nil {
 		return nil, fmt.Errorf("get user service instance: %w", err)
 	}
@@ -426,8 +426,8 @@ func (r *PostgresPersonRepository) GetUserServiceInstance(ctx context.Context, u
 func (r *PostgresPersonRepository) CreateUserServiceInstance(ctx context.Context, userID uuid.UUID, req model.CreateUserServiceInstanceRequest) (uuid.UUID, error) {
 	var id uuid.UUID
 	err := r.pool.QueryRow(ctx,
-		"INSERT INTO user_service_instances (user_id, service_key, user_config, from_date, to_date, active) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id",
-		userID, req.ServiceKey, req.UserConfig, req.FromDate, req.ToDate, req.Active,
+		"INSERT INTO user_service_instances (user_id, service_key, user_config, from_date, to_date, active, country, city) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id",
+		userID, req.ServiceKey, req.UserConfig, req.FromDate, req.ToDate, req.Active, req.Country, req.City,
 	).Scan(&id)
 	if err != nil {
 		return uuid.Nil, fmt.Errorf("insert user service instance: %w", err)
@@ -437,8 +437,8 @@ func (r *PostgresPersonRepository) CreateUserServiceInstance(ctx context.Context
 
 func (r *PostgresPersonRepository) UpdateUserServiceInstance(ctx context.Context, userID uuid.UUID, instanceID uuid.UUID, req model.UpdateUserServiceInstanceRequest) error {
 	tag, err := r.pool.Exec(ctx,
-		"UPDATE user_service_instances SET user_config = $3, from_date = $4, to_date = $5, active = $6, updated_at = NOW() WHERE id = $1 AND user_id = $2",
-		instanceID, userID, req.UserConfig, req.FromDate, req.ToDate, req.Active,
+		"UPDATE user_service_instances SET user_config = $3, from_date = $4, to_date = $5, active = $6, country = $7, city = $8, updated_at = NOW() WHERE id = $1 AND user_id = $2",
+		instanceID, userID, req.UserConfig, req.FromDate, req.ToDate, req.Active, req.Country, req.City,
 	)
 	if err != nil {
 		return fmt.Errorf("update user service instance: %w", err)

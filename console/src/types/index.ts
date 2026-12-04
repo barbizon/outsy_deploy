@@ -218,6 +218,9 @@ export interface UserServiceInstance {
   from_date: string;
   to_date: string;
   active: boolean;
+  /** Where a campaign is shown: ISO country code and one of its cities; '' = everywhere / whole country. */
+  country: string;
+  city: string;
   created_at: string;
   updated_at: string;
 }

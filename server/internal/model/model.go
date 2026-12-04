@@ -319,6 +319,9 @@ type UserServiceInstance struct {
         FromDate   Date      `json:"from_date"`
         ToDate     Date      `json:"to_date"`
         Active     bool      `json:"active"`
+        // Country (ISO code) and City limit where a campaign is shown; empty: everywhere / the whole country.
+        Country    string    `json:"country"`
+        City       string    `json:"city"`
         CreatedAt  time.Time `json:"created_at"`
         UpdatedAt  time.Time `json:"updated_at"`
 }
@@ -329,6 +332,8 @@ type CreateUserServiceInstanceRequest struct {
         FromDate   Date   `json:"from_date"`
         ToDate     Date   `json:"to_date"`
         Active     bool   `json:"active"`
+        Country    string `json:"country"`
+        City       string `json:"city"`
 }
 
 func (r *CreateUserServiceInstanceRequest) Validate() error {
@@ -349,6 +354,8 @@ type UpdateUserServiceInstanceRequest struct {
         FromDate   Date   `json:"from_date"`
         ToDate     Date   `json:"to_date"`
         Active     bool   `json:"active"`
+        Country    string `json:"country"`
+        City       string `json:"city"`
 }
 
 func (r *UpdateUserServiceInstanceRequest) Validate() error {

@@ -30,14 +30,16 @@ func NewCampaignRepository(pool *pgxpool.Pool) *PostgresCampaignRepository {
 	return &PostgresCampaignRepository{pool: pool}
 }
 
-// ListActive returns every business's campaigns that are on and inside their dates, newest first.
-// Campaigns without steps have nothing to show and are left out.
-func (r *PostgresCampaignRepository) ListActive(ctx context.Context) ([]Campaign, error) {
+// ListActive returns the campaigns that are on, inside their dates and meant for this country and
+// city, newest first. A campaign without a country is for everyone; without a city, for its whole
+// country. Campaigns without steps have nothing to show and are left out.
+func (r *PostgresCampaignRepository) ListActive(ctx context.Context, country, city string) ([]Campaign, error) {
 	rows, err := r.pool.Query(ctx,
 		`SELECT id, user_config FROM user_service_instances
 		 WHERE service_key = 'outsy_campaign' AND active
 		   AND from_date <= NOW() AND to_date >= NOW()
-		 ORDER BY created_at DESC`)
+		   AND (country = '' OR (country = $1 AND (city = '' OR city = $2)))
+		 ORDER BY created_at DESC`, country, city)
 	if err != nil {
 		return nil, fmt.Errorf("list campaigns: %w", err)
 	}
