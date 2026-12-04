@@ -22,7 +22,7 @@ func NewMyPlaceRepository(pool *pgxpool.Pool) *PostgresMyPlaceRepository {
 
 func (r *PostgresMyPlaceRepository) List(ctx context.Context, personID uuid.UUID) ([]model.MyPlace, error) {
 	rows, err := r.pool.Query(ctx,
-		`SELECT kind, ST_Y(location::geometry), ST_X(location::geometry), name
+		`SELECT id, kind, ST_Y(location::geometry), ST_X(location::geometry), name
 		 FROM my_places WHERE person_id = $1 ORDER BY created_at`, personID)
 	if err != nil {
 		return nil, fmt.Errorf("list places: %w", err)
@@ -32,7 +32,7 @@ func (r *PostgresMyPlaceRepository) List(ctx context.Context, personID uuid.UUID
 	places := []model.MyPlace{}
 	for rows.Next() {
 		var p model.MyPlace
-		if err := rows.Scan(&p.Kind, &p.Lat, &p.Lng, &p.Name); err != nil {
+		if err := rows.Scan(&p.ID, &p.Kind, &p.Lat, &p.Lng, &p.Name); err != nil {
 			return nil, fmt.Errorf("scan place: %w", err)
 		}
 		places = append(places, p)
@@ -40,12 +40,12 @@ func (r *PostgresMyPlaceRepository) List(ctx context.Context, personID uuid.UUID
 	return places, rows.Err()
 }
 
-// Save sets the person's place of this kind, replacing the one they had.
+// Save adds a place. Home and work replace the one the person had; favourites add up.
 func (r *PostgresMyPlaceRepository) Save(ctx context.Context, personID uuid.UUID, p model.MyPlace) error {
 	_, err := r.pool.Exec(ctx,
 		`INSERT INTO my_places (person_id, kind, location, name)
 		 VALUES ($1, $2, ST_SetSRID(ST_MakePoint($3, $4), 4326)::geography, $5)
-		 ON CONFLICT (person_id, kind) DO UPDATE SET location = EXCLUDED.location, name = EXCLUDED.name`,
+		 ON CONFLICT (person_id, kind) WHERE kind IN ('home', 'work') DO UPDATE SET location = EXCLUDED.location, name = EXCLUDED.name`,
 		personID, p.Kind, p.Lng, p.Lat, p.Name)
 	if err != nil {
 		return fmt.Errorf("save place: %w", err)
@@ -53,8 +53,8 @@ func (r *PostgresMyPlaceRepository) Save(ctx context.Context, personID uuid.UUID
 	return nil
 }
 
-func (r *PostgresMyPlaceRepository) Delete(ctx context.Context, personID uuid.UUID, kind string) error {
-	if _, err := r.pool.Exec(ctx, `DELETE FROM my_places WHERE person_id = $1 AND kind = $2`, personID, kind); err != nil {
+func (r *PostgresMyPlaceRepository) Delete(ctx context.Context, personID, id uuid.UUID) error {
+	if _, err := r.pool.Exec(ctx, `DELETE FROM my_places WHERE person_id = $1 AND id = $2`, personID, id); err != nil {
 		return fmt.Errorf("delete place: %w", err)
 	}
 	return nil

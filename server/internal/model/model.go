@@ -1050,7 +1050,8 @@ func (r *SaveMapSourceRequest) Validate() error {
 
 // MyPlace is one of a person's own places; only they see it.
 type MyPlace struct {
-	// Kind is "home", "work" or "star"; a person has one place per kind.
+	ID uuid.UUID `json:"id"`
+	// Kind is "home", "work" or "star": one home, one work, any number of favourites ("star").
 	Kind string  `json:"kind"`
 	Lat  float64 `json:"lat"`
 	Lng  float64 `json:"lng"`

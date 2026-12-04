@@ -15,7 +15,7 @@ import (
 type MyPlaceStore interface {
 	List(ctx context.Context, personID uuid.UUID) ([]model.MyPlace, error)
 	Save(ctx context.Context, personID uuid.UUID, place model.MyPlace) error
-	Delete(ctx context.Context, personID uuid.UUID, kind string) error
+	Delete(ctx context.Context, personID, id uuid.UUID) error
 }
 
 type MyPlaceHandler struct {
@@ -41,7 +41,7 @@ func (h *MyPlaceHandler) List(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, places)
 }
 
-// Save sets the caller's place of the kind in the URL.
+// Save adds a place for the caller; home and work replace the one they had.
 func (h *MyPlaceHandler) Save(w http.ResponseWriter, r *http.Request) {
 	personID, ok := callerPerson(w, r)
 	if !ok {
@@ -52,7 +52,6 @@ func (h *MyPlaceHandler) Save(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
-	place.Kind = chi.URLParam(r, "kind")
 	if !slices.Contains(model.MyPlaceKinds, place.Kind) {
 		writeError(w, http.StatusBadRequest, "kind must be home, work or star")
 		return
@@ -74,7 +73,12 @@ func (h *MyPlaceHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	if err := h.store.Delete(r.Context(), personID, chi.URLParam(r, "kind")); err != nil {
+	id, err := uuid.Parse(chi.URLParam(r, "id"))
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "invalid place ID")
+		return
+	}
+	if err := h.store.Delete(r.Context(), personID, id); err != nil {
 		log.Printf("delete place error: %v", err)
 		writeError(w, http.StatusInternalServerError, "failed to remove the place")
 		return
