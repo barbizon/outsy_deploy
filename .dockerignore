@@ -1,6 +1,7 @@
 *
 !console
 !server
+!promo
 console/node_modules
 console/dist
 console/.env

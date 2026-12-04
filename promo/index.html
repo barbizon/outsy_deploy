@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OUTSY · See what's happening around you</title>
+  <meta name="description" content="OUTSY shows you what's happening around you, right now. See something fun, go and join, or start something of your own.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap">
+  <link rel="icon" type="image/png" sizes="64x64" href="images/favicon-64.png">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+  <style>
+    :root {
+      --blue: #1B73E8; --blue-dark: #1557B0; --orange: #FF6D00; --green: #10B981;
+      --ink: #1A1A2E; --ink-2: #4B5563; --ink-3: #6B7280;
+      --paper: #F5F7FA; --card: #FFFFFF; --line: #E5E7EB;
+      --blue-soft: #E8F1FD; --orange-soft: #FFF1E6; --green-soft: #E7F8F1;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 12px 32px rgba(16, 24, 40, .10);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Nunito, system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--paper); line-height: 1.5; }
+    img { max-width: 100%; display: block; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+    header { padding: 20px 0; }
+    .logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 900; font-size: 24px; letter-spacing: .12em; color: var(--blue); text-decoration: none; }
+    .logo img { width: 36px; height: 36px; }
+
+    .hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; padding: 24px 0 56px; }
+    .pill { display: inline-block; font-weight: 800; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: #E65100; background: var(--orange-soft); padding: 6px 14px; border-radius: 999px; }
+    h1 { font-size: clamp(38px, 6vw, 64px); line-height: 1.05; font-weight: 900; margin: 18px 0 16px; letter-spacing: -.02em; }
+    h1 em { font-style: normal; color: var(--blue); }
+    h1 em.o { color: var(--orange); }
+    .lead { font-size: 20px; color: var(--ink-2); max-width: 30em; margin: 0 0 28px; }
+    .soon { display: inline-flex; align-items: center; gap: 12px; background: var(--ink); color: #fff; padding: 14px 22px; border-radius: 16px; font-weight: 800; }
+    .soon small { display: block; font-weight: 600; font-size: 12px; opacity: .7; letter-spacing: .04em; text-transform: uppercase; }
+    .soon .a { font-size: 28px; }
+    .hero-art { position: relative; justify-self: center; }
+    .phone { width: 280px; border-radius: 36px; border: 10px solid var(--ink); background: var(--ink); box-shadow: var(--shadow); overflow: hidden; }
+    .phone img { border-radius: 26px; }
+    .hero-art .mascot { position: absolute; width: 150px; left: -90px; bottom: -10px; filter: drop-shadow(0 10px 18px rgba(16, 24, 40, .25)); }
+
+    section { padding: 48px 0; }
+    h2 { font-size: clamp(26px, 3.4vw, 36px); font-weight: 900; margin: 0 0 8px; letter-spacing: -.01em; }
+    .sub { color: var(--ink-2); font-size: 18px; margin: 0 0 28px; }
+
+    .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 22px; box-shadow: 0 1px 2px rgba(16, 24, 40, .05); }
+    .card .e { font-size: 34px; }
+    .card b { display: block; font-size: 20px; margin: 6px 0 2px; }
+    .card span { color: var(--ink-2); }
+
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+    .step { text-align: center; }
+    .step .phone { width: 230px; margin: 0 auto 18px; border-width: 8px; border-radius: 30px; }
+    .step .phone img { border-radius: 22px; }
+    .step .n { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--blue); color: #fff; font-weight: 900; margin-right: 8px; }
+    .step b { font-size: 20px; }
+    .step p { color: var(--ink-2); margin: 6px auto 0; max-width: 18em; }
+
+    .safe { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 28px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .safe div { display: flex; gap: 12px; align-items: flex-start; }
+    .safe .e { font-size: 26px; }
+    .safe b { display: block; }
+    .safe span { color: var(--ink-2); font-size: 15px; }
+
+    footer { padding: 36px 0 48px; color: var(--ink-3); font-size: 14px; text-align: center; }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; text-align: center; padding-bottom: 32px; }
+      .lead { margin-left: auto; margin-right: auto; }
+      .hero-art .mascot { width: 110px; left: -50px; }
+      .cards { grid-template-columns: repeat(2, 1fr); }
+      .steps, .safe { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <a class="logo" href="./"><img src="images/favicon-64.png" alt="">OUTSY</a>
+  </header>
+
+  <div class="hero">
+    <div>
+      <span class="pill">Coming soon</span>
+      <h1>See what's happening <em>around you</em>, <em class="o">right now</em>.</h1>
+      <p class="lead">See something fun? Go and join. Want company? Start something and let people nearby join you.</p>
+      <div class="soon"><span class="a">🤖</span><span><small>Coming soon to</small>Android</span></div>
+    </div>
+    <div class="hero-art">
+      <div class="phone"><img src="images/map.jpg" alt="The OUTSY map with spots nearby"></div>
+      <img class="mascot" src="images/outsy.png" alt="Outsy, a friendly red map pin wearing a cap">
+    </div>
+  </div>
+
+  <section>
+    <div class="cards">
+      <div class="card"><div class="e">👀</div><b>See</b><span>what's happening near you</span></div>
+      <div class="card"><div class="e">🚶</div><b>Join</b><span>go there and have fun</span></div>
+      <div class="card"><div class="e">🙌</div><b>Start</b><span>something of your own</span></div>
+      <div class="card"><div class="e">🤝</div><b>Meet</b><span>real people nearby</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Three taps to something to do</h2>
+    <p class="sub">No feeds, no groups to follow. Just the map and what's on it.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="phone"><img src="images/map.jpg" alt="Map with eight spots within five kilometres"></div>
+        <span class="n">1</span><b>Open the map</b>
+        <p>Every pin is something happening near you.</p>
+      </div>
+      <div class="step">
+        <div class="phone"><img src="images/spot.jpg" alt="A spot: Basketball 3x3, with Maybe and Going buttons"></div>
+        <span class="n">2</span><b>Say you're going</b>
+        <p>Tap a spot, see the details, send a pulse.</p>
+      </div>
+      <div class="step">
+        <div class="phone"><img src="images/drop.jpg" alt="A new orange spot dropped on the map"></div>
+        <span class="n">3</span><b>Or drop your own</b>
+        <p>Coffee, a walk, a game: put it on the map.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="safe">
+      <div><span class="e">🔞</span><span><b>For adults</b><span>OUTSY is for people 18 and older.</span></span></div>
+      <div><span class="e">🙈</span><span><b>Private by default</b><span>Only the host sees who is coming.</span></span></div>
+      <div><span class="e">🚩</span><span><b>Report in a tap</b><span>Our team reviews every report.</span></span></div>
+    </div>
+  </section>
+</div>
+
+<footer>© 2026 OUTSY</footer>
+</body>
+</html>

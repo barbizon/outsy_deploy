@@ -239,8 +239,14 @@ func main() {
 		})
 	})
 
+	// Hosting: the admin console under its own path, the promo page everywhere else.
 	if cfg.ConsoleDir != "" {
-		r.NotFound(consoleHandler(cfg.ConsoleDir))
+		prefix := "/" + cfg.ConsolePath
+		r.Get(prefix, http.RedirectHandler(prefix+"/", http.StatusMovedPermanently).ServeHTTP)
+		r.Handle(prefix+"/*", http.StripPrefix(prefix, http.FileServer(http.Dir(cfg.ConsoleDir))))
+	}
+	if cfg.PromoDir != "" {
+		r.Handle("/*", http.FileServer(http.Dir(cfg.PromoDir)))
 	}
 
 	srv := &http.Server{Addr: cfg.Addr(), Handler: r}
@@ -260,23 +266,6 @@ func main() {
 	shutdownCtx, shutdownCancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer shutdownCancel()
 	srv.Shutdown(shutdownCtx)
-}
-
-// consoleHandler serves the admin console build. Paths that are not a file get index.html, so the
-// console's own pages open on reload.
-func consoleHandler(dir string) http.HandlerFunc {
-	files := http.FileServer(http.Dir(dir))
-	return func(w http.ResponseWriter, r *http.Request) {
-		if strings.HasPrefix(r.URL.Path, "/api/") {
-			http.NotFound(w, r)
-			return
-		}
-		if info, err := os.Stat(filepath.Join(dir, filepath.Clean("/"+r.URL.Path))); err != nil || info.IsDir() {
-			http.ServeFile(w, r, filepath.Join(dir, "index.html"))
-			return
-		}
-		files.ServeHTTP(w, r)
-	}
 }
 
 // serviceMetadataHandler returns base64-encoded JSON config.

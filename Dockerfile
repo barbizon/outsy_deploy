@@ -1,4 +1,4 @@
-# One image for hosting: the API, the admin console build and the admin-account tool.
+# One image for hosting: the API, the promo page, the admin console build and the admin-account tool.
 #   docker build -t outsy . && docker run -p 8080:8080 -e DATABASE_URL=... -e API_BASE_URL=... outsy
 
 FROM node:24-alpine AS console
@@ -7,8 +7,8 @@ COPY console/package.json console/package-lock.json ./
 # The console pins i18next 25 while react-i18next 17 asks for 26: same install as on the Mac.
 RUN npm ci --legacy-peer-deps
 COPY console/ ./
-# Same address as the API, so the console needs no per-environment setting.
-RUN VITE_API_URL=/api npm run build
+# Same address as the API, and relative asset links, so the console works under any CONSOLE_PATH.
+RUN VITE_API_URL=/api npm run build -- --base=./
 
 FROM golang:1.25-alpine AS server
 WORKDIR /src
@@ -23,8 +23,10 @@ WORKDIR /app
 COPY --from=server /out/ ./
 COPY --from=console /console/dist ./console
 COPY server/files/app_images ./app_images
+COPY promo ./promo
 ENV APP_ENV=production \
     CONSOLE_DIR=/app/console \
+    PROMO_DIR=/app/promo \
     FILES_DIR=/data/files \
     MAPS_DIR=/data/maps
 # /data is the persistent disk: the images the app shows are copied onto it on every start.

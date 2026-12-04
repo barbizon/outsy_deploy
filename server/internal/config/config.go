@@ -16,8 +16,12 @@ type Config struct {
 	AppMinVersion string
 	SessionMaxAge time.Duration
 	FilesDir      string
-	// ConsoleDir holds the built admin console; the server serves it at /. Empty: not served.
+	// ConsoleDir holds the built admin console; the server serves it at /ConsolePath/. Empty: not served.
 	ConsoleDir string
+	// ConsolePath is the address of the console on the server; set a hard-to-guess one in hosting.
+	ConsolePath string
+	// PromoDir holds the promo page; the server serves it at /. Empty: not served.
+	PromoDir string
 	// MapsDir holds the map files the server builds and serves at /maps/ (one per country).
 	MapsDir string
 	// MapsPublicURL is where phones reach MapsDir; default API_BASE_URL + "/maps".
@@ -62,6 +66,8 @@ func Load() Config {
 		SessionMaxAge: sessionMaxAge,
 		FilesDir:      getEnv("FILES_DIR", "./files"),
 		ConsoleDir:    os.Getenv("CONSOLE_DIR"),
+		ConsolePath:   strings.Trim(getEnv("CONSOLE_PATH", "console"), "/"),
+		PromoDir:      os.Getenv("PROMO_DIR"),
 		MapsDir:       getEnv("MAPS_DIR", "maps"),
 		MapSourceURL:  os.Getenv("MAP_SOURCE_URL"),
 		MapDebug:      os.Getenv("MAP_DEBUG") == "true",
