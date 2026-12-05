@@ -57,8 +57,8 @@
     "noSpotsFound": "لم يُعثر على سبوتات",
     "spot": "سبوت",
     "none": "لا توجد نبضات بعد",
-    "allSpots": "كل السبوتات",
-    "total": "{{count}} نبضة"
+    "total": "{{count}} نبضة",
+    "expired": "منتهية"
   },
   "auth": {
     "loginTitle": "إدارة OUTSY",

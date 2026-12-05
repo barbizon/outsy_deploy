@@ -61,7 +61,7 @@ type SignalRepository interface {
 	CountBySpot(ctx context.Context, spotID uuid.UUID) (model.SignalCounts, error)
 	Cancel(ctx context.Context, signalID uuid.UUID, ownerID *uuid.UUID) error
 	FindByPerson(ctx context.Context, personID uuid.UUID) ([]model.SignalPersonItem, error)
-	ListLatest(ctx context.Context, spotID *uuid.UUID, page, pageSize int) ([]model.SignalAdminItem, int, error)
+	ListLatest(ctx context.Context, spotID *uuid.UUID, state string, page, pageSize int) ([]model.SignalAdminItem, int, error)
 }
 
 type SignalHistoryRepository interface {

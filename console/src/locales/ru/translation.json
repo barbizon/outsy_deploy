@@ -152,8 +152,8 @@
     "noSpotsFound": "Споты не найдены",
     "spot": "Спот",
     "none": "Пульсов пока нет",
-    "allSpots": "Все споты",
-    "total": "Пульсов: {{count}}"
+    "total": "Пульсов: {{count}}",
+    "expired": "Завершённые"
   },
   "auth": {
     "loginTitle": "OUTSY Админ",

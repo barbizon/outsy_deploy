@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import {
   Box, Typography, Table, TableBody, TableCell, TableContainer,
   TableHead, TableRow, Paper, TablePagination, CircularProgress,
-  Chip, TextField, IconButton, Dialog, DialogTitle,
+  Chip, TextField, IconButton, ToggleButton, ToggleButtonGroup, Dialog, DialogTitle,
   DialogContent, DialogActions, Button, Avatar, Divider, List,
   ListItem, ListItemText,
 } from '@mui/material';
@@ -29,6 +29,8 @@ export default function Pulses() {
   const [found, setFound] = useState<SpotListItem[] | null>(null);
   const [searching, setSearching] = useState(false);
   const [spot, setSpot] = useState<{ id: string; title: string } | null>(null);
+  // Without a chosen spot: pulses of spots that are running now, start later, or are over.
+  const [state, setState] = useState<'active' | 'upcoming' | 'inactive'>('active');
   const [userTypes, setUserTypes] = useState<UserType[]>([]);
 
   // Pulses, newest first
@@ -50,7 +52,7 @@ export default function Pulses() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await listPulses(spot?.id ?? null, page + 1, rowsPerPage);
+      const res = await listPulses(spot?.id ?? null, state, page + 1, rowsPerPage);
       setSignals(res.pulses);
       setTotal(res.total);
     } catch {
@@ -59,7 +61,7 @@ export default function Pulses() {
     } finally {
       setLoading(false);
     }
-  }, [spot, page, rowsPerPage]);
+  }, [spot, state, page, rowsPerPage]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -105,6 +107,18 @@ export default function Pulses() {
     <Box>
       <Typography variant="h5" fontWeight="bold" sx={{ mb: 2 }}>{t('joins.title')}</Typography>
 
+      <ToggleButtonGroup
+        size="small"
+        exclusive
+        value={spot ? null : state}
+        onChange={(_, v) => { if (v) { setState(v); pick(null); } }}
+        sx={{ mb: 2 }}
+      >
+        <ToggleButton value="active">{t('activities.active')}</ToggleButton>
+        <ToggleButton value="upcoming">{t('activities.upcoming')}</ToggleButton>
+        <ToggleButton value="inactive">{t('joins.expired')}</ToggleButton>
+      </ToggleButtonGroup>
+
       <Box sx={{ display: 'flex', gap: 1, mb: 1.5, maxWidth: 520 }}>
         <TextField
           size="small"
@@ -121,12 +135,6 @@ export default function Pulses() {
 
       {/* The chosen spot, then the spots the search found: a click shows that spot's pulses */}
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 2, minHeight: 32, alignItems: 'center' }}>
-        <Chip
-          label={t('joins.allSpots')}
-          color={spot ? 'default' : 'primary'}
-          variant={spot ? 'outlined' : 'filled'}
-          onClick={() => pick(null)}
-        />
         {spot && !found?.some((f) => f.id === spot.id) && (
           <Chip label={spot.title} color="primary" onDelete={() => pick(null)} />
         )}

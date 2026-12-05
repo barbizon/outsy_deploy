@@ -153,8 +153,8 @@
     "noSpotsFound": "לא נמצאו ספוטים",
     "spot": "ספוט",
     "none": "אין עדיין פולסים",
-    "allSpots": "כל הספוטים",
-    "total": "{{count}} פולסים"
+    "total": "{{count}} פולסים",
+    "expired": "הסתיימו"
   },
   "auth": {
     "loginTitle": "ניהול OUTSY",

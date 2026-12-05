@@ -262,10 +262,11 @@ export async function getSignalsForSpot(spotId: string): Promise<SignalListItem[
   return data ?? [];
 }
 
-/** Pulses, newest first, of every spot or of one. */
-export async function listPulses(spotId: string | null, page = 1, pageSize = 20): Promise<{ pulses: SignalAdminItem[]; total: number }> {
+/** Pulses, newest first: of one spot, or of the spots in a state (active = running now, inactive = ended or off). */
+export async function listPulses(spotId: string | null, state: 'active' | 'upcoming' | 'inactive', page = 1, pageSize = 20): Promise<{ pulses: SignalAdminItem[]; total: number }> {
   const params: Record<string, string | number> = { page, page_size: pageSize };
   if (spotId) params.spot_id = spotId;
+  else params.state = state;
   const { data } = await api.get<{ data: SignalAdminItem[] | null; total: number }>('/signals', { params });
   return { pulses: data.data ?? [], total: data.total };
 }

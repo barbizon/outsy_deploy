@@ -130,11 +130,12 @@ func (r *PostgresSignalRepository) FindBySpot(ctx context.Context, spotID uuid.U
 	return signals, rows.Err()
 }
 
-// ListLatest is the admin list: pulses, newest first, of every spot or of one.
-func (r *PostgresSignalRepository) ListLatest(ctx context.Context, spotID *uuid.UUID, page, pageSize int) ([]model.SignalAdminItem, int, error) {
-	const where = `h.active = true AND ($1::uuid IS NULL OR h.spot_id = $1)`
+// ListLatest is the admin list: pulses, newest first, of one spot, or of the spots in a state
+// ("active", "upcoming", "inactive"; "" is all).
+func (r *PostgresSignalRepository) ListLatest(ctx context.Context, spotID *uuid.UUID, state string, page, pageSize int) ([]model.SignalAdminItem, int, error) {
+	where := `h.active = true AND ($1::uuid IS NULL OR h.spot_id = $1)` + spotStateWhere(state)
 	var total int
-	if err := r.pool.QueryRow(ctx, `SELECT COUNT(*) FROM signals h WHERE `+where, spotID).Scan(&total); err != nil {
+	if err := r.pool.QueryRow(ctx, `SELECT COUNT(*) FROM signals h JOIN spots s ON s.id = h.spot_id WHERE `+where, spotID).Scan(&total); err != nil {
 		return nil, 0, fmt.Errorf("count signals: %w", err)
 	}
 	rows, err := r.pool.Query(ctx,

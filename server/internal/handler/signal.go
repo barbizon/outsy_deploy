@@ -109,7 +109,7 @@ func (h *SignalHandler) FindBySpot(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, signals)
 }
 
-// List is the admin list of pulses, newest first; spot_id narrows it to one spot.
+// List is the admin list of pulses, newest first; spot_id narrows it to one spot, state to spots in that state.
 func (h *SignalHandler) List(w http.ResponseWriter, r *http.Request) {
 	if !IsAdmin(r) {
 		writeError(w, http.StatusForbidden, "admin access required")
@@ -132,7 +132,7 @@ func (h *SignalHandler) List(w http.ResponseWriter, r *http.Request) {
 		pageSize = ps
 	}
 
-	signals, total, err := h.repo.ListLatest(r.Context(), spotID, page, pageSize)
+	signals, total, err := h.repo.ListLatest(r.Context(), spotID, r.URL.Query().Get("state"), page, pageSize)
 	if err != nil {
 		log.Printf("list signals: %v", err)
 		writeError(w, http.StatusInternalServerError, "failed to list signals")

@@ -153,8 +153,8 @@
     "noSpotsFound": "Nessuno spot trovato",
     "spot": "Spot",
     "none": "Ancora nessun pulse",
-    "allSpots": "Tutti gli spot",
-    "total": "{{count}} pulse"
+    "total": "{{count}} pulse",
+    "expired": "Terminati"
   },
   "auth": {
     "loginTitle": "OUTSY Admin",
