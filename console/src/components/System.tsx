@@ -13,6 +13,8 @@ import BusinessServices from './BusinessServices';
 import UserTypes from './UserTypes';
 import NotificationLimits from './NotificationLimits';
 import NotificationsIcon from '@mui/icons-material/Notifications';
+import LoginCodes from './LoginCodes';
+import PasswordIcon from '@mui/icons-material/Password';
 
 interface TabPanelProps {
   children: React.ReactNode;
@@ -87,6 +89,7 @@ export default function System() {
             iconPosition="start"
             label={t('system.notifications', { defaultValue: 'Notifications' })}
           />
+          <Tab icon={<PasswordIcon />} iconPosition="start" label="Login codes" />
         </Tabs>
 
         <TabPanel value={tab} index={0}>
@@ -149,6 +152,12 @@ export default function System() {
         <TabPanel value={tab} index={3}>
           <Box sx={{ px: 3 }}>
             <NotificationLimits />
+          </Box>
+        </TabPanel>
+
+        <TabPanel value={tab} index={4}>
+          <Box sx={{ px: 3 }}>
+            <LoginCodes />
           </Box>
         </TabPanel>
       </Paper>

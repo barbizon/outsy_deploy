@@ -69,8 +69,10 @@ func (rl *otpRateLimiter) check(phone string) (blocked bool, retryAfter time.Dur
 	return false, 0
 }
 
-// codeSender delivers one-time codes (satisfied by *email.Sender).
+// codeSender delivers one-time codes (satisfied by *LoginCodeDeliveryHandler).
 type codeSender interface {
+	// InApp: the code is handed to the app in the response and no email is sent.
+	InApp() bool
 	SendCode(ctx context.Context, to, code string) error
 }
 
@@ -78,8 +80,6 @@ type AppAuthHandler struct {
 	personRepo repository.PersonRepository
 	appAuth    repository.AppTokenRepository
 	email      codeSender
-	// codeInApp hands the code to the app in the response and sends no email (testing).
-	codeInApp     bool
 	sendLimiter   *otpRateLimiter
 	verifyLimiter *otpRateLimiter
 }
@@ -88,13 +88,11 @@ func NewAppAuthHandler(
 	personRepo repository.PersonRepository,
 	appAuth repository.AppTokenRepository,
 	emailSender codeSender,
-	codeInApp bool,
 ) *AppAuthHandler {
 	return &AppAuthHandler{
 		personRepo:    personRepo,
 		appAuth:       appAuth,
 		email:         emailSender,
-		codeInApp:     codeInApp,
 		sendLimiter:   newOTPRateLimiter(),
 		verifyLimiter: newOTPRateLimiter(),
 	}
@@ -191,7 +189,7 @@ func (h *AppAuthHandler) Authenticate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if h.codeInApp {
+	if h.email.InApp() {
 		writeJSON(w, http.StatusOK, map[string]string{
 			"status":    "code_sent",
 			"entity_id": entityID.String(),

@@ -35,7 +35,12 @@ func (m *mockAppTokenRepo) FindByAppToken(ctx context.Context, token string) (st
 }
 func (m *mockAppTokenRepo) DeleteAppToken(ctx context.Context, token string) error { return nil }
 
-type mockCodeSender struct{ sent []string }
+type mockCodeSender struct {
+	sent  []string
+	inApp bool
+}
+
+func (m *mockCodeSender) InApp() bool { return m.inApp }
 
 func (m *mockCodeSender) SendCode(ctx context.Context, to, code string) error {
 	m.sent = append(m.sent, to)
@@ -52,7 +57,7 @@ type authFixture struct {
 func newAuthFixture() *authFixture {
 	model.SetDefaultPhoneRegion("IL")
 	f := &authFixture{repo: &mockPersonRepo{}, tokens: &mockAppTokenRepo{}, sender: &mockCodeSender{}}
-	f.h = handler.NewAppAuthHandler(f.repo, f.tokens, f.sender, false)
+	f.h = handler.NewAppAuthHandler(f.repo, f.tokens, f.sender)
 	return f
 }
 
@@ -86,7 +91,7 @@ func TestAuthenticate_NewPhoneCreatesWithNormalizedPhone(t *testing.T) {
 
 func TestAuthenticate_CodeInAppSendsNoEmail(t *testing.T) {
 	f := newAuthFixture()
-	f.h = handler.NewAppAuthHandler(f.repo, f.tokens, f.sender, true)
+	f.sender.inApp = true
 	f.repo.createFn = func(ctx context.Context, req model.RegisterPersonRequest) (uuid.UUID, error) {
 		return uuid.New(), nil
 	}

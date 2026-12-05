@@ -81,10 +81,12 @@ func main() {
 	signalHistoryHandler := handler.NewSignalHistoryHandler(signalHistoryRepo, files)
 	ratingHandler := handler.NewRatingHandler(ratingRepo, spotRepo)
 	authHandler := handler.NewAuthHandler(authRepo, cfg.IsProduction(), cfg.SessionMaxAge)
-	appAuthHandler := handler.NewAppAuthHandler(personRepo, appTokenRepo, emailSender, cfg.LoginCodeInApp)
+	serverCodeMethod := model.CodeBySMTP
 	if cfg.LoginCodeInApp {
-		log.Println("LOGIN_CODE_DELIVERY=app: login codes go to the app, no emails are sent")
+		serverCodeMethod = model.CodeByApp
 	}
+	loginCodeHandler := handler.NewLoginCodeDeliveryHandler(repository.NewLoginCodeDeliveryRepository(pool), emailSender, serverCodeMethod)
+	appAuthHandler := handler.NewAppAuthHandler(personRepo, appTokenRepo, loginCodeHandler)
 	photoHandler := handler.NewPhotoHandler(pool, files)
 	circleHandler := handler.NewCircleHandler(circleRepo)
 	feedbackHandler := handler.NewFeedbackHandler(feedbackRepo)
@@ -259,6 +261,9 @@ func main() {
 			protected.Get("/campaigns", campaignHandler.List)
 			protected.Get("/notifications/limits", notificationLimitsHandler.Get)
 			protected.Put("/notifications/limits", notificationLimitsHandler.Save)
+			protected.Get("/login-codes/delivery", loginCodeHandler.Get)
+			protected.Put("/login-codes/delivery", loginCodeHandler.Save)
+			protected.With(writeLimit).Post("/login-codes/test", loginCodeHandler.Test)
 			protected.Get("/places", myPlaceHandler.List)
 			protected.Post("/places", myPlaceHandler.Save)
 			protected.Put("/places/{id}", myPlaceHandler.Rename)
