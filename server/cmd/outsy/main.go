@@ -282,6 +282,8 @@ func main() {
 		r.Get(prefix, http.RedirectHandler(prefix+"/", http.StatusMovedPermanently).ServeHTTP)
 		r.Handle(prefix+"/*", http.StripPrefix(prefix, http.FileServer(http.Dir(cfg.ConsoleDir))))
 	}
+	// A shared spot link: a page that opens the spot in the app.
+	r.Get("/s/{spotId}", spotHandler.SpotLink)
 	if cfg.PromoDir != "" {
 		r.Handle("/*", http.FileServer(http.Dir(cfg.PromoDir)))
 	}
@@ -330,6 +332,12 @@ func serviceMetadataHandler(cfg config.Config, appTokenRepo repository.AppTokenR
 			}
 		}
 		meta["maps"] = maps
+		// The build of the app now offered for download (scripts/publish-apk.sh writes it): an older app offers to update.
+		if cfg.PromoDir != "" {
+			if b, err := os.ReadFile(filepath.Join(cfg.PromoDir, "app-build.txt")); err == nil {
+				meta["app_latest_build"] = strings.TrimSpace(string(b))
+			}
+		}
 		if cfg.MapDebug {
 			meta["map_debug"] = true
 		}
