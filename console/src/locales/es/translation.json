@@ -5,6 +5,7 @@
     "joins": "Inscripciones"
   },
   "common": {
+    "rating": "Valoración",
     "close": "Cerrar",
     "cancel": "Cancelar",
     "save": "Guardar",

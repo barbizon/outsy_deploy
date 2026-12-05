@@ -177,6 +177,7 @@ export default function Pulses() {
                   <TableCell>{t('common.phone')}</TableCell>
                   <TableCell>{t('common.message')}</TableCell>
                   <TableCell>{t('joins.timeLeft')}</TableCell>
+                  <TableCell>{t('common.rating')}</TableCell>
                   <TableCell>{t('common.created')}</TableCell>
                   <TableCell align="right">{t('common.actions')}</TableCell>
                 </TableRow>
@@ -202,6 +203,7 @@ export default function Pulses() {
                           size="small"
                         />
                       </TableCell>
+                      <TableCell sx={{ whiteSpace: 'nowrap' }}>{s.score ? `★ ${s.score}` : '—'}</TableCell>
                       <TableCell>{new Date(s.created_at).toLocaleString()}</TableCell>
                       <TableCell align="right">
                         <IconButton size="small" onClick={() => setViewSignal(s)}>

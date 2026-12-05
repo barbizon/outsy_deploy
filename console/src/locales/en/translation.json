@@ -21,6 +21,7 @@
     "saveError": "Failed to save settings"
   },
   "common": {
+    "rating": "Rating",
     "close": "Close",
     "cancel": "Cancel",
     "save": "Save",

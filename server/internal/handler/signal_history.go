@@ -36,17 +36,12 @@ func (h *SignalHistoryHandler) ListForPerson(w http.ResponseWriter, r *http.Requ
 	}
 
 	filter := model.NewSignalHistoryFilter(r)
-	filter.PersonID = &personID
 
-	items, total, err := h.repo.List(r.Context(), filter)
+	items, total, err := h.repo.ListPast(r.Context(), personID, filter.GetPage(), filter.GetPageSize())
 	if err != nil {
 		log.Printf("list signal history for person error: %v", err)
 		writeError(w, http.StatusInternalServerError, "failed to list signal history")
 		return
-	}
-
-	if items == nil {
-		items = []model.SignalHistoryItem{}
 	}
 
 	writeJSON(w, http.StatusOK, model.OKPagedResponse(items, total, filter.GetPage(), filter.GetPageSize()))

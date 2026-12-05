@@ -318,7 +318,9 @@ func (r *PostgresSpotRepository) List(ctx context.Context, q string, state strin
 		        ST_Y(s.location::geometry) AS lat,
 		        ST_X(s.location::geometry) AS lng,
 		        COALESCE(s.location_name, ''),
-		        s.photo_url, s.working_hours, s.activity_type, s.event_start, s.event_end, s.archived_at, s.updated_at, s.created_at
+		        s.photo_url, s.working_hours, s.activity_type, s.event_start, s.event_end, s.archived_at, s.updated_at, s.created_at,
+		        COALESCE((SELECT AVG(score)::float FROM ratings WHERE spot_id = s.id), 0),
+		        (SELECT COUNT(*) FROM ratings WHERE spot_id = s.id)
 		 FROM spots s
 		 WHERE %s
 		 ORDER BY s.created_at DESC
@@ -335,7 +337,7 @@ func (r *PostgresSpotRepository) List(ctx context.Context, q string, state strin
 	var spots []model.SpotListItem
 	for rows.Next() {
 		var t model.SpotListItem
-		if err := rows.Scan(&t.ID, &t.OwnerID, &t.IsPrivate, &t.Name, &t.Phone, &t.Email, &t.Title, &t.Message, &t.Categories, &t.Active, &t.Lat, &t.Lng, &t.LocationName, &t.PhotoURL, &t.WorkingHours, &t.ActivityType, &t.EventStart, &t.EventEnd, &t.ArchivedAt, &t.UpdatedAt, &t.CreatedAt); err != nil {
+		if err := rows.Scan(&t.ID, &t.OwnerID, &t.IsPrivate, &t.Name, &t.Phone, &t.Email, &t.Title, &t.Message, &t.Categories, &t.Active, &t.Lat, &t.Lng, &t.LocationName, &t.PhotoURL, &t.WorkingHours, &t.ActivityType, &t.EventStart, &t.EventEnd, &t.ArchivedAt, &t.UpdatedAt, &t.CreatedAt, &t.AvgScore, &t.RatingCount); err != nil {
 			return nil, 0, fmt.Errorf("scan spot: %w", err)
 		}
 		spots = append(spots, t)

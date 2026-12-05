@@ -69,6 +69,7 @@ type SignalRepository interface {
 type SignalHistoryRepository interface {
 	MoveToHistory(ctx context.Context) (int64, error)
 	List(ctx context.Context, filter model.SignalHistoryFilter) ([]model.SignalHistoryItem, int, error)
+	ListPast(ctx context.Context, personID uuid.UUID, page, pageSize int) ([]model.SignalHistoryItem, int, error)
 	ListOlderThan(ctx context.Context, olderThanDays int) ([]model.SignalHistoryItem, error)
 	CleanHistory(ctx context.Context, olderThanDays int) (int64, error)
 }

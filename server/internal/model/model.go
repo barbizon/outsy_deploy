@@ -423,6 +423,8 @@ type SignalAdminItem struct {
         SignalListItem
         SpotID    uuid.UUID `json:"spot_id"`
         SpotTitle string    `json:"spot_title"`
+        // Score is the person's rating of the spot, 0 when not rated.
+        Score     int       `json:"score"`
 }
 
 type Circle struct {
@@ -785,6 +787,8 @@ type SpotListItem struct {
         ArchivedAt   *time.Time      `json:"archived_at,omitempty"`
         UpdatedAt    *time.Time      `json:"updated_at,omitempty"`
         CreatedAt    time.Time       `json:"created_at"`
+        AvgScore     float64         `json:"avg_score"`
+        RatingCount  int             `json:"rating_count"`
 }
 
 type PaginatedSpotList struct {
@@ -847,6 +851,8 @@ type SignalHistoryItem struct {
         ExpiresAt       time.Time `json:"expires_at"`
         Reason          string    `json:"reason"`
         MovedAt         time.Time `json:"moved_at"`
+        // MyScore is the person's own rating of the spot, 0 when not rated (their own list only).
+        MyScore         int       `json:"my_score"`
 }
 
 type PaginatedSignalHistory struct {

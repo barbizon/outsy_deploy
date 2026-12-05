@@ -228,6 +228,7 @@ export default function Spots() {
                 <TableCell>{t('activities.organizer')}</TableCell>
                 <TableCell>{t('common.email')}</TableCell>
                 <TableCell>{t('common.active')}</TableCell>
+                <TableCell>{t('common.rating')}</TableCell>
                 <TableCell>{t('common.created')}</TableCell>
                 <TableCell align="right">{t('common.actions')}</TableCell>
               </TableRow>
@@ -247,6 +248,9 @@ export default function Spots() {
                   <TableCell>{s.email}</TableCell>
                   <TableCell>
                     <StatusChip spot={s} />
+                  </TableCell>
+                  <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                    {s.rating_count ? `★ ${s.avg_score.toFixed(1)} (${s.rating_count})` : '—'}
                   </TableCell>
                   <TableCell>{new Date(s.created_at).toLocaleDateString()}</TableCell>
                   <TableCell align="right">
@@ -373,6 +377,12 @@ export default function Spots() {
                       <Box sx={{ mt: 0.5 }}>
                         <StatusChip spot={viewSpot} />
                       </Box>
+                    </Box>
+                    <Box sx={{ flex: '1 1 40%' }}>
+                      <Typography variant="subtitle2" color="text.secondary">{t('common.rating')}</Typography>
+                      <Typography variant="body2">
+                        {viewSpot.rating_count ? `★ ${viewSpot.avg_score.toFixed(1)} (${viewSpot.rating_count})` : '—'}
+                      </Typography>
                     </Box>
                     <Box sx={{ flex: '1 1 40%' }}>
                       <Typography variant="subtitle2" color="text.secondary">{t('common.created')}</Typography>

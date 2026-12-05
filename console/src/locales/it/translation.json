@@ -21,6 +21,7 @@
     "saveError": "Impossibile salvare le impostazioni"
   },
   "common": {
+    "rating": "Valutazione",
     "close": "Chiudi",
     "cancel": "Annulla",
     "save": "Salva",

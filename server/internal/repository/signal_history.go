@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/outsy/server/internal/model"
 )
@@ -142,6 +143,51 @@ func (r *PostgresSignalHistoryRepository) List(ctx context.Context, filter model
 			&h.CreatedAt, &h.ExpiresAt, &h.Reason, &h.MovedAt,
 		); err != nil {
 			return nil, 0, fmt.Errorf("scan signal history: %w", err)
+		}
+		items = append(items, h)
+	}
+	return items, total, rows.Err()
+}
+
+// pastSignals are the pulses a person saw through to the end: the ones that ran out, whether they
+// are still in signals or were already moved to the history table. Cancelled pulses are left out.
+const pastSignals = `(
+	SELECT id, person_id, spot_id, location, message, created_at, expires_at, expires_at AS moved_at
+	FROM signals WHERE person_id = $1 AND active = true AND expires_at <= NOW()
+	UNION ALL
+	SELECT id, person_id, spot_id, location, message, created_at, expires_at, moved_at
+	FROM signals_history WHERE person_id = $1 AND reason = 'expired'
+)`
+
+// ListPast is a person's own list of spots they took part in that are over for them, newest first,
+// each with the rating they gave the spot.
+func (r *PostgresSignalHistoryRepository) ListPast(ctx context.Context, personID uuid.UUID, page, pageSize int) ([]model.SignalHistoryItem, int, error) {
+	var total int
+	if err := r.pool.QueryRow(ctx, `SELECT COUNT(*) FROM `+pastSignals+` hh`, personID).Scan(&total); err != nil {
+		return nil, 0, fmt.Errorf("count past signals: %w", err)
+	}
+	rows, err := r.pool.Query(ctx,
+		`SELECT hh.id, hh.person_id, c.name, hh.spot_id, CASE WHEN t.title <> '' THEN t.title ELSE t.name END,
+		        ST_Y(hh.location::geometry), ST_X(hh.location::geometry),
+		        hh.message, hh.created_at, hh.expires_at, hh.moved_at, COALESCE(rt.score, 0)
+		 FROM `+pastSignals+` hh
+		 JOIN persons c ON c.id = hh.person_id
+		 JOIN spots t ON t.id = hh.spot_id
+		 LEFT JOIN ratings rt ON rt.person_id = hh.person_id AND rt.spot_id = hh.spot_id
+		 ORDER BY hh.expires_at DESC
+		 LIMIT $2 OFFSET $3`,
+		personID, pageSize, (page-1)*pageSize)
+	if err != nil {
+		return nil, 0, fmt.Errorf("list past signals: %w", err)
+	}
+	defer rows.Close()
+
+	items := []model.SignalHistoryItem{}
+	for rows.Next() {
+		h := model.SignalHistoryItem{Reason: "expired"}
+		if err := rows.Scan(&h.ID, &h.PersonID, &h.PersonName, &h.SpotID, &h.SpotTitle, &h.Lat, &h.Lng,
+			&h.Message, &h.CreatedAt, &h.ExpiresAt, &h.MovedAt, &h.MyScore); err != nil {
+			return nil, 0, fmt.Errorf("scan past signal: %w", err)
 		}
 		items = append(items, h)
 	}

@@ -50,6 +50,8 @@ export interface SpotListItem {
   user_type_info?: UserType;
   updated_at?: string;
   created_at: string;
+  avg_score: number;
+  rating_count: number;
 }
 
 export interface PaginatedSpotList {
@@ -78,6 +80,8 @@ export interface SignalListItem {
 export interface SignalAdminItem extends SignalListItem {
   spot_id: string;
   spot_title: string;
+  /** the person's rating of the spot, 0 when not rated */
+  score: number;
 }
 
 export interface UserType {
