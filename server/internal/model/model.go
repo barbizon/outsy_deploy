@@ -419,7 +419,20 @@ type Circle struct {
         OwnerID     uuid.UUID `json:"owner_id"`
         Name        string    `json:"name"`
         Description string    `json:"description"`
-        CreatedAt   time.Time `json:"created_at"`
+        // JoinCode: the host shares it; whoever types it joins the circle.
+        JoinCode  string    `json:"join_code"`
+        CreatedAt time.Time `json:"created_at"`
+}
+
+// JoinCircleRequest: the code a host shared.
+type JoinCircleRequest struct {
+        Code string `json:"code"`
+}
+
+// JoinedCircle tells the person which circle they joined.
+type JoinedCircle struct {
+        CircleName string `json:"circle_name"`
+        OwnerName  string `json:"owner_name"`
 }
 
 type CircleMember struct {

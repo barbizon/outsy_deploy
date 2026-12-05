@@ -2,9 +2,11 @@ package repository
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/outsy/server/internal/model"
 )
@@ -60,9 +62,9 @@ func (r *PostgresCircleRepository) Delete(ctx context.Context, id uuid.UUID, own
 func (r *PostgresCircleRepository) FindByID(ctx context.Context, id uuid.UUID) (*model.Circle, error) {
 	var c model.Circle
 	err := r.pool.QueryRow(ctx,
-		`SELECT id, owner_id, name, description, created_at FROM circles WHERE id = $1`,
+		`SELECT id, owner_id, name, description, join_code, created_at FROM circles WHERE id = $1`,
 		id,
-	).Scan(&c.ID, &c.OwnerID, &c.Name, &c.Description, &c.CreatedAt)
+	).Scan(&c.ID, &c.OwnerID, &c.Name, &c.Description, &c.JoinCode, &c.CreatedAt)
 	if err != nil {
 		return nil, fmt.Errorf("find circle: %w", err)
 	}
@@ -71,7 +73,7 @@ func (r *PostgresCircleRepository) FindByID(ctx context.Context, id uuid.UUID) (
 
 func (r *PostgresCircleRepository) ListByOwner(ctx context.Context, ownerID uuid.UUID) ([]model.Circle, error) {
 	rows, err := r.pool.Query(ctx,
-		`SELECT id, owner_id, name, description, created_at FROM circles WHERE owner_id = $1 ORDER BY created_at DESC`,
+		`SELECT id, owner_id, name, description, join_code, created_at FROM circles WHERE owner_id = $1 ORDER BY created_at DESC`,
 		ownerID,
 	)
 	if err != nil {
@@ -82,7 +84,7 @@ func (r *PostgresCircleRepository) ListByOwner(ctx context.Context, ownerID uuid
 	var circles []model.Circle
 	for rows.Next() {
 		var c model.Circle
-		if err := rows.Scan(&c.ID, &c.OwnerID, &c.Name, &c.Description, &c.CreatedAt); err != nil {
+		if err := rows.Scan(&c.ID, &c.OwnerID, &c.Name, &c.Description, &c.JoinCode, &c.CreatedAt); err != nil {
 			return nil, fmt.Errorf("scan circle: %w", err)
 		}
 		circles = append(circles, c)
@@ -109,6 +111,29 @@ func (r *PostgresCircleRepository) AddMember(ctx context.Context, circleID, pers
 		return fmt.Errorf("add circle member: %w", err)
 	}
 	return nil
+}
+
+// JoinByCode adds the person to the circle with this code. Nil when no one else's circle has it.
+func (r *PostgresCircleRepository) JoinByCode(ctx context.Context, code string, personID uuid.UUID) (*model.JoinedCircle, error) {
+	var j model.JoinedCircle
+	err := r.pool.QueryRow(ctx,
+		`WITH c AS (
+		     SELECT c.id, c.name, p.name AS owner
+		     FROM circles c JOIN persons p ON p.id = c.owner_id
+		     WHERE c.join_code = upper(trim($1)) AND c.owner_id <> $2
+		 ), added AS (
+		     INSERT INTO circle_members (circle_id, person_id) SELECT id, $2 FROM c ON CONFLICT DO NOTHING
+		 )
+		 SELECT name, owner FROM c`,
+		code, personID,
+	).Scan(&j.CircleName, &j.OwnerName)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("join circle: %w", err)
+	}
+	return &j, nil
 }
 
 func (r *PostgresCircleRepository) RemoveMember(ctx context.Context, circleID, personID uuid.UUID, ownerID uuid.UUID) error {

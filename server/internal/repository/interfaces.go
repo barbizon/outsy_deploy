@@ -102,6 +102,7 @@ type CircleRepository interface {
 	ListByOwner(ctx context.Context, ownerID uuid.UUID) ([]model.Circle, error)
 	AddMember(ctx context.Context, circleID, personID uuid.UUID, ownerID uuid.UUID) error
 	RemoveMember(ctx context.Context, circleID, personID uuid.UUID, ownerID uuid.UUID) error
+	JoinByCode(ctx context.Context, code string, personID uuid.UUID) (*model.JoinedCircle, error)
 	ListMembers(ctx context.Context, circleID uuid.UUID) ([]model.CircleMemberListItem, error)
 	GetCirclesForSpot(ctx context.Context, spotID uuid.UUID) ([]uuid.UUID, error)
 	ListCirclesWithMember(ctx context.Context, ownerID, personID uuid.UUID) ([]uuid.UUID, error)

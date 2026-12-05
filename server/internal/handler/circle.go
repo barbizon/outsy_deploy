@@ -164,6 +164,34 @@ func (h *CircleHandler) AddMember(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusCreated)
 }
 
+// Join adds the caller to the circle whose code they typed.
+func (h *CircleHandler) Join(w http.ResponseWriter, r *http.Request) {
+	personID := callerPersonID(r)
+	if personID == nil {
+		writeError(w, http.StatusForbidden, "access denied")
+		return
+	}
+
+	var req model.JoinCircleRequest
+	if err := decodeJSON(r, &req); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid request body")
+		return
+	}
+
+	joined, err := h.repo.JoinByCode(r.Context(), req.Code, *personID)
+	if err != nil {
+		log.Printf("join circle error: %v", err)
+		writeError(w, http.StatusInternalServerError, "failed to join the circle")
+		return
+	}
+	if joined == nil {
+		writeError(w, http.StatusNotFound, "no circle with this code")
+		return
+	}
+
+	writeJSON(w, http.StatusOK, joined)
+}
+
 func (h *CircleHandler) RemoveMember(w http.ResponseWriter, r *http.Request) {
 	ownerID := callerPersonID(r)
 	if ownerID == nil {

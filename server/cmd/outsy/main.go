@@ -239,6 +239,7 @@ func main() {
 			protected.With(writeLimit).Post("/circles", circleHandler.Create)
 			protected.With(writeLimit).Put("/circles/{circleId}", circleHandler.Update)
 			protected.With(writeLimit).Delete("/circles/{circleId}", circleHandler.Delete)
+			protected.With(writeLimit).Post("/circles/join", circleHandler.Join)
 			protected.Get("/circles/{circleId}/members", circleHandler.ListMembers)
 			protected.With(writeLimit).Post("/circles/{circleId}/members", circleHandler.AddMember)
 			protected.With(writeLimit).Delete("/circles/{circleId}/members/{personId}", circleHandler.RemoveMember)
