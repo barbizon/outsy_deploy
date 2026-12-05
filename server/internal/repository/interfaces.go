@@ -17,7 +17,7 @@ type SpotRepository interface {
 	FindByOwner(ctx context.Context, ownerID uuid.UUID) ([]model.Spot, error)
 	FindHistory(ctx context.Context, ownerID uuid.UUID) ([]model.Spot, error)
 	FindNearby(ctx context.Context, lat, lng, radiusKm float64, q string, activeFilter *bool, page, pageSize int, excludeOwner *uuid.UUID, currentPersonID *uuid.UUID) ([]model.SpotNearby, int, error)
-	List(ctx context.Context, q string, activeFilter *bool, page, pageSize int, currentPersonID *uuid.UUID) ([]model.SpotListItem, int, error)
+	List(ctx context.Context, q string, state string, page, pageSize int, currentPersonID *uuid.UUID) ([]model.SpotListItem, int, error)
 	DeactivateSiblings(ctx context.Context, spotID uuid.UUID) error
 	Undrop(ctx context.Context, spotID uuid.UUID) error
 	SetCircles(ctx context.Context, spotID uuid.UUID, circleIDs []uuid.UUID) error

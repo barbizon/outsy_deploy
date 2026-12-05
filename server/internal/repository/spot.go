@@ -264,7 +264,9 @@ func (r *PostgresSpotRepository) FindNearby(ctx context.Context, lat, lng, radiu
 	return spots, total, rows.Err()
 }
 
-func (r *PostgresSpotRepository) List(ctx context.Context, q string, activeFilter *bool, page, pageSize int, currentPersonID *uuid.UUID) ([]model.SpotListItem, int, error) {
+// List is the admin list. state narrows it as the map sees spots: "active" (running now),
+// "upcoming" (starts later), "inactive" (off, taken down or over); "" lists all.
+func (r *PostgresSpotRepository) List(ctx context.Context, q string, state string, page, pageSize int, currentPersonID *uuid.UUID) ([]model.SpotListItem, int, error) {
 	offset := (page - 1) * pageSize
 
 	where := "1=1"
@@ -273,11 +275,16 @@ func (r *PostgresSpotRepository) List(ctx context.Context, q string, activeFilte
 	where += r.visibilityWhere(currentPersonID, &args)
 
 	argIdx := len(args) + 1
-	if activeFilter != nil {
-		// Active as on the map: switched on, not taken down, and its time not over.
-		where += fmt.Sprintf(" AND (s.active AND s.archived_at IS NULL AND (s.activity_type != 'static' OR s.event_end > NOW())) = $%d", argIdx)
-		args = append(args, *activeFilter)
-		argIdx++
+	const shown = "s.active AND s.archived_at IS NULL"
+	const upcoming = "(s.activity_type = 'static' AND s.event_start > NOW())"
+	const over = "(s.activity_type = 'static' AND s.event_end <= NOW())"
+	switch state {
+	case "active":
+		where += " AND " + shown + " AND NOT " + upcoming + " AND NOT " + over
+	case "upcoming":
+		where += " AND " + shown + " AND " + upcoming
+	case "inactive":
+		where += " AND NOT (" + shown + " AND NOT " + over + ")"
 	}
 	if q != "" {
 		where += fmt.Sprintf(" AND title ILIKE $%d", argIdx)

@@ -23,7 +23,7 @@ type mockSpotRepo struct {
 	updateLocationFn   func(ctx context.Context, id uuid.UUID, lat, lng float64, locationName string) error
 	findByIDFn         func(ctx context.Context, id uuid.UUID) (*model.Spot, error)
 	findNearbyFn       func(ctx context.Context, lat, lng, radiusKm float64, q string, activeFilter *bool, page, pageSize int, excludeOwner *uuid.UUID, personID *uuid.UUID) ([]model.SpotNearby, int, error)
-	listFn             func(ctx context.Context, q string, activeFilter *bool, page, pageSize int, personID *uuid.UUID) ([]model.SpotListItem, int, error)
+	listFn             func(ctx context.Context, q string, state string, page, pageSize int, personID *uuid.UUID) ([]model.SpotListItem, int, error)
 	deleteFn           func(ctx context.Context, id uuid.UUID) error
 	bulkDeleteFn       func(ctx context.Context, ids []uuid.UUID) error
 	undropFn           func(ctx context.Context, spotID uuid.UUID) error
@@ -57,8 +57,8 @@ func (m *mockSpotRepo) FindByID(ctx context.Context, id uuid.UUID) (*model.Spot,
 func (m *mockSpotRepo) FindNearby(ctx context.Context, lat, lng, radiusKm float64, q string, activeFilter *bool, page, pageSize int, excludeOwner *uuid.UUID, personID *uuid.UUID) ([]model.SpotNearby, int, error) {
 	return m.findNearbyFn(ctx, lat, lng, radiusKm, q, activeFilter, page, pageSize, excludeOwner, personID)
 }
-func (m *mockSpotRepo) List(ctx context.Context, q string, activeFilter *bool, page, pageSize int, personID *uuid.UUID) ([]model.SpotListItem, int, error) {
-	return m.listFn(ctx, q, activeFilter, page, pageSize, personID)
+func (m *mockSpotRepo) List(ctx context.Context, q string, state string, page, pageSize int, personID *uuid.UUID) ([]model.SpotListItem, int, error) {
+	return m.listFn(ctx, q, state, page, pageSize, personID)
 }
 func (m *mockSpotRepo) FindByOwner(ctx context.Context, ownerID uuid.UUID) ([]model.Spot, error) {
 	if m.findByOwnerFn != nil {
@@ -242,12 +242,12 @@ func TestListSpots(t *testing.T) {
 		{ID: uuid.New(), Name: "Fruit Spot", Phone: "+123", Active: true},
 	}
 	mock := &mockSpotRepo{
-		listFn: func(ctx context.Context, q string, activeFilter *bool, page, pageSize int, personID *uuid.UUID) ([]model.SpotListItem, int, error) {
+		listFn: func(ctx context.Context, q string, state string, page, pageSize int, personID *uuid.UUID) ([]model.SpotListItem, int, error) {
 			if q != "" {
 				t.Errorf("expected empty q, got %q", q)
 			}
-			if activeFilter != nil {
-				t.Errorf("expected nil activeFilter")
+			if state != "" {
+				t.Errorf("expected no state filter")
 			}
 			if page != 1 || pageSize != 20 {
 				t.Errorf("expected page=1 pageSize=20, got page=%d pageSize=%d", page, pageSize)
@@ -280,16 +280,16 @@ func TestListSpots(t *testing.T) {
 
 func TestListSpots_ActiveFilter(t *testing.T) {
 	mock := &mockSpotRepo{
-		listFn: func(ctx context.Context, q string, activeFilter *bool, page, pageSize int, personID *uuid.UUID) ([]model.SpotListItem, int, error) {
-			if activeFilter == nil || *activeFilter != true {
-				t.Errorf("expected activeFilter=true")
+		listFn: func(ctx context.Context, q string, state string, page, pageSize int, personID *uuid.UUID) ([]model.SpotListItem, int, error) {
+			if state != "upcoming" {
+				t.Errorf("expected state=upcoming")
 			}
 			return []model.SpotListItem{}, 0, nil
 		},
 	}
 
 	h := handler.NewSpotHandler(mock)
-	req := handler.WithTestAdmin(httptest.NewRequest(http.MethodGet, "/spots?active=true&page=1&page_size=10", nil))
+	req := handler.WithTestAdmin(httptest.NewRequest(http.MethodGet, "/spots?state=upcoming&page=1&page_size=10", nil))
 	rec := httptest.NewRecorder()
 
 	h.List(rec, req)
@@ -301,7 +301,7 @@ func TestListSpots_ActiveFilter(t *testing.T) {
 
 func TestListSpots_SearchQuery(t *testing.T) {
 	mock := &mockSpotRepo{
-		listFn: func(ctx context.Context, q string, activeFilter *bool, page, pageSize int, personID *uuid.UUID) ([]model.SpotListItem, int, error) {
+		listFn: func(ctx context.Context, q string, state string, page, pageSize int, personID *uuid.UUID) ([]model.SpotListItem, int, error) {
 			if q != "fruit" {
 				t.Errorf("expected q='fruit', got %q", q)
 			}

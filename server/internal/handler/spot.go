@@ -215,16 +215,7 @@ func (h *SpotHandler) List(w http.ResponseWriter, r *http.Request) {
 	}
 
 	q := r.URL.Query().Get("q")
-
-	var activeFilter *bool
-	if v := r.URL.Query().Get("active"); v != "" {
-		b, err := strconv.ParseBool(v)
-		if err != nil {
-			writeError(w, http.StatusBadRequest, "active must be true or false")
-			return
-		}
-		activeFilter = &b
-	}
+	state := r.URL.Query().Get("state")
 
 	page := 1
 	pageSize := 20
@@ -239,7 +230,7 @@ func (h *SpotHandler) List(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	spots, total, err := h.repo.List(r.Context(), q, activeFilter, page, pageSize, h.getPersonID(r))
+	spots, total, err := h.repo.List(r.Context(), q, state, page, pageSize, h.getPersonID(r))
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "failed to list spots")
 		return

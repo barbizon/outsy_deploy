@@ -45,7 +45,7 @@ export default function Pulses() {
   useEffect(() => {
     setLoadingOptions(true);
     Promise.all([
-      listSpots(null, 1, 100),
+      listSpots('all', 1, 100),
       listUserTypes()
     ]).then(([spotsData, typesData]) => {
       setSpotOptions(spotsData.spots ?? []);

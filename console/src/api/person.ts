@@ -91,15 +91,16 @@ export async function getMe(): Promise<AdminUser> {
 
 // --- Spots ---
 
+/** state as the map sees spots: active = running now, upcoming = starts later, inactive = off, taken down or over. */
 export async function listSpots(
-  active?: boolean | null,
+  state: 'all' | 'active' | 'upcoming' | 'inactive' = 'all',
   page = 1,
   pageSize = 20,
   actingAs?: string,
 ): Promise<PaginatedSpotList> {
   const params: Record<string, string | number> = { page, page_size: pageSize };
-  if (active !== undefined && active !== null) {
-    params.active = String(active);
+  if (state !== 'all') {
+    params.state = state;
   }
   if (actingAs) {
     params.acting_as = actingAs;
@@ -145,20 +146,6 @@ export async function getNearbySpots(
     params.acting_as = actingAs;
   }
   const { data } = await api.get<{ data: SpotNearby[]; total: number; page: number; pageSize: number }>('/spots/nearby', { params });
-  return { spots: data.data, total: data.total, page: data.page, page_size: data.pageSize };
-}
-
-export async function searchSpots(
-  q: string,
-  active?: boolean | null,
-  page = 1,
-  pageSize = 20,
-): Promise<PaginatedSpotList> {
-  const params: Record<string, string | number> = { q, page, page_size: pageSize };
-  if (active !== undefined && active !== null) {
-    params.active = String(active);
-  }
-  const { data } = await api.get<{ data: SpotListItem[]; total: number; page: number; pageSize: number }>('/spots', { params });
   return { spots: data.data, total: data.total, page: data.page, page_size: data.pageSize };
 }
 

@@ -57,7 +57,7 @@ export default function Spots() {
   const [rowsPerPage, setRowsPerPage] = useState(20);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState<'all' | 'active' | 'inactive'>('all');
+  const [filter, setFilter] = useState<'all' | 'active' | 'upcoming' | 'inactive'>('all');
 
   const [viewSpot, setViewSpot] = useState<SpotListItem | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -78,9 +78,8 @@ export default function Spots() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const activeParam = filter === 'all' ? null : filter === 'active';
       const [spotsData, typesData] = await Promise.all([
-        listSpots(activeParam, page + 1, rowsPerPage),
+        listSpots(filter, page + 1, rowsPerPage),
         listUserTypes()
       ]);
       setSpots(spotsData.spots ?? []);
@@ -199,6 +198,7 @@ export default function Spots() {
         >
           <ToggleButton value="all">{t('activities.all')}</ToggleButton>
           <ToggleButton value="active">{t('activities.active')}</ToggleButton>
+          <ToggleButton value="upcoming">{t('activities.upcoming')}</ToggleButton>
           <ToggleButton value="inactive">{t('activities.inactive')}</ToggleButton>
         </ToggleButtonGroup>
       </Box>
