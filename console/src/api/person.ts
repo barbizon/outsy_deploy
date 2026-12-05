@@ -7,6 +7,7 @@ import type {
   SpotNearby,
   PersonListItem,
   SignalListItem,
+  SignalAdminItem,
   SignalPersonItem,
   SignalHistoryItem,
   RatingListItem,
@@ -259,6 +260,20 @@ export async function deleteUserServiceInstance(userId: string, instanceId: stri
 export async function getSignalsForSpot(spotId: string): Promise<SignalListItem[]> {
   const { data } = await api.get<SignalListItem[]>(`/spots/${spotId}/signals`);
   return data ?? [];
+}
+
+/** Pulses, newest first, of every spot or of one. */
+export async function listPulses(spotId: string | null, page = 1, pageSize = 20): Promise<{ pulses: SignalAdminItem[]; total: number }> {
+  const params: Record<string, string | number> = { page, page_size: pageSize };
+  if (spotId) params.spot_id = spotId;
+  const { data } = await api.get<{ data: SignalAdminItem[] | null; total: number }>('/signals', { params });
+  return { pulses: data.data ?? [], total: data.total };
+}
+
+/** Spots whose title contains the text. */
+export async function findSpots(q: string): Promise<SpotListItem[]> {
+  const { data } = await api.get<{ data: SpotListItem[] | null }>('/spots', { params: { q, page: 1, page_size: 20 } });
+  return data.data ?? [];
 }
 
 export async function getSignalsForPerson(personId: string): Promise<SignalPersonItem[]> {

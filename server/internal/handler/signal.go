@@ -2,6 +2,7 @@ package handler
 
 import (
 	"log"
+	"strconv"
 	"net/http"
 	"time"
 
@@ -106,6 +107,38 @@ func (h *SignalHandler) FindBySpot(w http.ResponseWriter, r *http.Request) {
 	}
 
 	writeJSON(w, http.StatusOK, signals)
+}
+
+// List is the admin list of pulses, newest first; spot_id narrows it to one spot.
+func (h *SignalHandler) List(w http.ResponseWriter, r *http.Request) {
+	if !IsAdmin(r) {
+		writeError(w, http.StatusForbidden, "admin access required")
+		return
+	}
+	var spotID *uuid.UUID
+	if v := r.URL.Query().Get("spot_id"); v != "" {
+		id, err := uuid.Parse(v)
+		if err != nil {
+			writeError(w, http.StatusBadRequest, "invalid spot ID")
+			return
+		}
+		spotID = &id
+	}
+	page, pageSize := 1, 20
+	if p, err := strconv.Atoi(r.URL.Query().Get("page")); err == nil && p > 0 {
+		page = p
+	}
+	if ps, err := strconv.Atoi(r.URL.Query().Get("page_size")); err == nil && ps > 0 && ps <= 100 {
+		pageSize = ps
+	}
+
+	signals, total, err := h.repo.ListLatest(r.Context(), spotID, page, pageSize)
+	if err != nil {
+		log.Printf("list signals: %v", err)
+		writeError(w, http.StatusInternalServerError, "failed to list signals")
+		return
+	}
+	writeJSON(w, http.StatusOK, model.OKPagedResponse(signals, total, page, pageSize))
 }
 
 // CountBySpot returns the anonymous pulse counts of a spot (Maybe / Going / Here) to anyone.

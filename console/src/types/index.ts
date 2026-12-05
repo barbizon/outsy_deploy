@@ -74,6 +74,12 @@ export interface SignalListItem {
   expires_at: string;
 }
 
+/** A pulse in the admin list, with the spot it went to. */
+export interface SignalAdminItem extends SignalListItem {
+  spot_id: string;
+  spot_title: string;
+}
+
 export interface UserType {
   id: number;
   name: string;

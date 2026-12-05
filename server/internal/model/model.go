@@ -414,6 +414,13 @@ type SignalListItem struct {
         ExpiresAt       time.Time `json:"expires_at"`
 }
 
+// SignalAdminItem is a pulse in the admin list: the pulse and the spot it went to.
+type SignalAdminItem struct {
+        SignalListItem
+        SpotID    uuid.UUID `json:"spot_id"`
+        SpotTitle string    `json:"spot_title"`
+}
+
 type Circle struct {
         ID          uuid.UUID `json:"id"`
         OwnerID     uuid.UUID `json:"owner_id"`

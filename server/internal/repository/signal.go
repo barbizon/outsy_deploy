@@ -130,6 +130,42 @@ func (r *PostgresSignalRepository) FindBySpot(ctx context.Context, spotID uuid.U
 	return signals, rows.Err()
 }
 
+// ListLatest is the admin list: pulses, newest first, of every spot or of one.
+func (r *PostgresSignalRepository) ListLatest(ctx context.Context, spotID *uuid.UUID, page, pageSize int) ([]model.SignalAdminItem, int, error) {
+	const where = `h.active = true AND ($1::uuid IS NULL OR h.spot_id = $1)`
+	var total int
+	if err := r.pool.QueryRow(ctx, `SELECT COUNT(*) FROM signals h WHERE `+where, spotID).Scan(&total); err != nil {
+		return nil, 0, fmt.Errorf("count signals: %w", err)
+	}
+	rows, err := r.pool.Query(ctx,
+		`SELECT h.id, h.person_id, c.name, CASE WHEN c.hide_phone THEN '' ELSE c.phone END, c.photo_url,
+		        ST_Y(h.location::geometry) AS lat, ST_X(h.location::geometry) AS lng,
+		        h.message, h.pulse_type, h.created_at, h.expires_at,
+		        s.id, CASE WHEN s.title <> '' THEN s.title ELSE s.name END
+		 FROM signals h
+		 JOIN persons c ON c.id = h.person_id
+		 JOIN spots s ON s.id = h.spot_id
+		 WHERE `+where+`
+		 ORDER BY h.created_at DESC
+		 LIMIT $2 OFFSET $3`,
+		spotID, pageSize, (page-1)*pageSize,
+	)
+	if err != nil {
+		return nil, 0, fmt.Errorf("list signals: %w", err)
+	}
+	defer rows.Close()
+
+	var signals []model.SignalAdminItem
+	for rows.Next() {
+		var h model.SignalAdminItem
+		if err := rows.Scan(&h.ID, &h.PersonID, &h.PersonName, &h.PersonPhone, &h.PersonPhotoURL, &h.Lat, &h.Lng, &h.Message, &h.PulseType, &h.CreatedAt, &h.ExpiresAt, &h.SpotID, &h.SpotTitle); err != nil {
+			return nil, 0, fmt.Errorf("scan signal: %w", err)
+		}
+		signals = append(signals, h)
+	}
+	return signals, total, rows.Err()
+}
+
 // CountBySpot returns how many active pulses of each type a spot has, without who sent them.
 func (r *PostgresSignalRepository) CountBySpot(ctx context.Context, spotID uuid.UUID) (model.SignalCounts, error) {
 	var c model.SignalCounts

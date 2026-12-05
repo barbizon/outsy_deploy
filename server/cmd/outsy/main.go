@@ -223,6 +223,7 @@ func main() {
 			protected.With(writeLimit).Post("/persons/{personId}/photo", photoHandler.UploadPersonPhoto)
 
 			// Signals
+			protected.Get("/signals", signalHandler.List)
 			protected.With(writeLimit).Post("/signals", signalHandler.RaiseSignal)
 			protected.Post("/signals/history/move", signalHistoryHandler.MoveToHistory)
 			protected.Delete("/signals/history/clean", signalHistoryHandler.CleanHistory)

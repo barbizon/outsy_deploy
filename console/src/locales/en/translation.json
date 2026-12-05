@@ -141,17 +141,19 @@
   },
   "joins": {
     "title": "Pulses",
-    "selectActivity": "Select Spot",
-    "searchPlaceholder": "Search spot by title or name...",
-    "selectPrompt": "Select a spot to view its pulses",
-    "noSignals": "No active pulses for this spot",
-    "count": "{{count}} active pulses",
     "participant": "Participant",
     "timeLeft": "Time Left",
     "message": "Message",
     "sentAt": "Sent At",
     "expiresAt": "Expires At",
-    "relationship": "Relationship with this Spot"
+    "relationship": "Relationship with this Spot",
+    "spotName": "Spot name or part of it",
+    "searchBtn": "Search",
+    "noSpotsFound": "No spots found",
+    "spot": "Spot",
+    "none": "No pulses yet",
+    "allSpots": "All spots",
+    "total": "{{count}} pulses"
   },
   "auth": {
     "loginTitle": "OUTSY Admin",

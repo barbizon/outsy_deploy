@@ -50,13 +50,15 @@
   },
   "joins": {
     "title": "Inscriptions",
-    "selectActivity": "Sélectionner une activité",
-    "searchPlaceholder": "Rechercher une activité par titre ou nom...",
-    "selectPrompt": "Sélectionnez une activité pour voir ses inscriptions",
-    "noSignals": "Aucune inscription active pour cette activité",
-    "count": "{{count}} inscriptions actives",
     "participant": "Participant",
-    "timeLeft": "Temps restant"
+    "timeLeft": "Temps restant",
+    "spotName": "Nom du spot ou une partie",
+    "searchBtn": "Rechercher",
+    "noSpotsFound": "Aucun spot trouvé",
+    "spot": "Spot",
+    "none": "Pas encore de pulses",
+    "allSpots": "Tous les spots",
+    "total": "{{count}} pulses"
   },
   "auth": {
     "loginTitle": "OUTSY Admin",

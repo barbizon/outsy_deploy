@@ -133,11 +133,6 @@
   },
   "joins": {
     "title": "Iscrizioni",
-    "selectActivity": "Seleziona spot",
-    "searchPlaceholder": "Cerca spot per titolo o nome...",
-    "selectPrompt": "Seleziona uno spot per visualizzare le iscrizioni",
-    "noSignals": "Nessun iscrizione attiva per questo spot",
-    "count": "{{count}} iscrizioni attive",
     "participant": "Partecipante",
     "timeLeft": "Tempo rimanente",
     "message": "Messaggio",
@@ -152,7 +147,14 @@
     "rated": "Valutato {{score}}/5",
     "noRating": "Nessuna valutazione",
     "noComment": "Nessun commento fornito",
-    "noRatingInfo": "L'utente non ha ancora valutato questo spot"
+    "noRatingInfo": "L'utente non ha ancora valutato questo spot",
+    "spotName": "Nome dello spot o una parte",
+    "searchBtn": "Cerca",
+    "noSpotsFound": "Nessuno spot trovato",
+    "spot": "Spot",
+    "none": "Ancora nessun pulse",
+    "allSpots": "Tutti gli spot",
+    "total": "{{count}} pulse"
   },
   "auth": {
     "loginTitle": "OUTSY Admin",

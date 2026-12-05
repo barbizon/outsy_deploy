@@ -133,11 +133,6 @@
   },
   "joins": {
     "title": "פולסים",
-    "selectActivity": "בחר ספוט",
-    "searchPlaceholder": "חיפוש ספוט לפי כותרת או שם...",
-    "selectPrompt": "בחר ספוט כדי לצפות בפולסים שלו",
-    "noSignals": "אין פולסים פעילים לספוט זה",
-    "count": "{{count}} פולסים פעילים",
     "participant": "משתתף",
     "timeLeft": "זמן שנותר",
     "message": "הודעה",
@@ -152,7 +147,14 @@
     "rated": "דורג {{score}}/5",
     "noRating": "אין דירוג",
     "noComment": "לא סופקה תגובה",
-    "noRatingInfo": "המשתמש עדיין לא דירג ספוט זה"
+    "noRatingInfo": "המשתמש עדיין לא דירג ספוט זה",
+    "spotName": "שם הספוט או חלק ממנו",
+    "searchBtn": "חיפוש",
+    "noSpotsFound": "לא נמצאו ספוטים",
+    "spot": "ספוט",
+    "none": "אין עדיין פולסים",
+    "allSpots": "כל הספוטים",
+    "total": "{{count}} פולסים"
   },
   "auth": {
     "loginTitle": "ניהול OUTSY",

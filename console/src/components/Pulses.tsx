@@ -2,15 +2,16 @@ import { useState, useEffect, useCallback } from 'react';
 import {
   Box, Typography, Table, TableBody, TableCell, TableContainer,
   TableHead, TableRow, Paper, TablePagination, CircularProgress,
-  Chip, TextField, Autocomplete, IconButton, Dialog, DialogTitle,
+  Chip, TextField, IconButton, Dialog, DialogTitle,
   DialogContent, DialogActions, Button, Avatar, Divider, List,
   ListItem, ListItemText,
 } from '@mui/material';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import StarIcon from '@mui/icons-material/Star';
+import SearchIcon from '@mui/icons-material/Search';
 import { useTranslation } from 'react-i18next';
-import { listSpots, getSignalsForSpot, listRatings, listUserTypes } from '../api/person';
-import type { SpotListItem, SignalListItem, RatingListItem, UserType } from '../types';
+import { findSpots, listPulses, listRatings, listUserTypes } from '../api/person';
+import type { SpotListItem, SignalAdminItem, RatingListItem, UserType } from '../types';
 
 function timeRemaining(expiresAt: string): string {
   const diff = new Date(expiresAt).getTime() - Date.now();
@@ -23,132 +24,147 @@ function timeRemaining(expiresAt: string): string {
 export default function Pulses() {
   const { t, i18n } = useTranslation();
 
-  // Spot selection
-  const [spotOptions, setSpotOptions] = useState<SpotListItem[]>([]);
-  const [selectedSpot, setSelectedSpot] = useState<SpotListItem | null>(null);
+  // Spot filter: type a name, Search, pick one of the found spots
+  const [query, setQuery] = useState('');
+  const [found, setFound] = useState<SpotListItem[] | null>(null);
+  const [searching, setSearching] = useState(false);
+  const [spot, setSpot] = useState<{ id: string; title: string } | null>(null);
   const [userTypes, setUserTypes] = useState<UserType[]>([]);
-  const [searchInput, setSearchInput] = useState('');
-  const [loadingOptions, setLoadingOptions] = useState(false);
 
-  // Signals list
-  const [signals, setSignals] = useState<SignalListItem[]>([]);
+  // Pulses, newest first
+  const [signals, setSignals] = useState<SignalAdminItem[]>([]);
+  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(20);
 
   // View Signal Dialog
-  const [viewSignal, setViewSignal] = useState<SignalListItem | null>(null);
+  const [viewSignal, setViewSignal] = useState<SignalAdminItem | null>(null);
   const [signalRating, setSignalRating] = useState<RatingListItem | null>(null);
   const [loadingDetails, setLoadingDetails] = useState(false);
 
-  // Load spot options
   useEffect(() => {
-    setLoadingOptions(true);
-    Promise.all([
-      listSpots('all', 1, 100),
-      listUserTypes()
-    ]).then(([spotsData, typesData]) => {
-      setSpotOptions(spotsData.spots ?? []);
-      setUserTypes(typesData || []);
-    })
-    .catch(() => {})
-    .finally(() => setLoadingOptions(false));
+    listUserTypes().then((types) => setUserTypes(types || [])).catch(() => {});
   }, []);
 
-  // Load signals when spot selected
-  const loadSignals = useCallback(async () => {
-    if (!selectedSpot) {
-      setSignals([]);
-      return;
-    }
+  const load = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await getSignalsForSpot(selectedSpot.id);
-      setSignals(data ?? []);
+      const res = await listPulses(spot?.id ?? null, page + 1, rowsPerPage);
+      setSignals(res.pulses);
+      setTotal(res.total);
     } catch {
       setSignals([]);
+      setTotal(0);
     } finally {
       setLoading(false);
     }
-  }, [selectedSpot]);
+  }, [spot, page, rowsPerPage]);
 
-  useEffect(() => { loadSignals(); }, [loadSignals]);
+  useEffect(() => { load(); }, [load]);
+
+  const search = async () => {
+    if (!query.trim()) {
+      setFound(null);
+      return;
+    }
+    setSearching(true);
+    try {
+      setFound(await findSpots(query.trim()));
+    } catch {
+      setFound([]);
+    } finally {
+      setSearching(false);
+    }
+  };
+
+  const pick = (next: { id: string; title: string } | null) => {
+    setSpot(next);
+    setPage(0);
+  };
 
   // Load extra details when viewing a signal
   useEffect(() => {
-    if (!viewSignal || !selectedSpot) {
+    if (!viewSignal) {
       setSignalRating(null);
       return;
     }
 
     setLoadingDetails(true);
-    listRatings(viewSignal.person_id, selectedSpot.id).then(ratings => {
-      // Find rating for this spot
-      const r = (ratings.ratings ?? []).find(it => it.spot_id === selectedSpot.id);
+    listRatings(viewSignal.person_id, viewSignal.spot_id).then(ratings => {
+      const r = (ratings.ratings ?? []).find(it => it.spot_id === viewSignal.spot_id);
       setSignalRating(r || null);
     }).catch(err => {
       console.error('Failed to load signal details', err);
     }).finally(() => {
       setLoadingDetails(false);
     });
-  }, [viewSignal, selectedSpot]);
-
-  const filteredOptions = searchInput.trim()
-    ? spotOptions.filter((s) =>
-        [s.title, s.name].some((f) =>
-          f?.toLowerCase().includes(searchInput.toLowerCase())
-        )
-      )
-    : spotOptions;
-
-  const paginatedSignals = signals.slice(page * rowsPerPage, (page + 1) * rowsPerPage);
+  }, [viewSignal]);
 
   return (
     <Box>
       <Typography variant="h5" fontWeight="bold" sx={{ mb: 2 }}>{t('joins.title')}</Typography>
 
-      <Autocomplete
-        options={filteredOptions}
-        getOptionLabel={(o) => `${o.title || o.name} (${o.email})`}
-        value={selectedSpot}
-        onChange={(_, v) => { setSelectedSpot(v); setPage(0); }}
-        inputValue={searchInput}
-        onInputChange={(_, v) => setSearchInput(v)}
-        loading={loadingOptions}
-        renderInput={(params) => (
-          <TextField
-            {...params}
-            size="small"
-            label={t('joins.selectActivity')}
-            placeholder={t('joins.searchPlaceholder')}
-          />
-        )}
-        sx={{ mb: 3, maxWidth: 500 }}
-      />
+      <Box sx={{ display: 'flex', gap: 1, mb: 1.5, maxWidth: 520 }}>
+        <TextField
+          size="small"
+          fullWidth
+          placeholder={t('joins.spotName')}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter') search(); }}
+        />
+        <Button variant="contained" startIcon={<SearchIcon />} onClick={search} disabled={searching || !query.trim()} sx={{ flexShrink: 0 }}>
+          {t('joins.searchBtn')}
+        </Button>
+      </Box>
 
-      {!selectedSpot ? (
-        <Typography color="text.secondary" sx={{ py: 4, textAlign: 'center' }}>
-          {t('joins.selectPrompt')}
-        </Typography>
-      ) : loading ? (
+      {/* The chosen spot, then the spots the search found: a click shows that spot's pulses */}
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 2, minHeight: 32, alignItems: 'center' }}>
+        <Chip
+          label={t('joins.allSpots')}
+          color={spot ? 'default' : 'primary'}
+          variant={spot ? 'outlined' : 'filled'}
+          onClick={() => pick(null)}
+        />
+        {spot && !found?.some((f) => f.id === spot.id) && (
+          <Chip label={spot.title} color="primary" onDelete={() => pick(null)} />
+        )}
+        {found?.map((f) => {
+          const title = f.title || f.name;
+          const on = spot?.id === f.id;
+          return (
+            <Chip
+              key={f.id}
+              label={title}
+              color={on ? 'primary' : 'default'}
+              variant={on ? 'filled' : 'outlined'}
+              onClick={() => pick({ id: f.id, title })}
+              onDelete={on ? () => pick(null) : undefined}
+            />
+          );
+        })}
+        {found?.length === 0 && (
+          <Typography variant="body2" color="text.secondary">{t('joins.noSpotsFound')}</Typography>
+        )}
+      </Box>
+
+      {loading ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
           <CircularProgress />
         </Box>
       ) : signals.length === 0 ? (
         <Typography color="text.secondary" sx={{ py: 4, textAlign: 'center' }}>
-          {t('joins.noSignals')}
+          {t('joins.none')}
         </Typography>
       ) : (
         <>
-          <Chip
-            label={t('joins.count', { count: signals.length })}
-            variant="outlined"
-            sx={{ mb: 2 }}
-          />
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{t('joins.total', { count: total })}</Typography>
           <TableContainer component={Paper} variant="outlined">
             <Table size="small">
               <TableHead>
                 <TableRow>
+                  <TableCell>{t('joins.spot')}</TableCell>
                   <TableCell>{t('joins.participant')}</TableCell>
                   <TableCell>{t('common.phone')}</TableCell>
                   <TableCell>{t('common.message')}</TableCell>
@@ -158,13 +174,16 @@ export default function Pulses() {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {paginatedSignals.map((s) => {
+                {signals.map((s) => {
                   const remaining = timeRemaining(s.expires_at);
                   const expired = remaining === 'Expired';
                   return (
                     <TableRow key={s.id} hover sx={expired ? { opacity: 0.5 } : undefined}>
+                      <TableCell>
+                        <Chip label={s.spot_title} size="small" variant="outlined" onClick={() => pick({ id: s.spot_id, title: s.spot_title })} />
+                      </TableCell>
                       <TableCell>{s.person_name || '—'}</TableCell>
-                      <TableCell>{s.person_phone}</TableCell>
+                      <TableCell>{s.person_phone || '—'}</TableCell>
                       <TableCell sx={{ maxWidth: 200 }}>
                         <Typography variant="body2" noWrap>{s.message || '—'}</Typography>
                       </TableCell>
@@ -186,17 +205,15 @@ export default function Pulses() {
                 })}
               </TableBody>
             </Table>
-            {signals.length > rowsPerPage && (
-              <TablePagination
-                component="div"
-                count={signals.length}
-                page={page}
-                onPageChange={(_, p) => setPage(p)}
-                rowsPerPage={rowsPerPage}
-                onRowsPerPageChange={(e) => { setRowsPerPage(+e.target.value); setPage(0); }}
-                rowsPerPageOptions={[10, 20, 50]}
-              />
-            )}
+            <TablePagination
+              component="div"
+              count={total}
+              page={page}
+              onPageChange={(_, p) => setPage(p)}
+              rowsPerPage={rowsPerPage}
+              onRowsPerPageChange={(e) => { setRowsPerPage(+e.target.value); setPage(0); }}
+              rowsPerPageOptions={[10, 20, 50]}
+            />
           </TableContainer>
         </>
       )}

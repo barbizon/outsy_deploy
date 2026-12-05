@@ -50,13 +50,15 @@
   },
   "joins": {
     "title": "الانضمامات",
-    "selectActivity": "اختر نشاطاً",
-    "searchPlaceholder": "البحث عن نشاط بالعنوان أو الاسم...",
-    "selectPrompt": "اختر نشاطاً لعرض الانضمامات",
-    "noSignals": "لا توجد انضمامات نشطة لهذا النشاط",
-    "count": "{{count}} انضمامات نشطة",
     "participant": "المشارك",
-    "timeLeft": "الوقت المتبقي"
+    "timeLeft": "الوقت المتبقي",
+    "spotName": "اسم السبوت أو جزء منه",
+    "searchBtn": "بحث",
+    "noSpotsFound": "لم يُعثر على سبوتات",
+    "spot": "سبوت",
+    "none": "لا توجد نبضات بعد",
+    "allSpots": "كل السبوتات",
+    "total": "{{count}} نبضة"
   },
   "auth": {
     "loginTitle": "إدارة OUTSY",

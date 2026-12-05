@@ -39,6 +39,9 @@ func (m *mockSignalRepo) Cancel(ctx context.Context, signalID uuid.UUID, ownerID
 	}
 	return nil
 }
+func (m *mockSignalRepo) ListLatest(ctx context.Context, spotID *uuid.UUID, page, pageSize int) ([]model.SignalAdminItem, int, error) {
+	return nil, 0, nil
+}
 func (m *mockSignalRepo) FindByPerson(ctx context.Context, personID uuid.UUID) ([]model.SignalPersonItem, error) {
 	if m.findByPersonFn != nil {
 		return m.findByPersonFn(ctx, personID)
