@@ -274,7 +274,8 @@ func (r *PostgresSpotRepository) List(ctx context.Context, q string, activeFilte
 
 	argIdx := len(args) + 1
 	if activeFilter != nil {
-		where += fmt.Sprintf(" AND active = $%d", argIdx)
+		// Active as on the map: switched on, not taken down, and its time not over.
+		where += fmt.Sprintf(" AND (s.active AND s.archived_at IS NULL AND (s.activity_type != 'static' OR s.event_end > NOW())) = $%d", argIdx)
 		args = append(args, *activeFilter)
 		argIdx++
 	}

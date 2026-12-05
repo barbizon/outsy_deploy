@@ -126,7 +126,9 @@
     "deleteForever": "Удалить навсегда",
     "deleteSpots": "Удалить {{count}} спотов",
     "deleteSpotsConfirm": "Вы собираетесь навсегда уничтожить {{count}} спотов и ВСЕ их данные. Каждого из них. Безвозвратно.",
-    "deleteSpotsForever": "Удалить {{count}} навсегда"
+    "deleteSpotsForever": "Удалить {{count}} навсегда",
+    "upcoming": "Скоро",
+    "ended": "Завершён"
   },
   "joins": {
     "title": "Сигналы",

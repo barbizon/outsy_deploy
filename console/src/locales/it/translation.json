@@ -127,7 +127,9 @@
     "deleteForever": "Elimina per sempre",
     "deleteSpots": "Elimina {{count}} spot",
     "deleteSpotsConfirm": "Stai per distruggere permanentemente {{count}} spot e TUTTI i loro dati. Ognuno di essi. Sparito per sempre.",
-    "deleteSpotsForever": "Elimina {{count}} per sempre"
+    "deleteSpotsForever": "Elimina {{count}} per sempre",
+    "upcoming": "In arrivo",
+    "ended": "Terminata"
   },
   "joins": {
     "title": "Iscrizioni",

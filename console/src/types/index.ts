@@ -44,6 +44,8 @@ export interface SpotListItem {
   location_name?: string;
   event_start?: string;
   event_end?: string;
+  /** set when the host took the spot down */
+  archived_at?: string | null;
   user_type?: number;
   user_type_info?: UserType;
   updated_at?: string;

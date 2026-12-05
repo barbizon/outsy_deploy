@@ -44,7 +44,9 @@
     "all": "الكل",
     "active": "نشطة",
     "inactive": "غير نشطة",
-    "organizer": "المنظم"
+    "organizer": "المنظم",
+    "upcoming": "قادمة",
+    "ended": "انتهت"
   },
   "joins": {
     "title": "الانضمامات",

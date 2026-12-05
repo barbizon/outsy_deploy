@@ -127,7 +127,9 @@
     "deleteForever": "מחק לתמיד",
     "deleteSpots": "מחק {{count}} ספוטים",
     "deleteSpotsConfirm": "אתה עומד להשמיד לצמיתות {{count}} ספוטים ואת כל הנתונים שלהם. הכל יימחק לתמיד.",
-    "deleteSpotsForever": "מחק {{count}} לתמיד"
+    "deleteSpotsForever": "מחק {{count}} לתמיד",
+    "upcoming": "בקרוב",
+    "ended": "הסתיים"
   },
   "joins": {
     "title": "פולסים",

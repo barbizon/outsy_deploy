@@ -44,7 +44,9 @@
     "all": "Toutes",
     "active": "Actives",
     "inactive": "Inactives",
-    "organizer": "Organisateur"
+    "organizer": "Organisateur",
+    "upcoming": "À venir",
+    "ended": "Terminée"
   },
   "joins": {
     "title": "Inscriptions",

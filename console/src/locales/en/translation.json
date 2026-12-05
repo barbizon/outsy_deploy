@@ -135,7 +135,9 @@
     "deleteForever": "Delete Forever",
     "deleteSpots": "Delete {{count}} Spots",
     "deleteSpotsConfirm": "You are about to permanently destroy {{count}} spots and ALL their data — signals, ratings, favorites, history. Every single one. Gone forever.",
-    "deleteSpotsForever": "Delete {{count}} Forever"
+    "deleteSpotsForever": "Delete {{count}} Forever",
+    "upcoming": "Upcoming",
+    "ended": "Ended"
   },
   "joins": {
     "title": "Pulses",

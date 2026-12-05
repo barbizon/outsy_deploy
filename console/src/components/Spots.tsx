@@ -37,6 +37,17 @@ const CATEGORIES = [
   { id: "other", label: "Other", color: "#757575" },
 ];
 
+/** A spot's state as the map sees it: the "active" switch alone stays on after the spot has ended. */
+function StatusChip({ spot }: { spot: SpotListItem }) {
+  const { t } = useTranslation();
+  const now = new Date();
+  const timed = spot.activity_type === 'static';
+  if (!spot.active || spot.archived_at) return <Chip label={t('activities.inactive')} size="small" />;
+  if (timed && spot.event_end && new Date(spot.event_end) <= now) return <Chip label={t('activities.ended')} size="small" />;
+  if (timed && spot.event_start && new Date(spot.event_start) > now) return <Chip label={t('activities.upcoming')} color="info" size="small" />;
+  return <Chip label={t('activities.active')} color="success" size="small" />;
+}
+
 export default function Spots() {
   const { t, i18n } = useTranslation();
   const [spots, setSpots] = useState<SpotListItem[]>([]);
@@ -235,11 +246,7 @@ export default function Spots() {
                   <TableCell>{s.name}</TableCell>
                   <TableCell>{s.email}</TableCell>
                   <TableCell>
-                    <Chip
-                      label={s.active ? t('activities.active') : t('activities.inactive')}
-                      color={s.active ? 'success' : 'default'}
-                      size="small"
-                    />
+                    <StatusChip spot={s} />
                   </TableCell>
                   <TableCell>{new Date(s.created_at).toLocaleDateString()}</TableCell>
                   <TableCell align="right">
@@ -364,11 +371,7 @@ export default function Spots() {
                     <Box sx={{ flex: '1 1 40%' }}>
                       <Typography variant="subtitle2" color="text.secondary">{t('common.active')}</Typography>
                       <Box sx={{ mt: 0.5 }}>
-                        <Chip
-                          label={viewSpot.active ? t('activities.active') : t('activities.inactive')}
-                          color={viewSpot.active ? 'success' : 'default'}
-                          size="small"
-                        />
+                        <StatusChip spot={viewSpot} />
                       </Box>
                     </Box>
                     <Box sx={{ flex: '1 1 40%' }}>
