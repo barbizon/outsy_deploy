@@ -224,6 +224,7 @@
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } .pin::before { opacity: .5; transform: scale(3); } }
 
     /* The user guide slides in over the page (#guide in the address opens it). */
+    .how[hidden] { display: none !important; }
     .how { display: flex; width: fit-content; align-items: center; gap: 8px; margin: 18px 0 0; padding: 10px 18px; border-radius: 999px; color: #fff; text-decoration: none; font-weight: 800; font-size: 15px; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .24); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
     @media (max-width: 820px), (max-aspect-ratio: 1/1) { .how { margin-inline: auto; } }
     @media (max-height: 460px) { .how { display: inline-flex; margin: 10px 16px 0; } }
@@ -342,7 +343,7 @@
   <h1><span>What's happening</span><span class="hl">around you.</span><span>Right now.</span></h1>
   <p class="tag"><b>See it.</b> <b>Join it.</b> Or start your own.</p>
   <a class="get" href="https://github.com/barbizon/outsy_deploy/releases/download/apk/outsy.apk"><span class="ic">↓</span><span>Download for Android<small>APK · 86 MB</small></span></a>
-  <a class="how" href="#guide">How it works <span>→</span></a>
+  <a class="how" href="#guide" hidden>How it works <span>→</span></a>
 </main>
 
 <!-- guide:start -->
