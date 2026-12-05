@@ -225,6 +225,26 @@
 
     /* The user guide slides in over the page (#guide in the address opens it). */
     .how[hidden] { display: none !important; }
+
+    /* Privacy and Delete account open here, in a box over the page, instead of leaving it. */
+    .box-back { position: fixed; inset: 0; z-index: 50; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 16px; background: rgba(4, 7, 26, .62); opacity: 0; pointer-events: none; transition: opacity .25s ease; }
+    .box-back.open { opacity: 1; pointer-events: auto; }
+    .box { position: relative; width: min(760px, 100%); max-height: min(88vh, 900px); overflow: auto; background: #F4F6FB; color: #1A2140; border-radius: 22px; padding: clamp(20px, 5vw, 30px) clamp(18px, 4.5vw, 28px) 26px; overflow-wrap: anywhere; box-shadow: 0 30px 80px rgba(0, 0, 0, .5); line-height: 1.6; transform: translateY(26px) scale(.94); transition: transform .32s cubic-bezier(.2, .9, .3, 1.15); }
+    .box-back.open .box { transform: none; }
+    .box-x { position: sticky; top: 0; float: right; margin: -12px -10px 0 12px; width: 38px; height: 38px; border: 0; border-radius: 50%; background: #E3E8F2; color: #1A2140; font: 900 20px/1 Nunito, sans-serif; cursor: pointer; }
+    .box h1 { font-size: 28px; font-weight: 900; line-height: 1.2; }
+    .box .date { color: #5B6585; font-size: 14px; margin: 6px 0 20px; }
+    .box h2 { font-size: 19px; font-weight: 900; margin: 26px 0 8px; }
+    .box p, .box li { font-size: 16px; font-weight: 600; }
+    .box p + p { margin-top: 10px; }
+    .box ul, .box ol { padding-left: 22px; margin-top: 6px; }
+    .box li + li { margin-top: 6px; }
+    .box a { color: #1B73E8; font-weight: 800; }
+    .box table { width: 100%; border-collapse: collapse; margin-top: 10px; background: #fff; border-radius: 12px; overflow: hidden; }
+    .box th, .box td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid #E3E8F2; font-size: 15px; font-weight: 600; }
+    .box th { font-weight: 900; background: #EAF0FB; }
+    .box .card { all: unset; display: block; background: #fff; border: 1px solid #E3E8F2; border-radius: 14px; padding: 16px 18px; margin-top: 14px; }
+    @media (prefers-reduced-motion: reduce) { .box-back, .box { transition: none; } }
     .how { display: flex; width: fit-content; align-items: center; gap: 8px; margin: 18px 0 0; padding: 10px 18px; border-radius: 999px; color: #fff; text-decoration: none; font-weight: 800; font-size: 15px; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .24); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
     @media (max-width: 820px), (max-aspect-ratio: 1/1) { .how { margin-inline: auto; } }
     @media (max-height: 460px) { .how { display: inline-flex; margin: 10px 16px 0; } }
@@ -362,7 +382,7 @@
 <div class="row" style="--k:3">
 <article class="step"><div class="card" tabindex="0"><div class="shot"><img src="images/guide/first-time-setup-05-code.webp" alt="'Check Email' screen with a 6-digit code box" loading="lazy"></div><h3><i>4</i>Email code</h3><div class="txt"><p>Enter the 6-digit code we emailed you. No passwords.</p></div></div></article>
 <article class="step"><div class="card" tabindex="0"><div class="shot"><div class="noshot">📍</div></div><h3><i>5</i>Location</h3><div class="txt"><p>Choose <b>While using the app</b>. OUTSY never tracks you in the background.</p></div></div></article>
-<article class="step"><div class="card" tabindex="0"><div class="shot"><img src="images/guide/first-time-setup-06-map.webp" alt="The OUTSY map showing the area around you" loading="lazy"></div><h3><i>6</i>You're in!</h3><div class="txt"><p>The map opens on your area. A welcome card offers three starts: <b>Find a spot</b>, <b>Drop a spot</b>, <b>Set up my profile</b>. A tap outside closes it.</p><p>Next time OUTSY opens straight here and asks if you are at home: <b>Save as Home</b> and a new spot within 3 km notifies you.</p></div></div></article>
+<article class="step"><div class="card" tabindex="0"><div class="shot"><img src="images/guide/first-time-setup-06-map.webp" alt="The OUTSY map showing the area around you" loading="lazy"></div><h3><i>6</i>You're in!</h3><div class="txt"><p>The map opens on your area. A welcome card offers three starts: <b>See what's happening nearby</b>, <b>Invite people to join you</b>, <b>Tell us what you like</b>. A tap outside closes it.</p><p>Next time OUTSY opens straight here and asks if you are at home: <b>Save as Home</b> and a new spot within 3 km notifies you.</p></div></div></article>
 </div>
 </div>
 </div>
@@ -535,9 +555,28 @@
 </section>
 <!-- guide:end -->
 
-<footer>© 2026 OUTSY · <a href="privacy.html">Privacy</a> · <a href="delete-account.html">Delete account</a> · <a href="mailto:trucker.app.service@gmail.com?subject=OUTSY">Contact us</a></footer>
+<footer>© 2026 OUTSY · <a href="privacy.html" data-box>Privacy</a> · <a href="delete-account.html" data-box>Delete account</a> · <a href="mailto:trucker.app.service@gmail.com?subject=OUTSY">Contact us</a></footer>
 
+<div class="box-back" id="boxBack" aria-hidden="true"><div class="box" role="dialog" aria-modal="true"><button class="box-x" id="boxX" aria-label="Close">×</button><div id="boxBody"></div></div></div>
 <script>
+  // Privacy and Delete account: load the page's text into a box here. If that fails, the link works as usual.
+  (() => {
+    const back = document.getElementById('boxBack'), body = document.getElementById('boxBody');
+    const close = () => { back.classList.remove('open'); back.setAttribute('aria-hidden', 'true'); };
+    const open = (href) => fetch(href).then((r) => { if (!r.ok) throw 0; return r.text(); }).then((html) => {
+      body.innerHTML = new DOMParser().parseFromString(html, 'text/html').querySelector('main').innerHTML;
+      back.querySelector('.box').scrollTop = 0;
+      back.classList.add('open'); back.setAttribute('aria-hidden', 'false');
+    }).catch(() => { location.href = href; });
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('a[data-box], #boxBody a[href$=".html"]');
+      if (a) { e.preventDefault(); open(a.getAttribute('href')); return; }
+      if (e.target === back || e.target.id === 'boxX') close();
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    // index.html#privacy and #delete-account open the box straight away
+    if (['#privacy', '#delete-account'].includes(location.hash)) open(location.hash.slice(1) + '.html');
+  })();
   // The guide: a tapped step card grows where it stands; its row slides so the card stays in view.
   const guide = document.getElementById('guide');
   const shrink = () => {
