@@ -118,7 +118,7 @@ func (r *PostgresSpotRepository) FindByID(ctx context.Context, id uuid.UUID) (*m
 	err := r.pool.QueryRow(ctx,
 		`SELECT s.id, s.owner_id, s.is_private, s.name, s.phone, s.email, s.title, s.message, s.categories, s.active, s.working_hours,
 		        ST_Y(s.location::geometry), ST_X(s.location::geometry), COALESCE(s.location_name, ''),
-		        s.photo_url, s.activity_type, s.event_start, s.event_end, s.archived_at, s.updated_at, s.created_at,
+		        s.photo_url, s.activity_type, s.event_start, s.event_end, s.archived_at, s.updated_at, s.created_at, s.host_note,
 		        COALESCE(usi.user_config->>'caption', '') AS custom_marker_caption,
 		        COALESCE(usi.user_config->>'marker_url', '') AS custom_marker_url
 		 FROM spots s
@@ -132,12 +132,20 @@ func (r *PostgresSpotRepository) FindByID(ctx context.Context, id uuid.UUID) (*m
 	).Scan(&t.ID, &t.OwnerID, &t.IsPrivate, &t.Name, &t.Phone, &t.Email, &t.Title, &t.Message, &t.Categories, &t.Active, &t.WorkingHours,
 		&t.Lat, &t.Lng, &t.LocationName, &t.PhotoURL,
 		&t.ActivityType, &t.EventStart, &t.EventEnd,
-		&t.ArchivedAt, &t.UpdatedAt, &t.CreatedAt,
+		&t.ArchivedAt, &t.UpdatedAt, &t.CreatedAt, &t.HostNote,
 		&t.CustomMarkerCaption, &t.CustomMarkerURL)
 	if err != nil {
 		return nil, fmt.Errorf("find spot: %w", err)
 	}
 	return &t, nil
+}
+
+// SetHostNote saves the host's note to everyone coming.
+func (r *PostgresSpotRepository) SetHostNote(ctx context.Context, id uuid.UUID, note string) error {
+	if _, err := r.pool.Exec(ctx, `UPDATE spots SET host_note = $2, updated_at = NOW() WHERE id = $1`, id, note); err != nil {
+		return fmt.Errorf("set host note: %w", err)
+	}
+	return nil
 }
 
 func (r *PostgresSpotRepository) UpdateStatus(ctx context.Context, id uuid.UUID, active bool) error {
@@ -228,7 +236,7 @@ func (r *PostgresSpotRepository) FindNearby(ctx context.Context, lat, lng, radiu
 		        ST_X(s.location::geometry) AS lng,
 		        COALESCE(s.location_name, ''),
 		        ST_Distance(s.location, ST_SetSRID(ST_MakePoint($1, $2), 4326)::geography) / 1000.0 AS distance_km,
-		        s.photo_url, COALESCE(p.photo_url, '') AS owner_photo_url, s.working_hours, s.activity_type, s.event_start, s.event_end,
+		        s.photo_url, COALESCE(p.photo_url, '') AS owner_photo_url, s.working_hours, s.activity_type, s.event_start, s.event_end, s.host_note,
 		        (COALESCE(usi.user_config, '{}'::jsonb) || jsonb_build_object('system', COALESCE(us.config->'system', '{}'::jsonb))) AS custom_marker
 		 FROM spots s
 		 LEFT JOIN persons p ON s.owner_id = p.id
@@ -254,7 +262,7 @@ func (r *PostgresSpotRepository) FindNearby(ctx context.Context, lat, lng, radiu
 	var spots []model.SpotNearby
 	for rows.Next() {
 		var t model.SpotNearby
-		if err := rows.Scan(&t.ID, &t.OwnerID, &t.IsPrivate, &t.Name, &t.OwnerName, &t.Phone, &t.Email, &t.Title, &t.Message, &t.Categories, &t.Active, &t.Lat, &t.Lng, &t.LocationName, &t.Distance, &t.PhotoURL, &t.OwnerPhotoURL, &t.WorkingHours, &t.ActivityType, &t.EventStart, &t.EventEnd, &t.CustomMarker); err != nil {
+		if err := rows.Scan(&t.ID, &t.OwnerID, &t.IsPrivate, &t.Name, &t.OwnerName, &t.Phone, &t.Email, &t.Title, &t.Message, &t.Categories, &t.Active, &t.Lat, &t.Lng, &t.LocationName, &t.Distance, &t.PhotoURL, &t.OwnerPhotoURL, &t.WorkingHours, &t.ActivityType, &t.EventStart, &t.EventEnd, &t.HostNote, &t.CustomMarker); err != nil {
 			return nil, 0, fmt.Errorf("scan spot: %w", err)
 		}
 		t.Phone = model.MaskPhone(t.Phone)
@@ -339,7 +347,7 @@ func (r *PostgresSpotRepository) FindByOwner(ctx context.Context, ownerID uuid.U
 	rows, err := r.pool.Query(ctx,
 		`SELECT id, owner_id, is_private, name, phone, email, title, message, categories, active, working_hours,
 		        ST_Y(location::geometry), ST_X(location::geometry), COALESCE(location_name, ''),
-		        photo_url, activity_type, event_start, event_end, archived_at, updated_at, created_at
+		        photo_url, activity_type, event_start, event_end, archived_at, updated_at, created_at, host_note
 		 FROM spots WHERE owner_id = $1
 		   AND archived_at IS NULL
 		   AND (event_end IS NULL OR event_end > NOW())
@@ -353,7 +361,7 @@ func (r *PostgresSpotRepository) FindByOwner(ctx context.Context, ownerID uuid.U
 	for rows.Next() {
 		var t model.Spot
 		if err := rows.Scan(&t.ID, &t.OwnerID, &t.IsPrivate, &t.Name, &t.Phone, &t.Email, &t.Title, &t.Message, &t.Categories, &t.Active, &t.WorkingHours,
-			&t.Lat, &t.Lng, &t.LocationName, &t.PhotoURL, &t.ActivityType, &t.EventStart, &t.EventEnd, &t.ArchivedAt, &t.UpdatedAt, &t.CreatedAt); err != nil {
+			&t.Lat, &t.Lng, &t.LocationName, &t.PhotoURL, &t.ActivityType, &t.EventStart, &t.EventEnd, &t.ArchivedAt, &t.UpdatedAt, &t.CreatedAt, &t.HostNote); err != nil {
 			return nil, fmt.Errorf("scan spot: %w", err)
 		}
 		spots = append(spots, t)

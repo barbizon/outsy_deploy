@@ -110,6 +110,42 @@ func (h *SpotHandler) UpdateStatus(w http.ResponseWriter, r *http.Request) {
 	writeNoContent(w)
 }
 
+// SetNote saves the host's note to everyone coming and tells them.
+func (h *SpotHandler) SetNote(w http.ResponseWriter, r *http.Request) {
+	spotID, err := uuid.Parse(chi.URLParam(r, "spotId"))
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "invalid spot ID")
+		return
+	}
+	spot, err := h.repo.FindByID(r.Context(), spotID)
+	if err != nil {
+		writeError(w, http.StatusNotFound, "spot not found")
+		return
+	}
+	if !canModifySpot(r, spot) {
+		writeError(w, http.StatusForbidden, "access denied")
+		return
+	}
+	var req model.NoteRequest
+	if err := decodeJSON(r, &req); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid request body")
+		return
+	}
+	if err := req.Validate(); err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	note := strings.TrimSpace(req.Text)
+	if err := h.repo.SetHostNote(r.Context(), spotID, note); err != nil {
+		writeError(w, http.StatusInternalServerError, "failed to save the note")
+		return
+	}
+	if note != "" && note != spot.HostNote {
+		h.Notify.SpotNote(spot, note)
+	}
+	writeNoContent(w)
+}
+
 func (h *SpotHandler) UpdateLocation(w http.ResponseWriter, r *http.Request) {
 	spotID, err := uuid.Parse(chi.URLParam(r, "spotId"))
 	if err != nil {

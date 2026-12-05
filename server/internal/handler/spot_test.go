@@ -60,6 +60,7 @@ func (m *mockSpotRepo) FindNearby(ctx context.Context, lat, lng, radiusKm float6
 func (m *mockSpotRepo) List(ctx context.Context, q string, state string, page, pageSize int, personID *uuid.UUID) ([]model.SpotListItem, int, error) {
 	return m.listFn(ctx, q, state, page, pageSize, personID)
 }
+func (m *mockSpotRepo) SetHostNote(ctx context.Context, id uuid.UUID, note string) error { return nil }
 func (m *mockSpotRepo) FindByOwner(ctx context.Context, ownerID uuid.UUID) ([]model.Spot, error) {
 	if m.findByOwnerFn != nil {
 		return m.findByOwnerFn(ctx, ownerID)

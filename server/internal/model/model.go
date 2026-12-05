@@ -95,6 +95,8 @@ func MaskEmail(email string) string {
 // --- Domain models ---
 
 type Spot struct {
+        // HostNote: the host's note to everyone coming.
+        HostNote     string          `json:"host_note"`
         ID           uuid.UUID       `json:"id"`
         OwnerID      *uuid.UUID      `json:"owner_id,omitempty"`
         IsPrivate    bool            `json:"is_private"`
@@ -120,6 +122,8 @@ type Spot struct {
         CustomMarkerURL     string    `json:"custom_marker_url,omitempty"`
         }
 type SpotNearby struct {
+	// HostNote: the host's note to everyone coming.
+	HostNote               string          `json:"host_note"`
 	ID                     uuid.UUID       `json:"id"`
 	OwnerID                *uuid.UUID      `json:"owner_id,omitempty"`
 	IsPrivate              bool            `json:"is_private"`
@@ -429,6 +433,19 @@ type Circle struct {
         // JoinCode: the host shares it; whoever types it joins the circle.
         JoinCode  string    `json:"join_code"`
         CreatedAt time.Time `json:"created_at"`
+}
+
+// NoteRequest carries a short text: the host's note on a spot, or a joiner's message on their pulse.
+type NoteRequest struct {
+        Text string `json:"text"`
+}
+
+// Validate keeps the text short.
+func (r *NoteRequest) Validate() error {
+        if len([]rune(r.Text)) > 200 {
+                return fmt.Errorf("text must be at most 200 characters")
+        }
+        return nil
 }
 
 // JoinCircleRequest: the code a host shared.

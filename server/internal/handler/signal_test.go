@@ -39,6 +39,9 @@ func (m *mockSignalRepo) Cancel(ctx context.Context, signalID uuid.UUID, ownerID
 	}
 	return nil
 }
+func (m *mockSignalRepo) SetMessage(ctx context.Context, signalID, personID uuid.UUID, message string) error {
+	return nil
+}
 func (m *mockSignalRepo) ListLatest(ctx context.Context, spotID *uuid.UUID, state string, page, pageSize int) ([]model.SignalAdminItem, int, error) {
 	return nil, 0, nil
 }

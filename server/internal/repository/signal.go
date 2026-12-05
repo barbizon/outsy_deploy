@@ -70,6 +70,18 @@ func (r *PostgresSignalRepository) Cancel(ctx context.Context, signalID uuid.UUI
 	return nil
 }
 
+// SetMessage changes the message on a person's own live pulse ("running 10 minutes late").
+func (r *PostgresSignalRepository) SetMessage(ctx context.Context, signalID, personID uuid.UUID, message string) error {
+	ct, err := r.pool.Exec(ctx, `UPDATE signals SET message = $3 WHERE id = $1 AND person_id = $2 AND active = true`, signalID, personID, message)
+	if err != nil {
+		return fmt.Errorf("set signal message: %w", err)
+	}
+	if ct.RowsAffected() == 0 {
+		return fmt.Errorf("signal not found")
+	}
+	return nil
+}
+
 func (r *PostgresSignalRepository) FindByPerson(ctx context.Context, personID uuid.UUID) ([]model.SignalPersonItem, error) {
 	rows, err := r.pool.Query(ctx,
 		`SELECT h.id, h.spot_id, t.title, t.name, t.photo_url, t.activity_type,

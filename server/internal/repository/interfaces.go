@@ -18,6 +18,7 @@ type SpotRepository interface {
 	FindHistory(ctx context.Context, ownerID uuid.UUID) ([]model.Spot, error)
 	FindNearby(ctx context.Context, lat, lng, radiusKm float64, q string, activeFilter *bool, page, pageSize int, excludeOwner *uuid.UUID, currentPersonID *uuid.UUID) ([]model.SpotNearby, int, error)
 	List(ctx context.Context, q string, state string, page, pageSize int, currentPersonID *uuid.UUID) ([]model.SpotListItem, int, error)
+	SetHostNote(ctx context.Context, id uuid.UUID, note string) error
 	DeactivateSiblings(ctx context.Context, spotID uuid.UUID) error
 	Undrop(ctx context.Context, spotID uuid.UUID) error
 	SetCircles(ctx context.Context, spotID uuid.UUID, circleIDs []uuid.UUID) error
@@ -62,6 +63,7 @@ type SignalRepository interface {
 	Cancel(ctx context.Context, signalID uuid.UUID, ownerID *uuid.UUID) error
 	FindByPerson(ctx context.Context, personID uuid.UUID) ([]model.SignalPersonItem, error)
 	ListLatest(ctx context.Context, spotID *uuid.UUID, state string, page, pageSize int) ([]model.SignalAdminItem, int, error)
+	SetMessage(ctx context.Context, signalID, personID uuid.UUID, message string) error
 }
 
 type SignalHistoryRepository interface {

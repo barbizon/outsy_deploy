@@ -184,6 +184,7 @@ func main() {
 			protected.With(writeLimit).Delete("/spots/{spotId}", spotHandler.Delete)
 			protected.With(writeLimit).Put("/spots/{spotId}/status", spotHandler.UpdateStatus)
 			protected.With(writeLimit).Post("/spots/{spotId}/location", spotHandler.UpdateLocation)
+			protected.With(writeLimit).Put("/spots/{spotId}/note", spotHandler.SetNote)
 			protected.Get("/spots/nearby", spotHandler.FindNearby)
 			protected.Get("/spots/{spotId}/signals", signalHandler.FindBySpot)
 			protected.Get("/spots/{spotId}/signals/summary", signalHandler.CountBySpot)
@@ -229,6 +230,7 @@ func main() {
 			protected.Delete("/signals/history/clean", signalHistoryHandler.CleanHistory)
 			protected.Get("/signals/history", signalHistoryHandler.List)
 			protected.With(writeLimit).Delete("/signals/{signalId}", signalHandler.CancelSignal)
+			protected.With(writeLimit).Put("/signals/{signalId}/message", signalHandler.SetMessage)
 
 			// Ratings
 			protected.With(writeLimit).Post("/ratings", ratingHandler.Create)

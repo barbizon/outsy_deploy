@@ -3,6 +3,7 @@ package handler
 import (
 	"log"
 	"strconv"
+	"strings"
 	"net/http"
 	"time"
 
@@ -172,6 +173,30 @@ func (h *SignalHandler) CancelSignal(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	writeNoContent(w)
+}
+
+// SetMessage lets a person change the message on their own pulse; the host reads it in the list of who is coming.
+func (h *SignalHandler) SetMessage(w http.ResponseWriter, r *http.Request) {
+	signalID, err := uuid.Parse(chi.URLParam(r, "signalId"))
+	personID := callerPersonID(r)
+	if err != nil || personID == nil {
+		writeError(w, http.StatusBadRequest, "invalid signal ID")
+		return
+	}
+	var req model.NoteRequest
+	if err := decodeJSON(r, &req); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid request body")
+		return
+	}
+	if err := req.Validate(); err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if err := h.repo.SetMessage(r.Context(), signalID, *personID, strings.TrimSpace(req.Text)); err != nil {
+		writeError(w, http.StatusNotFound, "signal not found")
+		return
+	}
 	writeNoContent(w)
 }
 
