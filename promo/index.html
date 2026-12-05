@@ -622,16 +622,16 @@
 
 <div class="box-back" id="boxBack" aria-hidden="true"><div class="box" role="dialog" aria-modal="true"><button class="box-x" id="boxX" aria-label="Close">×</button><div id="boxBody"></div></div></div>
 <script>
-  // The comic in the page: three pictures, each with its own moving parts, going round. A tap shows the next one.
+  // The comic in the page: three pictures, each with its own moving parts, played once; it stays on the last one. A tap shows the next one, or starts again from the last.
   (() => {
     const comic = document.getElementById('comic');
     const scenes = [...comic.querySelectorAll('.scene')], dots = [...comic.querySelectorAll('.dots i')];
-    const hold = [7000, 8200, 6500];
+    const hold = [7000, 8200];
     let timer, at = 0;
     const show = (i) => {
       at = i;
       scenes.forEach((s, k) => s.classList.toggle('on', k === i)); dots.forEach((d, k) => d.classList.toggle('on', k === i));
-      clearTimeout(timer); timer = setTimeout(() => show((i + 1) % 3), hold[i]);
+      clearTimeout(timer); if (i < 2) timer = setTimeout(() => show(i + 1), hold[i]);
     };
     comic.addEventListener('click', () => show((at + 1) % 3));
     show(0);
