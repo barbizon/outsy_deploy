@@ -185,15 +185,16 @@ func (r *PostgresSpotRepository) visibilityWhere(currentPersonID *uuid.UUID, arg
 		return "" // Admin sees everything
 	}
 	*args = append(*args, *currentPersonID)
+	me := fmt.Sprintf("$%d", len(*args))
 	return fmt.Sprintf(` AND (
 		is_private = false 
-		OR owner_id = $%d 
+		OR owner_id = %[1]s 
 		OR EXISTS (
 			SELECT 1 FROM spot_circles sc
 			JOIN circle_members cm ON sc.circle_id = cm.circle_id
-			WHERE sc.spot_id = s.id AND cm.person_id = $%d
+			WHERE sc.spot_id = s.id AND cm.person_id = %[1]s
 		)
-	)`, len(*args), len(*args))
+	) AND NOT `, me) + fmt.Sprintf(blockedBetween, me, "s.owner_id")
 }
 
 func (r *PostgresSpotRepository) FindNearby(ctx context.Context, lat, lng, radiusKm float64, q string, activeFilter *bool, page, pageSize int, excludeOwner *uuid.UUID, currentPersonID *uuid.UUID) ([]model.SpotNearby, int, error) {

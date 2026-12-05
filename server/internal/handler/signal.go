@@ -18,6 +18,7 @@ type SignalHandler struct {
 	spotRepo repository.SpotRepository
 	// Notify, when set, tells the host about new pulses.
 	Notify *Notifications
+	Blocks BlockStore
 }
 
 func NewSignalHandler(repo repository.SignalRepository, spotRepo ...repository.SpotRepository) *SignalHandler {
@@ -48,6 +49,10 @@ func (h *SignalHandler) RaiseSignal(w http.ResponseWriter, r *http.Request) {
 			raisedOn = spot
 			if spot.OwnerID != nil && *spot.OwnerID == req.PersonID {
 				writeError(w, http.StatusForbidden, "cannot interact with your own activity")
+				return
+			}
+			if partedFromOwner(r, h.Blocks, spot) {
+				writeError(w, http.StatusNotFound, "spot not found")
 				return
 			}
 			// Use spot's event_end as expiry; fall back to 24h from now

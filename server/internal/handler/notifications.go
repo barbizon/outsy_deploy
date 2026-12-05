@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"slices"
 	"sync"
 	"time"
 
@@ -33,6 +34,10 @@ type Notifications struct {
 	}
 
 	nearby NearbyPeople
+	// Blocks, when set, keeps "near your place" notifications away from people parted from the host.
+	Blocks interface {
+		PartedFrom(ctx context.Context, personID uuid.UUID) ([]uuid.UUID, error)
+	}
 
 	mu        sync.Mutex
 	limits    model.NotificationLimits
@@ -197,8 +202,14 @@ func (n *Notifications) SpotPlaced(spot *model.Spot, lat, lng float64) {
 		if err != nil {
 			return err
 		}
+		var parted []uuid.UUID
+		if n.Blocks != nil && spot.OwnerID != nil {
+			if parted, err = n.Blocks.PartedFrom(ctx, *spot.OwnerID); err != nil {
+				return err
+			}
+		}
 		for _, p := range people {
-			if (spot.OwnerID != nil && p.PersonID == *spot.OwnerID) || !n.nearAllowed(p.PersonID) {
+			if (spot.OwnerID != nil && p.PersonID == *spot.OwnerID) || slices.Contains(parted, p.PersonID) || !n.nearAllowed(p.PersonID) {
 				continue
 			}
 			if _, err := n.notifier.Notify(ctx, p.PersonID, push.KindNearPlace, func(lang string) push.Message {

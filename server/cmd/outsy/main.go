@@ -119,6 +119,9 @@ func main() {
 	notifications := handler.NewNotifications(notifier, pushTokenRepo, signalRepo, myPlaceRepo)
 	notificationLimitsHandler := handler.NewNotificationLimitsHandler(repository.NewNotificationLimitsRepository(pool), notifications)
 	signalHandler.Notify, spotHandler.Notify, personHandler.Notify = notifications, notifications, notifications
+	blockRepo := repository.NewBlockRepository(pool)
+	blockHandler := handler.NewBlockHandler(blockRepo)
+	signalHandler.Blocks, spotHandler.Blocks, notifications.Blocks = blockRepo, blockRepo, blockRepo
 
 	r := chi.NewRouter()
 
@@ -249,6 +252,11 @@ func main() {
 			protected.With(writeLimit).Post("/circles/{circleId}/members", circleHandler.AddMember)
 			protected.With(writeLimit).Delete("/circles/{circleId}/members/{personId}", circleHandler.RemoveMember)
 			protected.Get("/persons/{personId}/circles", circleHandler.ListWithMember)
+
+			// Blocks
+			protected.Get("/blocks", blockHandler.List)
+			protected.With(writeLimit).Post("/blocks", blockHandler.Block)
+			protected.With(writeLimit).Delete("/blocks/{personId}", blockHandler.Unblock)
 
 			// Feedback
 			protected.Get("/feedback", feedbackHandler.List)

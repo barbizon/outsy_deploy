@@ -104,8 +104,8 @@ func (r *PostgresCircleRepository) AddMember(ctx context.Context, circleID, pers
 	}
 
 	_, err = r.pool.Exec(ctx,
-		`INSERT INTO circle_members (circle_id, person_id) VALUES ($1, $2) ON CONFLICT DO NOTHING`,
-		circleID, personID,
+		`INSERT INTO circle_members (circle_id, person_id) SELECT $1, $2 WHERE NOT `+fmt.Sprintf(blockedBetween, "$2", "$3")+` ON CONFLICT DO NOTHING`,
+		circleID, personID, ownerID,
 	)
 	if err != nil {
 		return fmt.Errorf("add circle member: %w", err)
@@ -120,7 +120,7 @@ func (r *PostgresCircleRepository) JoinByCode(ctx context.Context, code string, 
 		`WITH c AS (
 		     SELECT c.id, c.name, p.name AS owner
 		     FROM circles c JOIN persons p ON p.id = c.owner_id
-		     WHERE c.join_code = upper(trim($1)) AND c.owner_id <> $2
+		     WHERE c.join_code = upper(trim($1)) AND c.owner_id <> $2 AND NOT `+fmt.Sprintf(blockedBetween, "c.owner_id", "$2")+`
 		 ), added AS (
 		     INSERT INTO circle_members (circle_id, person_id) SELECT id, $2 FROM c ON CONFLICT DO NOTHING
 		 )

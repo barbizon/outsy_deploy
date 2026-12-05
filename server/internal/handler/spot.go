@@ -17,6 +17,7 @@ type SpotHandler struct {
 	repo repository.SpotRepository
 	// Notify, when set, tells people going to a spot that it changed.
 	Notify *Notifications
+	Blocks BlockStore
 }
 
 func NewSpotHandler(repo repository.SpotRepository) *SpotHandler {
@@ -32,6 +33,10 @@ func (h *SpotHandler) Get(w http.ResponseWriter, r *http.Request) {
 
 	spot, err := h.repo.FindByID(r.Context(), spotID)
 	if err != nil {
+		writeError(w, http.StatusNotFound, "spot not found")
+		return
+	}
+	if partedFromOwner(r, h.Blocks, spot) {
 		writeError(w, http.StatusNotFound, "spot not found")
 		return
 	}
