@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import {
-  Alert, Box, Button, CircularProgress, FormControl, FormControlLabel, FormHelperText, Radio, RadioGroup, Stack, TextField, Typography,
+  Alert, Box, Button, CircularProgress, FormControl, FormControlLabel, FormHelperText, Radio, RadioGroup, Stack, TextField,
 } from '@mui/material';
 import {
   getLoginCodeDelivery, saveLoginCodeDelivery, testLoginCodeDelivery, type CodeMethod, type LoginCodeDelivery,
 } from '../api/loginCodes';
+import Section from './Section';
 
 const METHODS: { value: CodeMethod; label: string; help: string }[] = [
   { value: 'app', label: 'No email: the app gets the code', help: 'Nothing is sent and the app fills the code in. Does not prove the address.' },
@@ -16,7 +17,7 @@ function reason(err: unknown): string {
   return (err instanceof Error && err.message) || 'The server did not answer.';
 }
 
-/** System → Login codes: how the 6-digit login code reaches a person. Applies as soon as it is saved. */
+/** System → Login codes & email: how the 6-digit login code reaches a person. Applies as soon as it is saved. */
 export default function LoginCodes() {
   const [delivery, setDelivery] = useState<LoginCodeDelivery | null>(null);
   const [saved, setSaved] = useState<LoginCodeDelivery | null>(null);
@@ -63,23 +64,21 @@ export default function LoginCodes() {
 
   return (
     <Stack spacing={3} sx={{ maxWidth: 620 }}>
-      <Typography variant="body2" color="text.secondary">
-        How the 6-digit login code reaches a person. A change applies at once, with no restart and no new app.
-      </Typography>
-
-      <FormControl>
-        <RadioGroup value={delivery.method} onChange={(e) => change({ method: e.target.value as CodeMethod })}>
-          {METHODS.map((m) => (
-            <Box key={m.value} sx={{ mb: 1 }}>
-              <FormControlLabel value={m.value} control={<Radio size="small" />} label={m.label} />
-              <FormHelperText sx={{ ml: 4, mt: -0.5 }}>{m.help}</FormHelperText>
-            </Box>
-          ))}
-        </RadioGroup>
-      </FormControl>
+      <Section title="How the login code is sent" about="How the 6-digit login code reaches a person. A change applies at once, with no restart and no new app.">
+        <FormControl>
+          <RadioGroup value={delivery.method} onChange={(e) => change({ method: e.target.value as CodeMethod })}>
+            {METHODS.map((m) => (
+              <Box key={m.value} sx={{ mb: 1 }}>
+                <FormControlLabel value={m.value} control={<Radio size="small" />} label={m.label} />
+                <FormHelperText sx={{ ml: 4, mt: -0.5 }}>{m.help}</FormHelperText>
+              </Box>
+            ))}
+          </RadioGroup>
+        </FormControl>
+      </Section>
 
       {delivery.method === 'script' && (
-        <>
+        <Section title="Google Apps Script" about="Where the script that sends the email lives, and the secret it expects.">
           <TextField
             size="small"
             label="Script web app address"
@@ -94,24 +93,25 @@ export default function LoginCodes() {
             value={delivery.script_key}
             onChange={(e) => change({ script_key: e.target.value.trim() })}
           />
-        </>
+        </Section>
       )}
 
       {delivery.method !== 'app' && (
-        <Box sx={{ display: 'flex', gap: 1, alignItems: 'flex-start' }}>
-          <TextField
-            size="small"
-            type="email"
-            label="Send a test email to"
-            helperText="Tries the settings above, saved or not."
-            value={testTo}
-            onChange={(e) => setTestTo(e.target.value)}
-            sx={{ flex: 1 }}
-          />
-          <Button variant="outlined" onClick={() => run('test')} disabled={!valid || !testTo.includes('@') || busy !== ''} sx={{ minWidth: 110, height: 40 }}>
-            {busy === 'test' ? <CircularProgress size={18} /> : 'Send test'}
-          </Button>
-        </Box>
+        <Section title="Test email" about="Sends one email with the settings above, saved or not.">
+          <Box sx={{ display: 'flex', gap: 1, alignItems: 'flex-start' }}>
+            <TextField
+              size="small"
+              type="email"
+              label="Send a test email to"
+              value={testTo}
+              onChange={(e) => setTestTo(e.target.value)}
+              sx={{ flex: 1 }}
+            />
+            <Button variant="outlined" onClick={() => run('test')} disabled={!valid || !testTo.includes('@') || busy !== ''} sx={{ minWidth: 110, height: 40 }}>
+              {busy === 'test' ? <CircularProgress size={18} /> : 'Send test'}
+            </Button>
+          </Box>
+        </Section>
       )}
 
       {result && <Alert severity={result.ok ? 'success' : 'error'}>{result.text}</Alert>}

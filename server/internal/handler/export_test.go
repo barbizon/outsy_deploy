@@ -20,3 +20,6 @@ func WithTestAppEntity(r *http.Request, entityType string, entityID uuid.UUID) *
 	ctx := context.WithValue(r.Context(), appEntityContextKey, &AppEntity{Type: entityType, ID: entityID})
 	return r.WithContext(ctx)
 }
+
+// SendHeldChange sends the spot's waiting change notification now (test-only export).
+func (n *Notifications) SendHeldChange(spotID uuid.UUID) { n.flushChange(spotID) }

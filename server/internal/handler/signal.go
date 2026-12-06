@@ -81,7 +81,7 @@ func (h *SignalHandler) RaiseSignal(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if raisedOn != nil {
-		h.Notify.PulseRaised(raisedOn)
+		h.Notify.PulseRaised(raisedOn, req.PersonID, req.PulseType, strings.TrimSpace(req.Message))
 	}
 
 	writeJSON(w, http.StatusCreated, model.IDResponse{ID: id})

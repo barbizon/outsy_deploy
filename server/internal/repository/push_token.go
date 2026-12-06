@@ -18,11 +18,11 @@ func NewPushTokenRepository(pool *pgxpool.Pool) *PostgresPushTokenRepository {
 }
 
 // Save registers a phone for a person; a phone already known moves to this person.
-func (r *PostgresPushTokenRepository) Save(ctx context.Context, personID uuid.UUID, token, lang string) error {
+func (r *PostgresPushTokenRepository) Save(ctx context.Context, personID uuid.UUID, token, lang, tz string) error {
 	_, err := r.pool.Exec(ctx,
-		`INSERT INTO push_tokens (token, person_id, lang) VALUES ($1, $2, $3)
-		 ON CONFLICT (token) DO UPDATE SET person_id = EXCLUDED.person_id, lang = EXCLUDED.lang, updated_at = NOW()`,
-		token, personID, lang)
+		`INSERT INTO push_tokens (token, person_id, lang, tz) VALUES ($1, $2, $3, $4)
+		 ON CONFLICT (token) DO UPDATE SET person_id = EXCLUDED.person_id, lang = EXCLUDED.lang, tz = EXCLUDED.tz, updated_at = NOW()`,
+		token, personID, lang, tz)
 	if err != nil {
 		return fmt.Errorf("save push token: %w", err)
 	}
@@ -39,7 +39,7 @@ func (r *PostgresPushTokenRepository) Delete(ctx context.Context, token string) 
 // PhonesFor returns the person's phones, or none when the person turned this kind off.
 func (r *PostgresPushTokenRepository) PhonesFor(ctx context.Context, personID uuid.UUID, kind string) ([]push.Phone, error) {
 	rows, err := r.pool.Query(ctx,
-		`SELECT t.token, t.lang FROM push_tokens t JOIN persons p ON p.id = t.person_id
+		`SELECT t.token, t.lang, t.tz FROM push_tokens t JOIN persons p ON p.id = t.person_id
 		 WHERE t.person_id = $1 AND NOT ($2 = ANY(p.push_off))`, personID, kind)
 	if err != nil {
 		return nil, fmt.Errorf("list push tokens: %w", err)
@@ -49,7 +49,7 @@ func (r *PostgresPushTokenRepository) PhonesFor(ctx context.Context, personID uu
 	var phones []push.Phone
 	for rows.Next() {
 		var p push.Phone
-		if err := rows.Scan(&p.Token, &p.Lang); err != nil {
+		if err := rows.Scan(&p.Token, &p.Lang, &p.TZ); err != nil {
 			return nil, fmt.Errorf("scan push token: %w", err)
 		}
 		phones = append(phones, p)
@@ -78,9 +78,14 @@ func (r *PostgresPushTokenRepository) SetKind(ctx context.Context, personID uuid
 	return nil
 }
 
-// PeopleGoing returns everyone with a live pulse on the spot.
-func (r *PostgresPushTokenRepository) PeopleGoing(ctx context.Context, spotID uuid.UUID) ([]uuid.UUID, error) {
-	return r.people(ctx, `SELECT DISTINCT person_id FROM signals WHERE spot_id = $1 AND active AND expires_at > NOW()`, spotID)
+// PeopleGoing returns everyone with a live pulse on the spot; with comingOnly, without those who
+// only tapped Maybe (pulse type 1).
+func (r *PostgresPushTokenRepository) PeopleGoing(ctx context.Context, spotID uuid.UUID, comingOnly bool) ([]uuid.UUID, error) {
+	q := `SELECT DISTINCT person_id FROM signals WHERE spot_id = $1 AND active AND expires_at > NOW()`
+	if comingOnly {
+		q += ` AND pulse_type > 1`
+	}
+	return r.people(ctx, q, spotID)
 }
 
 // CircleMembers returns the members of the circles.

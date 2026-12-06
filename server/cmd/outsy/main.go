@@ -13,6 +13,8 @@ import (
 	"strings"
 	"syscall"
 	"time"
+	// The hosting image has no time zone files; notifications show times on each phone's clock.
+	_ "time/tzdata"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -118,6 +120,7 @@ func main() {
 	myPlaceHandler := handler.NewMyPlaceHandler(myPlaceRepo)
 	notifications := handler.NewNotifications(notifier, pushTokenRepo, signalRepo, myPlaceRepo)
 	notificationLimitsHandler := handler.NewNotificationLimitsHandler(repository.NewNotificationLimitsRepository(pool), notifications)
+	notifications.People, notifications.PublicURL = personRepo, cfg.APIBaseURL
 	signalHandler.Notify, spotHandler.Notify, personHandler.Notify = notifications, notifications, notifications
 	blockRepo := repository.NewBlockRepository(pool)
 	blockHandler := handler.NewBlockHandler(blockRepo)

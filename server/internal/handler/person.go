@@ -359,7 +359,7 @@ func (h *PersonHandler) CreateActivity(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "failed to create activity")
 		return
 	}
-	h.Notify.SpotDropped(id, personID, name, req.Title, req.CircleIDs)
+	h.Notify.SpotDropped(&model.Spot{ID: id, OwnerID: &personID, Name: name, Title: req.Title, EventStart: req.EventStart}, req.CircleIDs)
 
 	writeJSON(w, http.StatusCreated, model.IDResponse{ID: id})
 }

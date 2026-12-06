@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"math"
 	"log"
 	"net/http"
 	"strconv"
@@ -77,7 +78,7 @@ func (h *SpotHandler) Update(w http.ResponseWriter, r *http.Request) {
 	}
 	if spot.EventStart != nil && req.EventStart != nil {
 		if start, err := time.Parse(time.RFC3339, *req.EventStart); err == nil && !start.Equal(*spot.EventStart) {
-			h.Notify.SpotTimeChanged(spot)
+			h.Notify.SpotTimeChanged(spot, start)
 		}
 	}
 
@@ -184,7 +185,8 @@ func (h *SpotHandler) UpdateLocation(w http.ResponseWriter, r *http.Request) {
 	}
 	if spot.Lat == nil {
 		h.Notify.SpotPlaced(spot, req.Lat, req.Lng)
-	} else {
+	} else if math.Abs(*spot.Lat-req.Lat) > 1e-5 || math.Abs(*spot.Lng-req.Lng) > 1e-5 {
+		// The app sends the place with every edit; only a real move (over a metre) is news.
 		h.Notify.SpotMoved(spot, req.LocationName)
 	}
 

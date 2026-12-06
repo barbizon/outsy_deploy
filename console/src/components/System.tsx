@@ -89,7 +89,7 @@ export default function System() {
             iconPosition="start"
             label={t('system.notifications', { defaultValue: 'Notifications' })}
           />
-          <Tab icon={<PasswordIcon />} iconPosition="start" label="Login codes" />
+          <Tab icon={<PasswordIcon />} iconPosition="start" label="Login codes & email" />
         </Tabs>
 
         <TabPanel value={tab} index={0}>

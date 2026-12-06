@@ -5,6 +5,8 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -26,11 +28,15 @@ type mockPush struct {
 	kinds   []string
 	to      []uuid.UUID
 	going   []uuid.UUID
-	near    []model.PersonNearPlace
-	mu      sync.Mutex
+	// maybe are the people in going who only tapped Maybe.
+	maybe []uuid.UUID
+	near  []model.PersonNearPlace
+	// tz is the time zone of the phone that gets the notifications.
+	tz string
+	mu sync.Mutex
 }
 
-func (m *mockPush) Save(ctx context.Context, personID uuid.UUID, token, lang string) error {
+func (m *mockPush) Save(ctx context.Context, personID uuid.UUID, token, lang, tz string) error {
 	m.saved[token] = personID
 	return nil
 }
@@ -43,7 +49,10 @@ func (m *mockPush) SetKind(ctx context.Context, personID uuid.UUID, kind string,
 	}
 	return nil
 }
-func (m *mockPush) PeopleGoing(ctx context.Context, spotID uuid.UUID) ([]uuid.UUID, error) {
+func (m *mockPush) PeopleGoing(ctx context.Context, spotID uuid.UUID, comingOnly bool) ([]uuid.UUID, error) {
+	if comingOnly {
+		return slices.DeleteFunc(slices.Clone(m.going), func(id uuid.UUID) bool { return slices.Contains(m.maybe, id) }), nil
+	}
 	return m.going, nil
 }
 func (m *mockPush) CircleMembers(ctx context.Context, circleIDs []uuid.UUID) ([]uuid.UUID, error) {
@@ -59,11 +68,14 @@ func (m *mockPush) Delete(ctx context.Context, token string) error {
 	m.removed = append(m.removed, token)
 	return nil
 }
+func (m *mockPush) FindByID(ctx context.Context, id uuid.UUID) (*model.Person, error) {
+	return &model.Person{ID: id, Name: "Noa", PhotoURL: "/files/photos/noa.jpg"}, nil
+}
 func (m *mockPush) Enabled() bool { return m.enabled }
-func (m *mockPush) Notify(ctx context.Context, personID uuid.UUID, kind string, build func(lang string) push.Message) (int, error) {
+func (m *mockPush) Notify(ctx context.Context, personID uuid.UUID, kind string, build func(phone push.Phone) push.Message) (int, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	m.sent = append(m.sent, build("en"))
+	m.sent = append(m.sent, build(push.Phone{Lang: "en", TZ: m.tz}))
 	m.kinds = append(m.kinds, kind)
 	m.to = append(m.to, personID)
 	return 1, nil
@@ -86,6 +98,12 @@ func (m *mockPush) wait(t *testing.T, n int) {
 func newPushHandler(enabled bool) (*handler.PushHandler, *mockPush) {
 	m := &mockPush{saved: map[string]uuid.UUID{}, enabled: enabled}
 	return handler.NewPushHandler(m, m), m
+}
+
+func newNotifications(m *mockPush) *handler.Notifications {
+	n := handler.NewNotifications(m, m, m, m)
+	n.People, n.PublicURL = m, "https://outsy.test"
+	return n
 }
 
 func withPersonID(req *http.Request, id uuid.UUID) *http.Request {
@@ -178,31 +196,75 @@ func TestPushSettings_AllOnUntilTurnedOff(t *testing.T) {
 
 func TestNotifications_HostHearsOncePerSpotInTenMinutes(t *testing.T) {
 	_, m := newPushHandler(true)
-	n := handler.NewNotifications(m, m, m, m)
+	n := newNotifications(m)
 	host := uuid.New()
 	spot := &model.Spot{ID: uuid.New(), OwnerID: &host, Title: "Volleyball"}
 
-	n.PulseRaised(spot)
-	n.PulseRaised(spot)
+	guest := uuid.New()
+	n.PulseRaised(spot, guest, 2, "")
+	n.PulseRaised(spot, guest, 1, "")
 	m.wait(t, 1)
 	time.Sleep(50 * time.Millisecond)
 
 	if len(m.sent) != 1 || m.to[0] != host || m.kinds[0] != push.KindPulse {
 		t.Fatalf("expected one pulse notification to the host, got %v %v", m.kinds, m.to)
 	}
-	if m.sent[0].Title != "Volleyball" || m.sent[0].Body != "2 going · 1 interested" || m.sent[0].Data["spot_id"] != spot.ID.String() {
+	if m.sent[0].Title != "Noa is going" || m.sent[0].Body != "Volleyball · 2 going · 1 interested" || m.sent[0].Data["spot_id"] != spot.ID.String() {
 		t.Fatalf("unexpected message: %+v", m.sent[0])
+	}
+	if m.sent[0].Image != "https://outsy.test/files/photos/noa.jpg" {
+		t.Fatalf("expected the guest's photo, got %q", m.sent[0].Image)
+	}
+}
+
+func TestNotifications_PulseWithMessageAlwaysReachesTheHost(t *testing.T) {
+	_, m := newPushHandler(true)
+	n := newNotifications(m)
+	host := uuid.New()
+	spot := &model.Spot{ID: uuid.New(), OwnerID: &host, Title: "Volleyball"}
+
+	n.PulseRaised(spot, uuid.New(), 2, "")
+	m.wait(t, 1)
+	n.PulseRaised(spot, uuid.New(), 1, "Bringing a ball")
+	m.wait(t, 2)
+
+	if m.sent[1].Title != "Noa is interested" || m.sent[1].Body != "Bringing a ball\nVolleyball · 2 going · 1 interested" {
+		t.Fatalf("expected the message above the counts, got %+v", m.sent[1])
+	}
+}
+
+func TestNotifications_TimesAreOnThePhonesClock(t *testing.T) {
+	_, m := newPushHandler(true)
+	m.tz = "Asia/Jerusalem"
+	n := newNotifications(m)
+	host, guest := uuid.New(), uuid.New()
+	m.going = []uuid.UUID{guest}
+	start := time.Date(2030, 7, 1, 15, 30, 0, 0, time.UTC)
+	spot := &model.Spot{ID: uuid.New(), OwnerID: &host, Name: "Dana", Title: "Volleyball", PhotoURL: "/files/photos/spot.jpg", EventStart: &start}
+
+	n.SpotTimeChanged(spot, start)
+	n.SendHeldChange(spot.ID)
+	m.wait(t, 1)
+	n.SpotDropped(spot, []uuid.UUID{uuid.New()})
+	m.wait(t, 2)
+
+	if m.sent[0].Body != "New time: 01.07 18:30" || m.sent[1].Body != "Volleyball · 01.07 18:30" {
+		t.Fatalf("expected local times, got %q, %q", m.sent[0].Body, m.sent[1].Body)
+	}
+	if m.sent[0].Image != "https://outsy.test/files/photos/spot.jpg" {
+		t.Fatalf("expected the spot's photo, got %q", m.sent[0].Image)
 	}
 }
 
 func TestNotifications_SpotChangeGoesToPeopleGoingNotTheHost(t *testing.T) {
 	_, m := newPushHandler(true)
-	n := handler.NewNotifications(m, m, m, m)
+	n := newNotifications(m)
 	host, guest := uuid.New(), uuid.New()
 	m.going = []uuid.UUID{host, guest}
 	spot := &model.Spot{ID: uuid.New(), OwnerID: &host, Title: "Volleyball"}
 
 	n.SpotMoved(spot, "North beach")
+	n.SendHeldChange(spot.ID)
 	m.wait(t, 1)
 	n.SpotCancelled(spot)
 	m.wait(t, 2)
@@ -217,12 +279,12 @@ func TestNotifications_SpotChangeGoesToPeopleGoingNotTheHost(t *testing.T) {
 
 func TestNotifications_CircleMembersAreInvited(t *testing.T) {
 	_, m := newPushHandler(true)
-	n := handler.NewNotifications(m, m, m, m)
+	n := newNotifications(m)
 	host, friend := uuid.New(), uuid.New()
 	m.going = []uuid.UUID{friend}
 
-	n.SpotDropped(uuid.New(), host, "Dana", "Coffee", nil)
-	n.SpotDropped(uuid.New(), host, "Dana", "Coffee", []uuid.UUID{uuid.New()})
+	n.SpotDropped(&model.Spot{ID: uuid.New(), OwnerID: &host, Name: "Dana", Title: "Coffee"}, nil)
+	n.SpotDropped(&model.Spot{ID: uuid.New(), OwnerID: &host, Name: "Dana", Title: "Coffee"}, []uuid.UUID{uuid.New()})
 	m.wait(t, 1)
 	time.Sleep(50 * time.Millisecond)
 
@@ -233,7 +295,7 @@ func TestNotifications_CircleMembersAreInvited(t *testing.T) {
 
 func TestNotifications_NewSpotNearAPlace(t *testing.T) {
 	_, m := newPushHandler(true)
-	n := handler.NewNotifications(m, m, m, m)
+	n := newNotifications(m)
 	host, neighbour := uuid.New(), uuid.New()
 	m.near = []model.PersonNearPlace{{PersonID: host, Kind: "home"}, {PersonID: neighbour, Kind: "home", Meters: 312}}
 
@@ -249,7 +311,7 @@ func TestNotifications_NewSpotNearAPlace(t *testing.T) {
 
 func TestNotifications_NamedFavouriteIsInTheTitle(t *testing.T) {
 	_, m := newPushHandler(true)
-	n := handler.NewNotifications(m, m, m, m)
+	n := newNotifications(m)
 	m.near = []model.PersonNearPlace{{PersonID: uuid.New(), Kind: "star", Label: "Gym", Meters: 1240}}
 
 	n.SpotPlaced(&model.Spot{ID: uuid.New(), Title: "Run", Categories: []string{"sports"}}, 32, 34)
@@ -262,7 +324,7 @@ func TestNotifications_NamedFavouriteIsInTheTitle(t *testing.T) {
 
 func TestNotifications_NearAPlaceStopsAtTheDailyLimit(t *testing.T) {
 	_, m := newPushHandler(true)
-	n := handler.NewNotifications(m, m, m, m)
+	n := newNotifications(m)
 	m.near = []model.PersonNearPlace{{PersonID: uuid.New(), Kind: "work"}}
 
 	for i := 0; i < 7; i++ {
@@ -278,15 +340,15 @@ func TestNotifications_NearAPlaceStopsAtTheDailyLimit(t *testing.T) {
 
 func TestNotifications_OneInvitePerHostWhileQuiet(t *testing.T) {
 	_, m := newPushHandler(true)
-	n := handler.NewNotifications(m, m, m, m)
+	n := newNotifications(m)
 	host, other := uuid.New(), uuid.New()
 	m.going = []uuid.UUID{uuid.New()}
 	circles := []uuid.UUID{uuid.New()}
 
 	for i := 0; i < 3; i++ {
-		n.SpotDropped(uuid.New(), host, "Dana", "Coffee", circles)
+		n.SpotDropped(&model.Spot{ID: uuid.New(), OwnerID: &host, Name: "Dana", Title: "Coffee"}, circles)
 	}
-	n.SpotDropped(uuid.New(), other, "Noa", "Run", circles)
+	n.SpotDropped(&model.Spot{ID: uuid.New(), OwnerID: &other, Name: "Noa", Title: "Run"}, circles)
 	m.wait(t, 2)
 	time.Sleep(50 * time.Millisecond)
 
@@ -297,17 +359,121 @@ func TestNotifications_OneInvitePerHostWhileQuiet(t *testing.T) {
 
 func TestNotifications_LimitsCanBeChanged(t *testing.T) {
 	_, m := newPushHandler(true)
-	n := handler.NewNotifications(m, m, m, m)
+	n := newNotifications(m)
 	n.SetLimits(model.NotificationLimits{InviteQuietMinutes: 0, NewSpotDaily: 4})
 	m.going = []uuid.UUID{uuid.New()}
 
 	for i := 0; i < 6; i++ {
-		n.SpotDropped(uuid.New(), uuid.New(), "Dana", "Coffee", []uuid.UUID{uuid.New()})
+		owner := uuid.New()
+		n.SpotDropped(&model.Spot{ID: uuid.New(), OwnerID: &owner, Name: "Dana", Title: "Coffee"}, []uuid.UUID{uuid.New()})
 	}
 	m.wait(t, 4)
 	time.Sleep(50 * time.Millisecond)
 
 	if len(m.sent) != 4 {
 		t.Fatalf("expected the daily limit of 4, got %d", len(m.sent))
+	}
+}
+
+func TestNotifications_SavingTheSamePlaceIsNotAMove(t *testing.T) {
+	_, m := newPushHandler(true)
+	host, lat, lng := uuid.New(), 32.0853, 34.7818
+	m.going = []uuid.UUID{uuid.New()}
+	spot := &model.Spot{ID: uuid.New(), OwnerID: &host, Title: "Volleyball", Lat: &lat, Lng: &lng}
+	h := handler.NewSpotHandler(&mockSpotRepo{
+		findByIDFn:       func(ctx context.Context, id uuid.UUID) (*model.Spot, error) { return spot, nil },
+		updateLocationFn: func(ctx context.Context, id uuid.UUID, lat, lng float64, locationName string) error { return nil },
+	})
+	n := newNotifications(m)
+	h.Notify = n
+
+	saveAt := func(lat float64) {
+		body := `{"lat":` + strconv.FormatFloat(lat, 'f', -1, 64) + `,"lng":34.7818,"location_name":"North beach"}`
+		req := handler.WithTestAdmin(httptest.NewRequest(http.MethodPost, "/spots/x/location", strings.NewReader(body)))
+		rctx := chi.NewRouteContext()
+		rctx.URLParams.Add("spotId", spot.ID.String())
+		h.UpdateLocation(httptest.NewRecorder(), req.WithContext(context.WithValue(req.Context(), chi.RouteCtxKey, rctx)))
+	}
+	saveAt(32.0853)
+	saveAt(32.09)
+	n.SendHeldChange(spot.ID)
+	m.wait(t, 1)
+	time.Sleep(50 * time.Millisecond)
+
+	if len(m.sent) != 1 || m.sent[0].Body != "New place: North beach" {
+		t.Fatalf("expected one notification, for the real move, got %+v", m.sent)
+	}
+}
+
+func TestNotifications_ChangesInARowArriveAsOne(t *testing.T) {
+	_, m := newPushHandler(true)
+	n := newNotifications(m)
+	host, guest := uuid.New(), uuid.New()
+	m.going = []uuid.UUID{guest}
+	spot := &model.Spot{ID: uuid.New(), OwnerID: &host, Title: "Volleyball"}
+
+	n.SpotMoved(spot, "South beach")
+	n.SpotNote(spot, "Bring water")
+	n.SpotMoved(spot, "North beach")
+	time.Sleep(50 * time.Millisecond)
+	if len(m.sent) != 0 {
+		t.Fatalf("expected the changes to wait, got %+v", m.sent)
+	}
+	n.SendHeldChange(spot.ID)
+	m.wait(t, 1)
+	n.SendHeldChange(spot.ID)
+	time.Sleep(50 * time.Millisecond)
+
+	if len(m.sent) != 1 || m.sent[0].Body != "New place: North beach\nBring water" {
+		t.Fatalf("expected one notification with the latest place and the note, got %+v", m.sent)
+	}
+}
+
+func TestNotifications_CancellingDropsWaitingChanges(t *testing.T) {
+	_, m := newPushHandler(true)
+	n := newNotifications(m)
+	host := uuid.New()
+	m.going = []uuid.UUID{uuid.New()}
+	spot := &model.Spot{ID: uuid.New(), OwnerID: &host, Title: "Volleyball"}
+
+	n.SpotMoved(spot, "North beach")
+	n.SpotCancelled(spot)
+	m.wait(t, 1)
+	n.SendHeldChange(spot.ID)
+	time.Sleep(50 * time.Millisecond)
+
+	if len(m.sent) != 1 || m.sent[0].Body != "This spot was cancelled" {
+		t.Fatalf("expected only the cancellation, got %+v", m.sent)
+	}
+}
+
+func TestNotifications_MaybeHearsOnlyTimeAndCancellation(t *testing.T) {
+	_, m := newPushHandler(true)
+	n := newNotifications(m)
+	host, coming, maybe := uuid.New(), uuid.New(), uuid.New()
+	m.going, m.maybe = []uuid.UUID{coming, maybe}, []uuid.UUID{maybe}
+	spot := &model.Spot{ID: uuid.New(), OwnerID: &host, Title: "Volleyball"}
+
+	n.SpotMoved(spot, "North beach")
+	n.SendHeldChange(spot.ID)
+	m.wait(t, 1)
+	n.SpotTimeChanged(spot, time.Now())
+	n.SpotNote(spot, "Bring water")
+	n.SendHeldChange(spot.ID)
+	m.wait(t, 3)
+	n.SpotCancelled(spot)
+	m.wait(t, 5)
+
+	var toMaybe []string
+	for i, id := range m.to {
+		if id == maybe {
+			toMaybe = append(toMaybe, m.sent[i].Body)
+		}
+	}
+	if len(m.sent) != 5 || !slices.Equal(toMaybe, []string{"The time has changed", "This spot was cancelled"}) {
+		t.Fatalf("expected Maybe to hear the time and the cancellation only, got %q of %d", toMaybe, len(m.sent))
+	}
+	if m.sent[1].Body != "The time has changed\nBring water" {
+		t.Fatalf("expected the person coming to get the time and the note, got %q", m.sent[1].Body)
 	}
 }

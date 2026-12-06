@@ -14,7 +14,7 @@ import (
 
 // PushStore keeps the phones that can receive notifications and each person's switches.
 type PushStore interface {
-	Save(ctx context.Context, personID uuid.UUID, token, lang string) error
+	Save(ctx context.Context, personID uuid.UUID, token, lang, tz string) error
 	Delete(ctx context.Context, token string) error
 	KindsOff(ctx context.Context, personID uuid.UUID) ([]string, error)
 	SetKind(ctx context.Context, personID uuid.UUID, kind string, on bool) error
@@ -23,7 +23,7 @@ type PushStore interface {
 // PushNotifier notifies a person; it reports how many phones got the message.
 type PushNotifier interface {
 	Enabled() bool
-	Notify(ctx context.Context, personID uuid.UUID, kind string, build func(lang string) push.Message) (int, error)
+	Notify(ctx context.Context, personID uuid.UUID, kind string, build func(phone push.Phone) push.Message) (int, error)
 }
 
 type PushHandler struct {
@@ -48,6 +48,8 @@ type pushTokenRequest struct {
 	Token string `json:"token"`
 	// Lang is the app's language on this phone ("he"); notifications arrive in it.
 	Lang string `json:"lang"`
+	// TZ is the phone's time zone ("Asia/Jerusalem"); times in notifications are shown in it.
+	TZ string `json:"tz"`
 }
 
 // SaveToken registers the caller's phone (after login, and whenever Firebase replaces the token).
@@ -64,7 +66,7 @@ func (h *PushHandler) SaveToken(w http.ResponseWriter, r *http.Request) {
 	if req.Lang == "" {
 		req.Lang = "en"
 	}
-	if err := h.store.Save(r.Context(), personID, req.Token, req.Lang); err != nil {
+	if err := h.store.Save(r.Context(), personID, req.Token, req.Lang, req.TZ); err != nil {
 		log.Printf("save push token error: %v", err)
 		writeError(w, http.StatusInternalServerError, "failed to register the phone")
 		return
@@ -164,7 +166,7 @@ func (h *PushHandler) SendTest(w http.ResponseWriter, r *http.Request) {
 	if req.SpotID != "" {
 		msg.Data = map[string]string{"spot_id": req.SpotID}
 	}
-	sent, err := h.notifier.Notify(r.Context(), personID, "", func(string) push.Message { return msg })
+	sent, err := h.notifier.Notify(r.Context(), personID, "", func(push.Phone) push.Message { return msg })
 	if err != nil {
 		log.Printf("send test push error: %v", err)
 		writeError(w, http.StatusInternalServerError, "failed to send the notification")

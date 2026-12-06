@@ -19,6 +19,8 @@ import (
 type Message struct {
 	Title string
 	Body  string
+	// Image is the address of the picture shown beside the text (a face, a spot photo, the logo).
+	Image string
 	Data  map[string]string
 }
 
@@ -57,13 +59,17 @@ func (s *Sender) Send(ctx context.Context, token string, m Message) error {
 	if m.Data != nil {
 		extra, _ = json.Marshal(m.Data)
 	}
+	shown := map[string]string{"channel_id": "default"}
+	if m.Image != "" {
+		shown["image"] = m.Image
+	}
 	body, _ := json.Marshal(map[string]any{"message": map[string]any{
 		"token":        token,
 		"notification": map[string]string{"title": m.Title, "body": m.Body},
 		"data":         map[string]string{"body": string(extra)},
 		"android": map[string]any{
 			"priority":     "HIGH",
-			"notification": map[string]string{"channel_id": "default"},
+			"notification": shown,
 		},
 	}})
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, s.url, bytes.NewReader(body))
@@ -99,10 +105,12 @@ const (
 // Kinds lists every kind, in the order Settings shows them.
 var Kinds = []string{KindPulse, KindSpotChange, KindCircleSpot, KindNearPlace, KindReminder}
 
-// Phone is one registered phone and the language its app runs in.
+// Phone is one registered phone, the language its app runs in and its time zone ("Asia/Jerusalem";
+// empty for an app that never told us).
 type Phone struct {
 	Token string
 	Lang  string
+	TZ    string
 }
 
 // TokenStore is where a person's phones are kept.
@@ -121,9 +129,9 @@ type Notifier struct {
 // Enabled is false when the server has no Firebase key (push is off).
 func (n *Notifier) Enabled() bool { return n.Sender != nil }
 
-// Notify sends a message of this kind to every phone of the person, in each phone's language, and
+// Notify sends a message of this kind to every phone of the person, built for each phone, and
 // forgets phones Firebase no longer knows. It returns how many phones got it.
-func (n *Notifier) Notify(ctx context.Context, personID uuid.UUID, kind string, build func(lang string) Message) (int, error) {
+func (n *Notifier) Notify(ctx context.Context, personID uuid.UUID, kind string, build func(phone Phone) Message) (int, error) {
 	if !n.Enabled() {
 		return 0, nil
 	}
@@ -133,7 +141,7 @@ func (n *Notifier) Notify(ctx context.Context, personID uuid.UUID, kind string, 
 	}
 	sent := 0
 	for _, phone := range phones {
-		err := n.Sender.Send(ctx, phone.Token, build(phone.Lang))
+		err := n.Sender.Send(ctx, phone.Token, build(phone))
 		switch {
 		case err == nil:
 			sent++
