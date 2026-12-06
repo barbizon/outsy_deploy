@@ -19,8 +19,6 @@ import (
 type Message struct {
 	Title string
 	Body  string
-	// Image is the address of the picture shown beside the text (a face, a spot photo, the logo).
-	Image string
 	Data  map[string]string
 }
 
@@ -59,17 +57,13 @@ func (s *Sender) Send(ctx context.Context, token string, m Message) error {
 	if m.Data != nil {
 		extra, _ = json.Marshal(m.Data)
 	}
-	shown := map[string]string{"channel_id": "default"}
-	if m.Image != "" {
-		shown["image"] = m.Image
-	}
 	body, _ := json.Marshal(map[string]any{"message": map[string]any{
 		"token":        token,
 		"notification": map[string]string{"title": m.Title, "body": m.Body},
 		"data":         map[string]string{"body": string(extra)},
 		"android": map[string]any{
 			"priority":     "HIGH",
-			"notification": shown,
+			"notification": map[string]string{"channel_id": "default"},
 		},
 	}})
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, s.url, bytes.NewReader(body))

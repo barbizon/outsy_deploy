@@ -120,7 +120,7 @@ func main() {
 	myPlaceHandler := handler.NewMyPlaceHandler(myPlaceRepo)
 	notifications := handler.NewNotifications(notifier, pushTokenRepo, signalRepo, myPlaceRepo)
 	notificationLimitsHandler := handler.NewNotificationLimitsHandler(repository.NewNotificationLimitsRepository(pool), notifications)
-	notifications.People, notifications.PublicURL = personRepo, cfg.APIBaseURL
+	notifications.People = personRepo
 	signalHandler.Notify, spotHandler.Notify, personHandler.Notify = notifications, notifications, notifications
 	blockRepo := repository.NewBlockRepository(pool)
 	blockHandler := handler.NewBlockHandler(blockRepo)

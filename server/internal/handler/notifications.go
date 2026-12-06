@@ -36,12 +36,10 @@ type Notifications struct {
 	}
 
 	nearby NearbyPeople
-	// People gives the name and photo of who pulsed or hosts.
+	// People gives the name of who pulsed.
 	People interface {
 		FindByID(ctx context.Context, id uuid.UUID) (*model.Person, error)
 	}
-	// PublicURL is the server's own address; pictures in notifications are linked from it.
-	PublicURL string
 	// Blocks, when set, keeps "near your place" notifications away from people parted from the host.
 	Blocks interface {
 		PartedFrom(ctx context.Context, personID uuid.UUID) ([]uuid.UUID, error)
@@ -121,24 +119,6 @@ func dotted(parts ...string) string {
 	return strings.Join(slices.DeleteFunc(parts, func(p string) bool { return p == "" }), " · ")
 }
 
-// picture is the full address of a stored photo; the Outsy logo when there is none.
-func (n *Notifications) picture(photoURL string) string {
-	if photoURL == "" {
-		photoURL = "/files/app_images/outsy-logo.png"
-	}
-	return n.PublicURL + photoURL
-}
-
-// spotPicture is the spot's photo, or else its host's face.
-func (n *Notifications) spotPicture(ctx context.Context, spot *model.Spot) string {
-	if spot.PhotoURL == "" && spot.OwnerID != nil {
-		if host, err := n.People.FindByID(ctx, *spot.OwnerID); err == nil {
-			return n.picture(host.PhotoURL)
-		}
-	}
-	return n.picture(spot.PhotoURL)
-}
-
 func (n *Notifications) run(what string, job func(ctx context.Context) error) {
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
@@ -185,13 +165,12 @@ func (n *Notifications) PulseRaised(spot *model.Spot, personID uuid.UUID, pulseT
 		if err != nil {
 			return err
 		}
-		image := n.picture(person.PhotoURL)
 		_, err = n.notifier.Notify(ctx, *spot.OwnerID, push.KindPulse, func(phone push.Phone) push.Message {
 			body := dotted(spot.Title, pushText(phone.Lang, "pulse", counts.Committed+counts.Here, counts.Interested))
 			if message != "" {
 				body = message + "\n" + body
 			}
-			return push.Message{Title: pushText(phone.Lang, pulseTitles[pulseType], person.Name), Body: body, Image: image, Data: spotData(spot.ID)}
+			return push.Message{Title: pushText(phone.Lang, pulseTitles[pulseType], person.Name), Body: body, Data: spotData(spot.ID)}
 		})
 		return err
 	})
@@ -268,7 +247,6 @@ func (n *Notifications) sendChange(spot *model.Spot, texts map[string]changeText
 		return
 	}
 	n.run("spot change", func(ctx context.Context) error {
-		image := n.spotPicture(ctx, spot)
 		for _, id := range everyone {
 			parts := changeParts
 			if !slices.Contains(coming, id) {
@@ -283,7 +261,7 @@ func (n *Notifications) sendChange(spot *model.Spot, texts map[string]changeText
 				for i, part := range parts {
 					lines[i] = texts[part](phone)
 				}
-				return push.Message{Title: spot.Title, Body: strings.Join(lines, "\n"), Image: image, Data: spotData(spot.ID)}
+				return push.Message{Title: spot.Title, Body: strings.Join(lines, "\n"), Data: spotData(spot.ID)}
 			}); err != nil {
 				log.Printf("notify %s: %v", push.KindSpotChange, err)
 			}
@@ -335,9 +313,8 @@ func (n *Notifications) SpotDropped(spot *model.Spot, circleIDs []uuid.UUID) {
 				invited = append(invited, id)
 			}
 		}
-		image := n.spotPicture(ctx, spot)
 		n.toAll(ctx, invited, nil, push.KindCircleSpot, func(phone push.Phone) push.Message {
-			return push.Message{Title: pushText(phone.Lang, "invite", spot.Name), Body: dotted(spot.Title, whenText(spot.EventStart, phone.TZ)), Image: image, Data: spotData(spot.ID)}
+			return push.Message{Title: pushText(phone.Lang, "invite", spot.Name), Body: dotted(spot.Title, whenText(spot.EventStart, phone.TZ)), Data: spotData(spot.ID)}
 		})
 		return nil
 	})
@@ -363,7 +340,6 @@ func (n *Notifications) SpotPlaced(spot *model.Spot, lat, lng float64) {
 				return err
 			}
 		}
-		image := n.spotPicture(ctx, spot)
 		for _, p := range people {
 			if (spot.OwnerID != nil && p.PersonID == *spot.OwnerID) || slices.Contains(parted, p.PersonID) || !n.nearAllowed(p.PersonID) {
 				continue
@@ -378,7 +354,7 @@ func (n *Notifications) SpotPlaced(spot *model.Spot, lat, lng float64) {
 				if p.Label != "" {
 					from = pushText(lang, "from_named", distanceText(lang, p.Meters), p.Label)
 				}
-				return push.Message{Title: title, Body: dotted(spot.Title, whenText(spot.EventStart, phone.TZ), from), Image: image, Data: spotData(spot.ID)}
+				return push.Message{Title: title, Body: dotted(spot.Title, whenText(spot.EventStart, phone.TZ), from), Data: spotData(spot.ID)}
 			}); err != nil {
 				log.Printf("notify %s: %v", push.KindNearPlace, err)
 			}

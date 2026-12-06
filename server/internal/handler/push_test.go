@@ -69,7 +69,7 @@ func (m *mockPush) Delete(ctx context.Context, token string) error {
 	return nil
 }
 func (m *mockPush) FindByID(ctx context.Context, id uuid.UUID) (*model.Person, error) {
-	return &model.Person{ID: id, Name: "Noa", PhotoURL: "/files/photos/noa.jpg"}, nil
+	return &model.Person{ID: id, Name: "Noa"}, nil
 }
 func (m *mockPush) Enabled() bool { return m.enabled }
 func (m *mockPush) Notify(ctx context.Context, personID uuid.UUID, kind string, build func(phone push.Phone) push.Message) (int, error) {
@@ -102,7 +102,7 @@ func newPushHandler(enabled bool) (*handler.PushHandler, *mockPush) {
 
 func newNotifications(m *mockPush) *handler.Notifications {
 	n := handler.NewNotifications(m, m, m, m)
-	n.People, n.PublicURL = m, "https://outsy.test"
+	n.People = m
 	return n
 }
 
@@ -212,9 +212,6 @@ func TestNotifications_HostHearsOncePerSpotInTenMinutes(t *testing.T) {
 	if m.sent[0].Title != "Noa is going" || m.sent[0].Body != "Volleyball · 2 going · 1 interested" || m.sent[0].Data["spot_id"] != spot.ID.String() {
 		t.Fatalf("unexpected message: %+v", m.sent[0])
 	}
-	if m.sent[0].Image != "https://outsy.test/files/photos/noa.jpg" {
-		t.Fatalf("expected the guest's photo, got %q", m.sent[0].Image)
-	}
 }
 
 func TestNotifications_PulseWithMessageAlwaysReachesTheHost(t *testing.T) {
@@ -240,7 +237,7 @@ func TestNotifications_TimesAreOnThePhonesClock(t *testing.T) {
 	host, guest := uuid.New(), uuid.New()
 	m.going = []uuid.UUID{guest}
 	start := time.Date(2030, 7, 1, 15, 30, 0, 0, time.UTC)
-	spot := &model.Spot{ID: uuid.New(), OwnerID: &host, Name: "Dana", Title: "Volleyball", PhotoURL: "/files/photos/spot.jpg", EventStart: &start}
+	spot := &model.Spot{ID: uuid.New(), OwnerID: &host, Name: "Dana", Title: "Volleyball", EventStart: &start}
 
 	n.SpotTimeChanged(spot, start)
 	n.SendHeldChange(spot.ID)
@@ -250,9 +247,6 @@ func TestNotifications_TimesAreOnThePhonesClock(t *testing.T) {
 
 	if m.sent[0].Body != "New time: 01.07 18:30" || m.sent[1].Body != "Volleyball · 01.07 18:30" {
 		t.Fatalf("expected local times, got %q, %q", m.sent[0].Body, m.sent[1].Body)
-	}
-	if m.sent[0].Image != "https://outsy.test/files/photos/spot.jpg" {
-		t.Fatalf("expected the spot's photo, got %q", m.sent[0].Image)
 	}
 }
 
