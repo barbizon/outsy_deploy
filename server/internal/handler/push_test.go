@@ -282,7 +282,7 @@ func TestNotifications_CircleMembersAreInvited(t *testing.T) {
 	m.wait(t, 1)
 	time.Sleep(50 * time.Millisecond)
 
-	if len(m.sent) != 1 || m.to[0] != friend || m.sent[0].Title != "Dana invites you" || m.sent[0].Body != "Coffee" {
+	if len(m.sent) != 1 || m.to[0] != friend || m.sent[0].Title != "Dana invites you" || m.sent[0].Body != "Coffee" || m.sent[0].Data["kind"] != "new_spot" {
 		t.Fatalf("expected one invitation to the friend, got %+v", m.sent)
 	}
 }
@@ -298,7 +298,7 @@ func TestNotifications_NewSpotNearAPlace(t *testing.T) {
 	m.wait(t, 1)
 	time.Sleep(50 * time.Millisecond)
 
-	if len(m.sent) != 1 || m.to[0] != neighbour || m.sent[0].Title != "Dana dropped a spot" || m.sent[0].Body != "Padel · 300 m from home" {
+	if len(m.sent) != 1 || m.to[0] != neighbour || m.sent[0].Title != "Dana dropped a spot" || m.sent[0].Body != "Padel · 300 m from home" || m.sent[0].Data["kind"] != "new_spot" {
 		t.Fatalf("expected one notification to the neighbour, got %+v", m.sent)
 	}
 }

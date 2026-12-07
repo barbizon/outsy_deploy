@@ -94,6 +94,12 @@ func spotData(spotID uuid.UUID) map[string]string {
 	return map[string]string{"spot_id": spotID.String()}
 }
 
+// newSpotData marks a push about a spot that just appeared: an app open on the map drops it in
+// with the mascot instead of showing a banner.
+func newSpotData(spotID uuid.UUID) map[string]string {
+	return map[string]string{"spot_id": spotID.String(), "kind": "new_spot"}
+}
+
 // pulseTitles is the title of a pulse notification by pulse type: 1 interested, 2 going, 3 here.
 var pulseTitles = map[int]string{1: "is_interested", 2: "is_going", 3: "is_here"}
 
@@ -314,7 +320,7 @@ func (n *Notifications) SpotDropped(spot *model.Spot, circleIDs []uuid.UUID) {
 			}
 		}
 		n.toAll(ctx, invited, nil, push.KindCircleSpot, func(phone push.Phone) push.Message {
-			return push.Message{Title: pushText(phone.Lang, "invite", spot.Name), Body: dotted(spot.Title, whenText(spot.EventStart, phone.TZ)), Data: spotData(spot.ID)}
+			return push.Message{Title: pushText(phone.Lang, "invite", spot.Name), Body: dotted(spot.Title, whenText(spot.EventStart, phone.TZ)), Data: newSpotData(spot.ID)}
 		})
 		return nil
 	})
@@ -354,7 +360,7 @@ func (n *Notifications) SpotPlaced(spot *model.Spot, lat, lng float64) {
 				if p.Label != "" {
 					from = pushText(lang, "from_named", distanceText(lang, p.Meters), p.Label)
 				}
-				return push.Message{Title: title, Body: dotted(spot.Title, whenText(spot.EventStart, phone.TZ), from), Data: spotData(spot.ID)}
+				return push.Message{Title: title, Body: dotted(spot.Title, whenText(spot.EventStart, phone.TZ), from), Data: newSpotData(spot.ID)}
 			}); err != nil {
 				log.Printf("notify %s: %v", push.KindNearPlace, err)
 			}
