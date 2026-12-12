@@ -101,7 +101,7 @@
     .cat { text-align: center; padding: 20px 8px 16px; border-radius: 22px; background: #fff; box-shadow: 0 8px 22px rgba(100, 60, 10, .1); font-weight: 800; font-size: 16px; }
     .cat i { display: block; font-style: normal; font-size: 34px; line-height: 1; margin-bottom: 10px; }
 
-    .final { position: relative; margin-top: 80px; overflow: hidden; background: linear-gradient(180deg, #FFF1E0, #FFE3C4); text-align: center; padding: 70px 0 0; }
+    .final { position: relative; z-index: 1; margin-top: 0; overflow: hidden; background: linear-gradient(180deg, #FFF1E0, #FFE3C4); text-align: center; padding: 70px 0 0; }
     .final .box2 { position: relative; z-index: 1; }
     .final p { margin: 14px auto 0; max-width: 28em; font-weight: 600; font-size: 20px; color: #4B443C; }
     .final .cta { justify-content: center; }
@@ -132,7 +132,7 @@
     .st p { margin-top: 6px; font-weight: 600; font-size: 16.5px; line-height: 1.5; color: #5A5249; }
     @media (max-width: 900px) { .hero { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 560px; background: linear-gradient(#E9E7F8 0%, #F3EDF6 38%, #FBEDE3 100%); will-change: transform, opacity; }
       .heroPic img { top: auto; bottom: 0; height: auto; object-fit: initial; -webkit-mask-image: linear-gradient(transparent, #000 24%); mask-image: linear-gradient(transparent, #000 24%); }
-      .band { position: relative; z-index: 1; border-radius: 28px 28px 0 0; }
+      .band { position: relative; z-index: 1; }
       .hero .heroGrid { padding-bottom: 0; } .hero .stage { display: none; } .stepList { grid-template-columns: 1fr; } }
 
     .stage { width: min(100%, 560px); min-height: 620px; }
@@ -153,12 +153,13 @@
     @media (prefers-reduced-motion: reduce) { .js .rv { opacity: 1; transform: none; transition: none; } .hero { position: relative !important; } }
 
     /* Slides: one idea per screen. On phones each slide fills the screen and the next slides over it. */
-    .slide { position: relative; display: flex; align-items: center; padding: 70px 0; }
+    .slide { position: sticky; top: 0; display: flex; align-items: center; min-height: 100vh; min-height: 100svh; padding: 60px 0; overflow: hidden; box-shadow: 0 -14px 34px rgba(60, 30, 0, .18); }
     .sx { width: min(1180px, 100% - 48px); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: center; }
-    .s1 { background: linear-gradient(160deg, #FFF3E4, #FFE2C2); --a: #FF6D00; }
-    .s2 { background: linear-gradient(160deg, #EAF6EE, #D3EEDC); --a: #1E9E5A; }
-    .s3 { background: linear-gradient(160deg, #F3EEFE, #E2D8FB); --a: #7C4DDB; }
-    .s4 { background: linear-gradient(160deg, #FFF6D8, #FFE7A6); --a: #E59A00; }
+    .slide { --a: #FF6D00; background: linear-gradient(90deg, rgba(255, 247, 236, .93) 0%, rgba(255, 247, 236, .78) 45%, rgba(255, 247, 236, .3) 100%), url(images/home/hero-wide.jpg) var(--pos, 50% 50%) / cover; }
+    .s1 { --pos: 0% 60%; } .s2 { --pos: 40% 60%; } .s4 { --pos: 80% 60%; } .s3 { --pos: 100% 70%; }
+    .after { position: relative; z-index: 1; width: 100%; max-width: none; background: #FFFBF6; box-shadow: 0 -14px 34px rgba(60, 30, 0, .18); }
+    .after { padding-bottom: 50px; }
+    .after > .section { width: min(1180px, 100% - 48px); margin-inline: auto; }
     .s2 .sx, .s4 .sx { direction: rtl; } .s2 .sx > *, .s4 .sx > * { direction: ltr; }
     .num { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; color: #fff; font-size: 30px; font-weight: 900; background: var(--a); box-shadow: 0 10px 22px rgba(0, 0, 0, .18); }
     .slide h2 { text-wrap: balance; margin-top: 18px; font-size: clamp(32px, 4.4vw, 54px); font-weight: 900; line-height: 1.05; letter-spacing: -.02em; text-align: left; }
@@ -177,7 +178,7 @@
     .duo .pf.b { rotate: 4deg; translate: -8% -3%; }
     .chat { width: min(100%, 460px); display: grid; gap: 14px; }
     .chead { justify-self: start; display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; background: rgba(255, 255, 255, .8); font-weight: 900; font-size: 14px; }
-    .chead i { width: 9px; height: 9px; border-radius: 50%; background: #1E9E5A; box-shadow: 0 0 0 4px rgba(30, 158, 90, .2); }
+    .chead i { width: 9px; height: 9px; border-radius: 50%; background: #FF6D00; box-shadow: 0 0 0 4px rgba(255, 109, 0, .2); }
     .msg { display: flex; align-items: flex-end; gap: 10px; }
     .av { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--c); font-size: 22px; font-weight: 900; }
     .bubble { padding: 12px 18px; border-radius: 22px 22px 22px 6px; background: #fff; box-shadow: 0 8px 20px rgba(40, 40, 60, .14); font-weight: 900; font-size: 17px; line-height: 1.25; }
@@ -186,10 +187,13 @@
     .spotc b { display: block; font-size: 20px; font-weight: 900; }
     .spotc span { display: block; margin-top: 2px; font-size: 14px; font-weight: 700; color: #6C645B; }
     .spotc .bt { display: flex; gap: 8px; margin-top: 12px; }
-    .spotc .bt i { flex: 1; text-align: center; font-style: normal; font-weight: 900; padding: 11px 0; border-radius: 12px; color: #fff; background: #FF6D00; }
-    .spotc .bt i.g { background: #10B981; }
+    .spotc .bt i { flex: 1; text-align: center; font-style: normal; font-weight: 900; padding: 11px 0; border-radius: 12px; color: #FF6D00; background: #FFEAD6; }
+    .spotc .bt i.g { color: #fff; background: #FF6D00; }
     @media (max-width: 900px) {
-      .slide { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 560px; padding: 24px 0; overflow: hidden; border-radius: 28px 28px 0 0; box-shadow: 0 -18px 40px rgba(60, 30, 0, .2); }
+      .slide { background: linear-gradient(180deg, rgba(255, 247, 236, .92) 0%, rgba(255, 247, 236, .72) 55%, rgba(255, 247, 236, .35) 100%), url(images/home/hero-tall.jpg) var(--posm, 50% 50%) / cover; }
+      .s1 { --posm: 0% 50%; } .s2 { --posm: 35% 50%; } .s4 { --posm: 70% 50%; } .s3 { --posm: 100% 50%; }
+      .after { margin-top: 0; }
+      .slide { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 560px; padding: 24px 0; overflow: hidden; box-shadow: 0 -14px 34px rgba(60, 30, 0, .18); }
       .sx { grid-template-columns: 1fr; gap: 14px; align-content: center; }
       .s2 .sx, .s4 .sx { direction: ltr; }
       .slide h2 { margin-top: 10px; font-size: clamp(28px, 8vw, 36px); }
@@ -319,8 +323,8 @@
     <div class="phone"><div class="screen"><img src="images/home/app-map.webp" alt=""></div></div>
     <div class="fcs">
       <div class="fc"><img src="images/home/coffee.jpg" alt=""><div class="tag"><span class="ico" style="--c:#FFB267">☕</span><span>Coffee hangout<small>450 m · in 10 min</small></span></div></div>
-      <div class="fc"><img src="images/home/run.jpg" alt=""><div class="tag"><span class="ico" style="--c:#8FC4FF">🏃</span><span>Evening run<small>1.2 km · in 30 min</small></span></div></div>
-      <div class="fc"><img src="images/home/jam.jpg" alt=""><div class="tag"><span class="ico" style="--c:#C8A2F5">🎵</span><span>Park jam<small>600 m · tonight</small></span></div></div>
+      <div class="fc"><img src="images/home/run.jpg" alt=""><div class="tag"><span class="ico" style="--c:#FFD9B0">🏃</span><span>Evening run<small>1.2 km · in 30 min</small></span></div></div>
+      <div class="fc"><img src="images/home/jam.jpg" alt=""><div class="tag"><span class="ico" style="--c:#FFE3C4">🎵</span><span>Park jam<small>600 m · tonight</small></span></div></div>
     </div>
   </div>
 </div>
@@ -349,16 +353,30 @@
   </div>
   <div class="vis"><div class="chat">
     <div class="chead rv"><i></i>Around you · 5 km</div>
-    <div class="msg rv" style="--rd:.05s"><span class="av" style="--c:#FFD08A">🍻</span><div class="bubble">It's happy hour at Monkey's Bar<small>300 m · now · 6 going</small></div></div>
-    <div class="msg rv" style="--rd:.2s"><span class="av" style="--c:#D9C2FA">🎶</span><div class="bubble">Street concert on the boulevard<small>450 m · tonight, 8 PM</small></div></div>
-    <div class="msg rv" style="--rd:.35s"><span class="av" style="--c:#BDE3C3">⚽</span><div class="bubble">Football 3×3 needs one more<small>500 m · in 20 min</small></div></div>
-    <div class="msg rv" style="--rd:.5s"><span class="av" style="--c:#BFD9FA">☕</span><div class="bubble">Coffee and chess in the park<small>700 m · in 40 min</small></div></div>
+    <div class="msg rv" style="--rd:.05s"><span class="av" style="--c:#FFD9B0">🍻</span><div class="bubble">It's happy hour at Monkey's Bar<small>300 m · now · 6 going</small></div></div>
+    <div class="msg rv" style="--rd:.2s"><span class="av" style="--c:#FFE3C4">🎶</span><div class="bubble">Street concert on the boulevard<small>450 m · tonight, 8 PM</small></div></div>
+    <div class="msg rv" style="--rd:.35s"><span class="av" style="--c:#FFD0A0">⚽</span><div class="bubble">Football 3×3 needs one more<small>500 m · in 20 min</small></div></div>
+    <div class="msg rv" style="--rd:.5s"><span class="av" style="--c:#FFEAD2">☕</span><div class="bubble">Coffee and chess in the park<small>700 m · in 40 min</small></div></div>
+  </div></div></div>
+</section>
+
+<section class="slide s4">
+  <div class="sx"><div class="txt">
+    <b class="num rv">3</b>
+    <h2 class="rv">Tap Going, and you're in</h2>
+    <p class="rv">Choose Maybe or Going and the host knows you're coming. See who else is joining, then show up and say hi.</p>
+  </div>
+  <div class="vis"><div class="chat">
+    <div class="spotc rv"><b>Basketball 3×3</b><span>1.2 km away · need one more</span><div class="bt"><i>Maybe</i><i class="g">Going</i></div></div>
+    <div class="msg rv" style="--rd:.1s"><span class="av" style="--c:#FFD0A0">D</span><div class="bubble">I'm in! 🙌<small>Dana · Going</small></div></div>
+    <div class="msg rv" style="--rd:.25s"><span class="av" style="--c:#FFD9B0">Y</span><div class="bubble">Maybe, 10 min late<small>Yoni · Maybe</small></div></div>
+    <div class="msg rv" style="--rd:.4s"><span class="av" style="--c:#FFEAD2">M</span><div class="bubble">Already here, bringing the ball<small>Maya · Here</small></div></div>
   </div></div></div>
 </section>
 
 <section class="slide s3">
   <div class="sx"><div class="txt">
-    <b class="num rv">3</b>
+    <b class="num rv">4</b>
     <h2 class="rv">Drop a spot</h2>
     <p class="rv">Got a plan? Pick the place, say what and when, and choose who sees it: everyone, or only your circles. It takes under a minute.</p>
     <div class="chips rv"><span>📍 Pick the place</span><span>🕒 Set the time</span><span>👥 Choose who sees it</span></div>
@@ -366,23 +384,8 @@
   <div class="vis duo"><div class="pf a rv"><img src="images/home/app-drop-place.webp" alt="Dropping a spot: the map with a pin and the address" loading="lazy"></div><div class="pf b rv" style="--rd:.15s"><img src="images/home/app-drop-what.webp" alt="The Drop a Spot form with categories and a title" loading="lazy"></div></div></div>
 </section>
 
-<section class="slide s4">
-  <div class="sx"><div class="txt">
-    <b class="num rv">4</b>
-    <h2 class="rv">Tap Going, and you're in</h2>
-    <p class="rv">Choose Maybe or Going and the host knows you're coming. See who else is joining, then show up and say hi.</p>
-  </div>
-  <div class="vis"><div class="chat">
-    <div class="spotc rv"><b>Basketball 3×3</b><span>1.2 km away · need one more</span><div class="bt"><i>Maybe</i><i class="g">Going</i></div></div>
-    <div class="msg rv" style="--rd:.1s"><span class="av" style="--c:#BDE3C3">D</span><div class="bubble">I'm in! 🙌<small>Dana · Going</small></div></div>
-    <div class="msg rv" style="--rd:.25s"><span class="av" style="--c:#FFD08A">Y</span><div class="bubble">Maybe, 10 min late<small>Yoni · Maybe</small></div></div>
-    <div class="msg rv" style="--rd:.4s"><span class="av" style="--c:#BFD9FA">M</span><div class="bubble">Already here, bringing the ball<small>Maya · Here</small></div></div>
-  </div></div></div>
-</section>
 
-</div>
-
-<div class="wrap">
+<div class="wrap after">
   <section class="section">
     <h2 class="rv">A city full of <span class="u2">opportunities</span></h2>
     <div class="cats rv">
@@ -400,6 +403,7 @@
   </div>
   <img class="sky" src="images/home/skyline.jpg" alt="" loading="lazy">
 </section>
+</div>
 </div>
 
 <footer>© 2026 OUTSY · <a href="privacy.html" data-box>Privacy</a> · <a href="delete-account.html" data-box>Delete account</a> · <a href="mailto:trucker.app.service@gmail.com?subject=OUTSY">Contact us</a></footer>
