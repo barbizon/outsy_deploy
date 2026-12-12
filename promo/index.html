@@ -114,8 +114,12 @@
       -webkit-mask-image: linear-gradient(transparent, #000 45%); mask-image: linear-gradient(transparent, #000 45%); }
     .leaf { position: absolute; top: 0; mix-blend-mode: multiply; pointer-events: none; opacity: .95; }
     .leaf.r { right: 0; width: clamp(200px, 30vw, 440px); -webkit-mask-image: radial-gradient(ellipse at top right, #000 35%, transparent 72%); mask-image: radial-gradient(ellipse at top right, #000 35%, transparent 72%); }
+    /* The photo band: the friends sit at the bottom left and melt into the city on the right. Nothing is drawn over them. */
+    .folks { position: absolute; left: 0; bottom: 0; width: min(60vw, 900px); height: auto; pointer-events: none;
+      -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30%), linear-gradient(to right, #000 78%, transparent); -webkit-mask-composite: source-in;
+      mask-image: linear-gradient(to bottom, transparent, #000 30%), linear-gradient(to right, #000 78%, transparent); mask-composite: intersect; }
     .hero .wrap { position: relative; z-index: 1; }
-    .hero .heroGrid { padding-bottom: clamp(120px, 15vw, 210px); }
+    .hero .heroGrid { padding-bottom: clamp(260px, 32vw, 450px); }
     .phone { margin: 0; }
     .stage .phone { width: min(70%, 300px); aspect-ratio: 9 / 18.2; margin-left: auto; margin-right: 6%; }
     .stage .phone.back { position: absolute; left: 0; bottom: -4%; width: min(48%, 210px); margin: 0; transform: rotate(-7deg); border-radius: 32px; padding: 7px; z-index: 0; }
@@ -128,7 +132,7 @@
     .st b { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; color: #fff; font-size: 26px; font-weight: 900; background: linear-gradient(135deg, #FF6D00, #FF9A3D); box-shadow: 0 8px 18px rgba(255, 109, 0, .35); }
     .st h3 { margin-top: 16px; font-size: 23px; font-weight: 900; }
     .st p { margin-top: 6px; font-weight: 600; font-size: 16.5px; line-height: 1.5; color: #5A5249; }
-    @media (max-width: 900px) { .hero .heroGrid { padding-bottom: 110px; } .leaf.r { display: none; } .stage .phone { margin-right: 0; margin-inline: auto; } .stage { width: min(100%, 380px); } .stage .phone:not(.back) { transform: rotate(4deg); } .stage .phone.back { left: 2%; bottom: -3%; width: 42%; } .stepList { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) { .hero .heroGrid { padding-bottom: 230px; } .leaf.r { display: none; } .folks { width: 100%; } .stage .phone { margin-right: 0; margin-inline: auto; } .stage { width: min(100%, 380px); } .stage .phone:not(.back) { transform: rotate(4deg); } .stage .phone.back { left: 2%; bottom: -3%; width: 42%; } .stepList { grid-template-columns: 1fr; } }
     @keyframes drop { from { opacity: 0; translate: 0 -40px; } to { opacity: 1; translate: 0 0; } }
     @keyframes float { to { translate: 0 -8px; } }
     @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
@@ -232,6 +236,7 @@
 <body>
 <div class="hero">
 <img class="leaf r" src="images/home/leaves-r.jpg" alt="">
+<img class="folks" src="images/home/friends.jpg" alt="Friends laughing together on the grass by the river">
 <img class="citySky" src="images/home/skyline.jpg" alt="">
 <div class="wrap">
 <header><a class="logo" href="#"><svg viewBox="0 0 30 38" aria-hidden="true"><path d="M15 1C7.3 1 1 7.2 1 14.8 1 25 15 37 15 37s14-12 14-22.2C29 7.2 22.7 1 15 1z" fill="#FF6D00"/><circle cx="15" cy="14.5" r="5.6" fill="#fff"/></svg>OUTSY</a></header>
@@ -240,8 +245,7 @@
     <h1><span>Meet people.</span><span>Do stuff.</span><span>In <span class="u" style="display:inline-block">your<svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9C50 2 110 2 197 8" fill="none" stroke="#FF6D00" stroke-width="5" stroke-linecap="round"/></svg></span> city.</span></h1>
     <p class="lead">Spontaneous activities, new friends and real-life adventures: right around you.</p>
     <div class="cta"><a class="get" href="https://github.com/barbizon/outsy_deploy/releases/download/apk/outsy.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M17.6 9.2a5.6 5.6 0 0 0-11.2 0zM7 10.4v7.1a1 1 0 0 0 1 1h.6V21a1.2 1.2 0 0 0 2.4 0v-2.5h2V21a1.2 1.2 0 0 0 2.4 0v-2.5h.6a1 1 0 0 0 1-1v-7.1zM4.4 10.4a1.1 1.1 0 0 0-1.1 1.1v4.4a1.1 1.1 0 0 0 2.2 0v-4.4a1.1 1.1 0 0 0-1.1-1.1zm15.2 0a1.1 1.1 0 0 0-1.1 1.1v4.4a1.1 1.1 0 0 0 2.2 0v-4.4a1.1 1.1 0 0 0-1.1-1.1z"/></svg><span>Download for Android<small>APK · 86 MB</small></span></a></div>
-      <img class="friends" src="images/home/friends.jpg" alt="Friends laughing together on the grass by the river">
-  </div>
+    </div>
   <div class="stage" aria-hidden="true">
     <svg class="spark" viewBox="0 0 54 54"><path d="M6 24 22 14M22 6l6 14M4 40l18-4"/></svg>
     <div class="phone back"><div class="screen"><img src="images/home/app-spot.webp" alt=""></div></div>
