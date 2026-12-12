@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>OUTSY · Meet people. Do stuff. In your area.</title>
-  <meta name="description" content="Spontaneous activities, new friends and real-life adventures, right around you. Discover, join in, or start your own spot.">
+  <title>OUTSY · Meet people. Do stuff. Right next to you.</title>
+  <meta name="description" content="Spontaneous plans, new friends and real-life moments, right next to you. Find what is happening nearby, join in, or start your own spot.">
   <meta name="theme-color" content="#FFF4E6">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap">
@@ -13,7 +13,10 @@
   <style>
     :root { --blue: #1B73E8; --orange: #FF6D00; --green: #10B981; --violet: #8B5CF6; --red: #EF4444; }
     * { box-sizing: border-box; margin: 0; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; scroll-snap-type: y mandatory; }
+    .hero, .final, .snapPt { scroll-snap-align: start; scroll-snap-stop: always; }
+    .slides { position: relative; }
+    .snapPt { position: absolute; left: 0; width: 1px; height: 100vh; height: 100svh; opacity: 0; pointer-events: none; }
     body {
       font-family: Nunito, system-ui, -apple-system, "Segoe UI", sans-serif; color: #1D1A17; background: #FFFBF6;
       overflow-x: hidden;
@@ -101,19 +104,19 @@
     .cat { text-align: center; padding: 20px 8px 16px; border-radius: 22px; background: #fff; box-shadow: 0 8px 22px rgba(100, 60, 10, .1); font-weight: 800; font-size: 16px; }
     .cat i { display: block; font-style: normal; font-size: 34px; line-height: 1; margin-bottom: 10px; }
 
-    .final { position: relative; z-index: 1; margin-top: 0; overflow: hidden; background: linear-gradient(180deg, #FFF1E0, #FFE3C4); text-align: center; padding: 70px 0 0; }
+    .final { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: center; min-height: 100vh; min-height: 100svh; overflow: hidden; background: linear-gradient(180deg, #FFF1E0, #FFE3C4); text-align: center; padding: 70px 0 0; box-shadow: 0 -14px 34px rgba(60, 30, 0, .18); }
     .final .box2 { position: relative; z-index: 1; }
     .final p { margin: 14px auto 0; max-width: 28em; font-weight: 600; font-size: 20px; color: #4B443C; }
     .final .cta { justify-content: center; }
-    .final .sky { display: block; width: 100%; height: clamp(90px, 16vw, 190px); object-fit: cover; object-position: center bottom; margin-top: 40px; -webkit-mask-image: linear-gradient(transparent, #000 40%); mask-image: linear-gradient(transparent, #000 40%); }
-    footer { padding: 18px 20px 22px; text-align: center; font-size: 14px; font-weight: 600; color: #6C645B; background: #FFE3C4; }
+    .final .sky { display: block; width: 100%; height: clamp(90px, 16vw, 190px); object-fit: cover; object-position: center bottom; margin-top: auto; flex: none; -webkit-mask-image: linear-gradient(transparent, #000 40%); mask-image: linear-gradient(transparent, #000 40%); }
+    footer { position: relative; z-index: 2; flex: none; padding: 18px 20px 22px; text-align: center; font-size: 14px; font-weight: 600; color: #6C645B; background: #FFE3C4; }
     footer a { font-weight: 800; }
 
 
     .hero .wrap { position: relative; z-index: 1; width: min(1400px, 100% - 48px); }
     .hero .stage { justify-self: end; }
     @media (min-width: 901px) and (max-width: 1250px) { .hero .stage { width: min(100%, 430px); margin-right: 0; } }
-    .hero { min-height: clamp(800px, 68vw, 1040px); }
+    .hero { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 640px; }
     .heroPic, .heroPic img { position: absolute; inset: 0; width: 100%; height: 100%; }
     .heroPic img { object-fit: cover; object-position: 8% 100%; }
     .hero .heroGrid { padding-bottom: 60px; align-items: start; }
@@ -315,8 +318,8 @@
 <header><a class="logo" href="#"><svg viewBox="0 0 30 38" aria-hidden="true"><path d="M15 1C7.3 1 1 7.2 1 14.8 1 25 15 37 15 37s14-12 14-22.2C29 7.2 22.7 1 15 1z" fill="#FF6D00"/><circle cx="15" cy="14.5" r="5.6" fill="#fff"/></svg>OUTSY</a></header>
 <div class="heroGrid">
   <div>
-    <h1><span>Meet people.</span><span>Do stuff.</span><span>In <span class="u" style="display:inline-block">your<svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9C50 2 110 2 197 8" fill="none" stroke="#FF6D00" stroke-width="5" stroke-linecap="round"/></svg></span> area.</span></h1>
-    <p class="lead">Spontaneous activities, new friends and real-life adventures: right around you.</p>
+    <h1><span>Meet people.</span><span>Do stuff.</span><span>Right <span class="u" style="display:inline-block">next<svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9C50 2 110 2 197 8" fill="none" stroke="#FF6D00" stroke-width="5" stroke-linecap="round"/></svg></span> to you.</span></h1>
+    <p class="lead">Spontaneous plans, new friends and real-life moments, just around the corner. Not far. Right here.</p>
     <div class="cta"><a class="get" href="https://github.com/barbizon/outsy_deploy/releases/download/apk/outsy.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M17.6 9.2a5.6 5.6 0 0 0-11.2 0zM7 10.4v7.1a1 1 0 0 0 1 1h.6V21a1.2 1.2 0 0 0 2.4 0v-2.5h2V21a1.2 1.2 0 0 0 2.4 0v-2.5h.6a1 1 0 0 0 1-1v-7.1zM4.4 10.4a1.1 1.1 0 0 0-1.1 1.1v4.4a1.1 1.1 0 0 0 2.2 0v-4.4a1.1 1.1 0 0 0-1.1-1.1zm15.2 0a1.1 1.1 0 0 0-1.1 1.1v4.4a1.1 1.1 0 0 0 2.2 0v-4.4a1.1 1.1 0 0 0-1.1-1.1z"/></svg><span>Download for Android<small>APK · 86 MB</small></span></a></div>
     </div>
   <div class="stage" aria-hidden="true">
@@ -333,6 +336,7 @@
 
 <div class="band">
 <div class="slides">
+<i class="snapPt" style="top:0"></i><i class="snapPt" style="top:100vh;top:100svh"></i><i class="snapPt" style="top:200vh;top:200svh"></i><i class="snapPt" style="top:300vh;top:300svh"></i>
 
 <section class="slide s1">
   <div class="sx"><div class="txt">
@@ -348,11 +352,11 @@
 <section class="slide s2">
   <div class="sx"><div class="txt">
     <b class="num rv">2</b>
-    <h2 class="rv">Discover what's around</h2>
-    <p class="rv">Open the map and see what people near you are up to right now, from happy hours to street concerts.</p>
+    <h2 class="rv">See what's next to you</h2>
+    <p class="rv">Open the map and see what your neighbours are up to right now, a few steps away: happy hours, street concerts, a game that needs one more.</p>
   </div>
   <div class="vis"><div class="chat">
-    <div class="chead rv"><i></i>Around you · 5 km</div>
+    <div class="chead rv"><i></i>Next to you · 5 km</div>
     <div class="msg rv" style="--rd:.05s"><span class="av" style="--c:#FFD9B0">🍻</span><div class="bubble">It's happy hour at Monkey's Bar<small>300 m · now · 6 going</small></div></div>
     <div class="msg rv" style="--rd:.2s"><span class="av" style="--c:#FFE3C4">🎶</span><div class="bubble">Street concert on the boulevard<small>450 m · tonight, 8 PM</small></div></div>
     <div class="msg rv" style="--rd:.35s"><span class="av" style="--c:#FFD0A0">⚽</span><div class="bubble">Football 3×3 needs one more<small>500 m · in 20 min</small></div></div>
@@ -385,28 +389,18 @@
 </section>
 
 
-<div class="wrap after">
-  <section class="section">
-    <h2 class="rv">A city full of <span class="u2">opportunities</span></h2>
-    <div class="cats rv">
-      <div class="cat"><i>⚽</i>Sports</div><div class="cat"><i>☕</i>Coffee &amp; chill</div><div class="cat"><i>🎵</i>Music &amp; events</div>
-      <div class="cat"><i>⛰️</i>Outdoors</div><div class="cat"><i>🎨</i>Creative</div><div class="cat"><i>✨</i>And more</div>
-    </div>
-  </section>
-</div>
-
 <section class="final">
   <div class="box2 wrap">
-    <h2 class="rv" style="font-size:clamp(32px,4.6vw,56px);font-weight:900;letter-spacing:-.02em">Ready to explore?</h2>
-    <p>Download OUTSY and turn your city into a playground.</p>
+    <h2 class="rv" style="font-size:clamp(32px,4.6vw,56px);font-weight:900;letter-spacing:-.02em">Step outside. It's right here.</h2>
+    <p>Download OUTSY and meet the people living a few minutes from you.</p>
     <div class="cta"><a class="get" href="https://github.com/barbizon/outsy_deploy/releases/download/apk/outsy.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M17.6 9.2a5.6 5.6 0 0 0-11.2 0zM7 10.4v7.1a1 1 0 0 0 1 1h.6V21a1.2 1.2 0 0 0 2.4 0v-2.5h2V21a1.2 1.2 0 0 0 2.4 0v-2.5h.6a1 1 0 0 0 1-1v-7.1zM4.4 10.4a1.1 1.1 0 0 0-1.1 1.1v4.4a1.1 1.1 0 0 0 2.2 0v-4.4a1.1 1.1 0 0 0-1.1-1.1zm15.2 0a1.1 1.1 0 0 0-1.1 1.1v4.4a1.1 1.1 0 0 0 2.2 0v-4.4a1.1 1.1 0 0 0-1.1-1.1z"/></svg><span>Download for Android<small>APK · 86 MB</small></span></a></div>
   </div>
   <img class="sky" src="images/home/skyline.jpg" alt="" loading="lazy">
+  <footer>© 2026 OUTSY · <a href="privacy.html" data-box>Privacy</a> · <a href="delete-account.html" data-box>Delete account</a> · <a href="mailto:trucker.app.service@gmail.com?subject=OUTSY">Contact us</a></footer>
 </section>
 </div>
 </div>
 
-<footer>© 2026 OUTSY · <a href="privacy.html" data-box>Privacy</a> · <a href="delete-account.html" data-box>Delete account</a> · <a href="mailto:trucker.app.service@gmail.com?subject=OUTSY">Contact us</a></footer>
 
 <!-- guide:start -->
 <section id="guide" class="guide" aria-label="How OUTSY works">
@@ -600,19 +594,20 @@
 
 <div class="box-back" id="boxBack" aria-hidden="true"><div class="box" role="dialog" aria-modal="true"><button class="box-x" id="boxX" aria-label="Close">×</button><div id="boxBody"></div></div></div>
 <script>
-  // Scroll effects: the first screen fades and settles back as the next one slides over it; blocks rise in as they come into view.
+  // Scroll effects: each screen fades in as it rises over the previous one; blocks rise in as they come into view.
   (() => {
     document.documentElement.classList.add('js');
-    const hero = document.querySelector('.hero');
+    const panels = [...document.querySelectorAll('.slide, .final')];
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const phone = matchMedia('(max-width: 900px)');
     let ticking = false;
+    // each panel fades in as it rises over the previous one
     const update = () => {
       ticking = false;
-      if (!phone.matches || calm) { hero.style.opacity = ''; hero.style.transform = ''; return; }
-      const p = Math.min(1, Math.max(0, scrollY / innerHeight));
-      hero.style.opacity = String(1 - p * 0.85);
-      hero.style.transform = 'scale(' + (1 - p * 0.07) + ')';
+      panels.forEach((el) => {
+        if (calm) { el.style.opacity = ''; return; }
+        const p = Math.min(1, Math.max(0, 1 - el.getBoundingClientRect().top / innerHeight));
+        el.style.opacity = String(p);
+      });
     };
     addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
     addEventListener('resize', update);
