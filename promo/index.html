@@ -235,23 +235,27 @@
 
     /* The user guide slides in over the page (#guide in the address opens it). */
     /* Privacy and Delete account open here, in a box over the page, instead of leaving it. */
-    .box-back { position: fixed; inset: 0; z-index: 50; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 16px; background: rgba(4, 7, 26, .62); opacity: 0; pointer-events: none; transition: opacity .25s ease; }
+    .box-back { position: fixed; inset: 0; z-index: 50; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 16px; background: rgba(60, 30, 0, .5); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: 0; pointer-events: none; transition: opacity .25s ease; }
     .box-back.open { opacity: 1; pointer-events: auto; }
-    .box { position: relative; width: min(760px, 100%); max-height: min(88vh, 900px); overflow: auto; background: #F4F6FB; color: #1A2140; border-radius: 22px; padding: clamp(20px, 5vw, 30px) clamp(18px, 4.5vw, 28px) 26px; overflow-wrap: anywhere; box-shadow: 0 30px 80px rgba(0, 0, 0, .5); line-height: 1.6; transform: translateY(26px) scale(.94); transition: transform .32s cubic-bezier(.2, .9, .3, 1.15); }
+    .box { position: relative; width: min(760px, 100%); max-height: min(88vh, 900px); overflow: auto; background: #fff; color: #1D1A17; border-radius: 28px; padding: clamp(22px, 5vw, 36px) clamp(20px, 4.5vw, 34px) 30px; overflow-wrap: anywhere; box-shadow: 0 30px 80px rgba(60, 30, 0, .35); line-height: 1.6; transform: translateY(26px) scale(.94); transition: transform .32s cubic-bezier(.2, .9, .3, 1.15); }
     .box-back.open .box { transform: none; }
-    .box-x { position: sticky; top: 0; float: right; margin: -12px -10px 0 12px; width: 38px; height: 38px; border: 0; border-radius: 50%; background: #E3E8F2; color: #1A2140; font: 900 20px/1 Nunito, sans-serif; cursor: pointer; }
-    .box h1 { font-size: 28px; font-weight: 900; line-height: 1.2; }
-    .box .date { color: #5B6585; font-size: 14px; margin: 6px 0 20px; }
-    .box h2 { font-size: 19px; font-weight: 900; margin: 26px 0 8px; }
-    .box p, .box li { font-size: 16px; font-weight: 600; }
+    .box-x { position: sticky; top: 0; float: right; margin: -12px -10px 0 12px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: #FFF1E0; color: #FF6D00; font: 900 20px/1 Nunito, sans-serif; cursor: pointer; }
+    .box h1 { font-size: 30px; font-weight: 900; line-height: 1.1; letter-spacing: -.02em; }
+    .box .date { color: #8A7F73; font-size: 14px; font-weight: 700; margin: 8px 0 20px; }
+    .box h2 { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 900; margin: 28px 0 8px; }
+    .box h2::before { content: ""; flex: none; width: 6px; height: 20px; border-radius: 3px; background: #FF6D00; }
+    .box p, .box li { font-size: 16px; font-weight: 600; color: #4B443C; }
     .box p + p { margin-top: 10px; }
     .box ul, .box ol { padding-left: 22px; margin-top: 6px; }
     .box li + li { margin-top: 6px; }
-    .box a { color: #1B73E8; font-weight: 800; }
-    .box table { width: 100%; border-collapse: collapse; margin-top: 10px; background: #fff; border-radius: 12px; overflow: hidden; }
-    .box th, .box td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid #E3E8F2; font-size: 15px; font-weight: 600; }
-    .box th { font-weight: 900; background: #EAF0FB; }
-    .box .card { all: unset; display: block; background: #fff; border: 1px solid #E3E8F2; border-radius: 14px; padding: 16px 18px; margin-top: 14px; }
+    .box li::marker { color: #FF6D00; font-weight: 900; }
+    .box b { color: #1D1A17; }
+    .box a { color: #FF6D00; font-weight: 800; }
+    .box table { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 12px; background: #fff; border: 1px solid #F3E4D2; border-radius: 16px; overflow: hidden; }
+    .box th, .box td { text-align: left; vertical-align: top; padding: 11px 13px; border-bottom: 1px solid #F6EADB; font-size: 15px; font-weight: 600; color: #4B443C; }
+    .box tr:last-child td { border-bottom: 0; }
+    .box th { font-weight: 900; background: #FFF1E0; color: #1D1A17; }
+    .box .card { all: unset; display: block; background: #FFF6EC; border: 1px solid #F8DFC3; border-radius: 18px; padding: 16px 20px; margin-top: 14px; }
     @media (prefers-reduced-motion: reduce) { .box-back, .box { transition: none; } }
     .guide { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; background: rgba(7, 11, 36, .86); -webkit-backdrop-filter: blur(22px) saturate(140%); backdrop-filter: blur(22px) saturate(140%); translate: 100% 0; visibility: hidden; transition: translate .55s cubic-bezier(.2, .8, .2, 1), visibility 0s .55s; }
     .guide:target { translate: 0 0; visibility: visible; transition: translate .55s cubic-bezier(.2, .8, .2, 1); }

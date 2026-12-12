@@ -1,0 +1,32 @@
+/* Privacy and Delete account pages: same warm look as the home page. */
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: Nunito, system-ui, -apple-system, "Segoe UI", sans-serif; color: #1D1A17; line-height: 1.6; min-height: 100vh;
+  background:
+    linear-gradient(180deg, rgba(255, 251, 246, .55) 0, rgba(255, 251, 246, .93) 360px, #FFFBF6 560px),
+    url(images/home/hero-wide.jpg) center top / 100% 560px no-repeat,
+    #FFFBF6;
+}
+header { width: min(820px, 100% - 32px); margin: 0 auto; padding: 22px 0 6px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 24px; letter-spacing: .02em; text-decoration: none; color: #1D1A17; }
+.logo svg { width: 26px; height: 33px; }
+.back { padding: 9px 18px; border-radius: 999px; background: rgba(255, 255, 255, .85); color: #FF6D00; font-weight: 900; font-size: 15px; text-decoration: none; box-shadow: 0 6px 16px rgba(60, 30, 0, .12); }
+main { width: min(820px, 100% - 32px); margin: 18px auto 0; padding: clamp(24px, 5vw, 44px); background: #fff; border-radius: 28px; box-shadow: 0 24px 60px rgba(90, 45, 0, .14); }
+h1 { font-size: clamp(30px, 5vw, 42px); font-weight: 900; line-height: 1.1; letter-spacing: -.02em; }
+.date { color: #8A7F73; font-size: 14px; font-weight: 700; margin: 8px 0 22px; }
+h2 { display: flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 900; margin: 32px 0 10px; }
+h2::before { content: ""; flex: none; width: 6px; height: 22px; border-radius: 3px; background: #FF6D00; }
+p, li { font-size: 16px; font-weight: 600; color: #4B443C; }
+p + p { margin-top: 10px; }
+ul, ol { padding-left: 22px; margin-top: 6px; }
+li + li { margin-top: 6px; }
+li::marker { color: #FF6D00; font-weight: 900; }
+b { color: #1D1A17; }
+a { color: #FF6D00; font-weight: 800; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 12px; background: #fff; border: 1px solid #F3E4D2; border-radius: 16px; overflow: hidden; }
+th, td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid #F6EADB; font-size: 15px; font-weight: 600; color: #4B443C; }
+tr:last-child td { border-bottom: 0; }
+th { font-weight: 900; background: #FFF1E0; color: #1D1A17; }
+.card { background: #FFF6EC; border: 1px solid #F8DFC3; border-radius: 18px; padding: 16px 20px; margin-top: 14px; }
+footer { width: min(820px, 100% - 32px); margin: 0 auto; padding: 22px 0 40px; color: #8A7F73; font-size: 14px; font-weight: 700; text-align: center; }
+footer a { color: #8A7F73; }
