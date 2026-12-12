@@ -133,6 +133,19 @@
     .st h3 { margin-top: 16px; font-size: 23px; font-weight: 900; }
     .st p { margin-top: 6px; font-weight: 600; font-size: 16.5px; line-height: 1.5; color: #5A5249; }
     @media (max-width: 900px) { .hero .heroGrid { padding-bottom: 230px; } .leaf.r { display: none; } .folks { width: 100%; } .stage .phone { margin-right: 0; margin-inline: auto; } .stage { width: min(100%, 380px); } .stage .phone:not(.back) { transform: rotate(4deg); } .stage .phone.back { left: 2%; bottom: -3%; width: 42%; } .stepList { grid-template-columns: 1fr; } }
+
+    .stage { width: min(100%, 560px); min-height: 620px; }
+    .stage .phone { position: absolute; left: 0; top: 0; width: 52%; margin: 0; z-index: 1; }
+    .fcs { position: absolute; right: 0; top: 4%; width: 52%; display: flex; flex-direction: column; gap: 18px; z-index: 2; }
+    .fc { position: relative; border-radius: 22px; overflow: hidden; aspect-ratio: 16 / 11; box-shadow: 0 16px 34px rgba(100, 60, 10, .28); }
+    .fc:nth-child(1) { rotate: -2.5deg; translate: 2% 0; }
+    .fc:nth-child(2) { rotate: 2deg; translate: 4% 0; }
+    .fc:nth-child(3) { rotate: -1.5deg; translate: 1% 0; }
+    .fc img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .fc .tag { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; align-items: center; gap: 8px; padding: 7px 10px 7px 7px; border-radius: 999px; background: rgba(255, 255, 255, .95); font-weight: 900; font-size: 14px; }
+    .fc .tag small { display: block; font-weight: 700; font-size: 12px; color: #6C645B; }
+    .fc .ico { font-size: 14px; }
+    @media (max-width: 900px) { .fcs { display: none; } .stage { min-height: 0; } .stage .phone { position: relative; width: min(70%, 300px); margin-inline: auto; } }
     @keyframes drop { from { opacity: 0; translate: 0 -40px; } to { opacity: 1; translate: 0 0; } }
     @keyframes float { to { translate: 0 -8px; } }
     @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
@@ -248,8 +261,12 @@
     </div>
   <div class="stage" aria-hidden="true">
     <svg class="spark" viewBox="0 0 54 54"><path d="M6 24 22 14M22 6l6 14M4 40l18-4"/></svg>
-    <div class="phone back"><div class="screen"><img src="images/home/app-spot.webp" alt=""></div></div>
     <div class="phone"><div class="screen"><img src="images/home/app-map.webp" alt=""></div></div>
+    <div class="fcs">
+      <div class="fc"><img src="images/home/coffee.jpg" alt=""><div class="tag"><span class="ico" style="--c:#FFB267">☕</span><span>Coffee hangout<small>450 m · in 10 min</small></span></div></div>
+      <div class="fc"><img src="images/home/run.jpg" alt=""><div class="tag"><span class="ico" style="--c:#8FC4FF">🏃</span><span>Evening run<small>1.2 km · in 30 min</small></span></div></div>
+      <div class="fc"><img src="images/home/jam.jpg" alt=""><div class="tag"><span class="ico" style="--c:#C8A2F5">🎵</span><span>Park jam<small>600 m · tonight</small></span></div></div>
+    </div>
   </div>
 </div>
 </div>
@@ -271,16 +288,6 @@
       <div class="feat" style="--bg:#FFEBD8;--fg:#FF6D00"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg></div><h3>Discover</h3><p>See what's happening nearby.</p></div>
       <div class="feat" style="--bg:#DDF3E4;--fg:#1E9E5A"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><circle cx="5.5" cy="10" r="2.2"/><circle cx="18.5" cy="10" r="2.2"/><path d="M6.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5M2 18c0-2 1.5-3.6 3.5-3.8M22 18c0-2-1.5-3.6-3.5-3.8"/></svg></div><h3>Join in</h3><p>Meet people and be part of it.</p></div>
       <div class="feat" style="--bg:#EBE1FB;--fg:#7C4DDB"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><h3>Create</h3><p>Start your own spot and invite others.</p></div>
-    </div>
-  </section>
-
-  <section class="section">
-    <h2>Happening <span class="u2">around you</span></h2>
-    <div class="now">
-      <div class="pc"><img src="images/home/coffee.jpg" alt="" loading="lazy"><div class="tag"><span class="ico" style="--c:#FFB267">☕</span><span>Coffee hangout<small>450 m · in 10 min</small></span></div></div>
-      <div class="pc"><img src="images/home/run.jpg" alt="" loading="lazy"><div class="tag"><span class="ico" style="--c:#8FC4FF">🏃</span><span>Evening run<small>1.2 km · in 30 min</small></span></div></div>
-      <div class="pc"><img src="images/home/jam.jpg" alt="" loading="lazy"><div class="tag"><span class="ico" style="--c:#C8A2F5">🎵</span><span>Park jam<small>600 m · tonight</small></span></div></div>
-      <div class="pc"><img src="images/home/football.jpg" alt="" loading="lazy"><div class="tag"><span class="ico" style="--c:#9BE3A8">⚽</span><span>Football 3×3<small>500 m · in 20 min</small></span></div></div>
     </div>
   </section>
 
