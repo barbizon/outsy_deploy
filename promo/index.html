@@ -131,7 +131,10 @@
     .st b { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; color: #fff; font-size: 26px; font-weight: 900; background: linear-gradient(135deg, #FF6D00, #FF9A3D); box-shadow: 0 8px 18px rgba(255, 109, 0, .35); }
     .st h3 { margin-top: 16px; font-size: 23px; font-weight: 900; }
     .st p { margin-top: 6px; font-weight: 600; font-size: 16.5px; line-height: 1.5; color: #5A5249; }
-    @media (max-width: 900px) { .hero { min-height: max(640px, 167vw); } .heroPic img { object-position: center bottom; } .hero .heroGrid { padding-bottom: 0; } .hero .stage { display: none; } .appMobile { display: block; padding: 36px 0 0; text-align: center; } .appMobile .phone { width: min(70%, 290px); margin-inline: auto; transform: rotate(3deg); } .stepList { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) { .hero { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 560px; background: linear-gradient(#E9E7F8 0%, #F3EDF6 38%, #FBEDE3 100%); will-change: transform, opacity; }
+      .heroPic img { top: auto; bottom: 0; height: auto; object-fit: initial; -webkit-mask-image: linear-gradient(transparent, #000 24%); mask-image: linear-gradient(transparent, #000 24%); }
+      .band { position: relative; z-index: 1; margin-top: 0; border-radius: 28px 28px 0 0; box-shadow: 0 -18px 40px rgba(60, 30, 0, .22); }
+      .hero .heroGrid { padding-bottom: 0; } .hero .stage { display: none; } .appMobile { display: block; padding: 36px 0 0; text-align: center; } .appMobile .phone { width: min(70%, 290px); margin-inline: auto; transform: rotate(3deg); } .stepList { grid-template-columns: 1fr; } }
 
     .stage { width: min(100%, 560px); min-height: 620px; }
     .stage .phone { position: absolute; left: 0; top: 0; width: 52%; margin: 0; z-index: 1; }
@@ -145,6 +148,10 @@
     .fc .tag small { display: block; font-weight: 700; font-size: 12px; color: #6C645B; }
     .fc .ico { font-size: 14px; }
     @media (max-width: 900px) { .fcs { display: none; } .stage { min-height: 0; } .stage .phone { position: relative; width: min(70%, 300px); margin-inline: auto; } }
+
+    .js .rv { opacity: 0; transform: translateY(28px); transition: opacity .6s ease, transform .6s ease; transition-delay: var(--rd, 0s); }
+    .js .rv.in { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) { .js .rv { opacity: 1; transform: none; transition: none; } .hero { position: relative !important; } }
     @keyframes drop { from { opacity: 0; translate: 0 -40px; } to { opacity: 1; translate: 0 0; } }
     @keyframes float { to { translate: 0 -8px; } }
     @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
@@ -270,27 +277,27 @@
 
 <div class="band">
 <div class="wrap">
-  <div class="appMobile" aria-hidden="true"><div class="phone"><div class="screen"><img src="images/home/app-map.webp" alt=""></div></div></div>
+  <div class="appMobile rv" aria-hidden="true"><div class="phone"><div class="screen"><img src="images/home/app-map.webp" alt=""></div></div></div>
   <section class="section steps">
-    <h2>1, 2, 3 and <span class="u2">you're in</span></h2>
+    <h2 class="rv">1, 2, 3 and <span class="u2">you're in</span></h2>
     <div class="stepList">
-      <div class="st"><b>1</b><h3>Get the app</h3><p>Download OUTSY for Android and sign in with a code we email you. No password to remember.</p></div>
-      <div class="st"><b>2</b><h3>Find or drop a spot</h3><p>The map shows what's on around you. Tap a spot to see who's there, or drop your own in under a minute.</p></div>
-      <div class="st"><b>3</b><h3>Tap Going</h3><p>Choose Maybe or Going and the host knows you're coming. Show up, say hi, and you're in.</p></div>
+      <div class="st rv" style="--rd:0.0s"><b>1</b><h3>Get the app</h3><p>Download OUTSY for Android and sign in with a code we email you. No password to remember.</p></div>
+      <div class="st rv" style="--rd:0.12s"><b>2</b><h3>Find or drop a spot</h3><p>The map shows what's on around you. Tap a spot to see who's there, or drop your own in under a minute.</p></div>
+      <div class="st rv" style="--rd:0.24s"><b>3</b><h3>Tap Going</h3><p>Choose Maybe or Going and the host knows you're coming. Show up, say hi, and you're in.</p></div>
     </div>
   </section>
 
   <section class="section">
     <div class="three">
-      <div class="feat" style="--bg:#FFEBD8;--fg:#FF6D00"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg></div><h3>Discover</h3><p>See what's happening nearby.</p></div>
-      <div class="feat" style="--bg:#DDF3E4;--fg:#1E9E5A"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><circle cx="5.5" cy="10" r="2.2"/><circle cx="18.5" cy="10" r="2.2"/><path d="M6.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5M2 18c0-2 1.5-3.6 3.5-3.8M22 18c0-2-1.5-3.6-3.5-3.8"/></svg></div><h3>Join in</h3><p>Meet people and be part of it.</p></div>
-      <div class="feat" style="--bg:#EBE1FB;--fg:#7C4DDB"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><h3>Create</h3><p>Start your own spot and invite others.</p></div>
+      <div class="feat rv" style="--bg:#FFEBD8;--fg:#FF6D00"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg></div><h3>Discover</h3><p>See what's happening nearby.</p></div>
+      <div class="feat rv" style="--bg:#DDF3E4;--fg:#1E9E5A"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><circle cx="5.5" cy="10" r="2.2"/><circle cx="18.5" cy="10" r="2.2"/><path d="M6.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5M2 18c0-2 1.5-3.6 3.5-3.8M22 18c0-2-1.5-3.6-3.5-3.8"/></svg></div><h3>Join in</h3><p>Meet people and be part of it.</p></div>
+      <div class="feat rv" style="--bg:#EBE1FB;--fg:#7C4DDB"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><h3>Create</h3><p>Start your own spot and invite others.</p></div>
     </div>
   </section>
 
   <section class="section">
-    <h2>A city full of <span class="u2">opportunities</span></h2>
-    <div class="cats">
+    <h2 class="rv">A city full of <span class="u2">opportunities</span></h2>
+    <div class="cats rv">
       <div class="cat"><i>⚽</i>Sports</div><div class="cat"><i>☕</i>Coffee &amp; chill</div><div class="cat"><i>🎵</i>Music &amp; events</div>
       <div class="cat"><i>⛰️</i>Outdoors</div><div class="cat"><i>🎨</i>Creative</div><div class="cat"><i>✨</i>And more</div>
     </div>
@@ -299,7 +306,7 @@
 
 <section class="final">
   <div class="box2 wrap">
-    <h2 style="font-size:clamp(32px,4.6vw,56px);font-weight:900;letter-spacing:-.02em">Ready to explore?</h2>
+    <h2 class="rv" style="font-size:clamp(32px,4.6vw,56px);font-weight:900;letter-spacing:-.02em">Ready to explore?</h2>
     <p>Download OUTSY and turn your city into a playground.</p>
     <div class="cta"><a class="get" href="https://github.com/barbizon/outsy_deploy/releases/download/apk/outsy.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M17.6 9.2a5.6 5.6 0 0 0-11.2 0zM7 10.4v7.1a1 1 0 0 0 1 1h.6V21a1.2 1.2 0 0 0 2.4 0v-2.5h2V21a1.2 1.2 0 0 0 2.4 0v-2.5h.6a1 1 0 0 0 1-1v-7.1zM4.4 10.4a1.1 1.1 0 0 0-1.1 1.1v4.4a1.1 1.1 0 0 0 2.2 0v-4.4a1.1 1.1 0 0 0-1.1-1.1zm15.2 0a1.1 1.1 0 0 0-1.1 1.1v4.4a1.1 1.1 0 0 0 2.2 0v-4.4a1.1 1.1 0 0 0-1.1-1.1z"/></svg><span>Download for Android<small>APK · 86 MB</small></span></a></div>
   </div>
@@ -501,6 +508,27 @@
 
 <div class="box-back" id="boxBack" aria-hidden="true"><div class="box" role="dialog" aria-modal="true"><button class="box-x" id="boxX" aria-label="Close">×</button><div id="boxBody"></div></div></div>
 <script>
+  // Scroll effects: the first screen fades and settles back as the next one slides over it; blocks rise in as they come into view.
+  (() => {
+    document.documentElement.classList.add('js');
+    const hero = document.querySelector('.hero');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const phone = matchMedia('(max-width: 900px)');
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      if (!phone.matches || calm) { hero.style.opacity = ''; hero.style.transform = ''; return; }
+      const p = Math.min(1, Math.max(0, scrollY / innerHeight));
+      hero.style.opacity = String(1 - p * 0.85);
+      hero.style.transform = 'scale(' + (1 - p * 0.07) + ')';
+    };
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    addEventListener('resize', update);
+    update();
+    const io = new IntersectionObserver((list) => list.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.15 });
+    document.querySelectorAll('.rv').forEach((el) => io.observe(el));
+  })();
+</script>
 <script>
   // Privacy and Delete account: load the page's text into a box here. If that fails, the link works as usual.
   (() => {
