@@ -29,6 +29,22 @@
       radial-gradient(60% 50% at 88% 8%, rgba(255, 190, 120, .45), transparent 70%),
       radial-gradient(50% 45% at 0% 100%, rgba(255, 150, 70, .18), transparent 70%),
       linear-gradient(180deg, #FFF4E6 0%, #FFFBF6 100%); }
+    .lang { display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, .8); box-shadow: 0 6px 18px rgba(100, 60, 10, .12); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); direction: ltr; }
+    .lang button { border: 0; background: transparent; font: 800 13px/1 Nunito, system-ui, sans-serif; padding: 9px 13px; border-radius: 999px; color: #4B443C; cursor: pointer; }
+    .lang button:hover { background: rgba(255, 109, 0, .12); }
+    .lang button[aria-pressed="true"] { background: #FF6D00; color: #fff; }
+    /* right-to-left (Hebrew): the page mirrors */
+    html[dir="rtl"] .heroPic img { transform: scaleX(-1); }
+    html[dir="rtl"] .slide { background-image: linear-gradient(270deg, rgba(255, 247, 236, .93) 0%, rgba(255, 247, 236, .78) 45%, rgba(255, 247, 236, .3) 100%), url(images/home/hero-wide.jpg); }
+    html[dir="rtl"] .slide h2 { text-align: right; }
+    html[dir="rtl"] .ticks li::before { margin-right: 0; margin-left: 10px; }
+    html[dir="rtl"] .s2 .sx, html[dir="rtl"] .s4 .sx { direction: ltr; }
+    html[dir="rtl"] .s2 .sx > *, html[dir="rtl"] .s4 .sx > * { direction: rtl; }
+    /* longer words in Hebrew, Italian and Russian */
+    html[lang="ru"] h1 { font-size: clamp(34px, 5vw, 66px); }
+    html[lang="it"] h1 { font-size: clamp(38px, 5.6vw, 74px); }
+    html[lang="he"] h1 { font-size: clamp(40px, 6vw, 78px); }
+    @media (max-width: 900px) { html[lang="ru"] h1 { font-size: clamp(32px, 9vw, 52px); } .lang button { padding: 8px 10px; } }
     header { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
     .logo { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 26px; letter-spacing: .02em; text-decoration: none; }
     .logo svg { width: 30px; height: 38px; }
@@ -320,19 +336,19 @@
 <div class="hero">
 <picture class="heroPic"><source media="(max-width: 900px)" srcset="images/home/hero-tall.jpg"><img src="images/home/hero-wide.jpg" alt="Friends laughing together on the grass by the river, with the city behind them"></picture>
 <div class="wrap">
-<header><a class="logo" href="#"><svg viewBox="0 0 30 38" aria-hidden="true"><path d="M15 1C7.3 1 1 7.2 1 14.8 1 25 15 37 15 37s14-12 14-22.2C29 7.2 22.7 1 15 1z" fill="#FF6D00"/><circle cx="15" cy="14.5" r="5.6" fill="#fff"/></svg>OUTSY</a></header>
+<header><a class="logo" href="#"><svg viewBox="0 0 30 38" aria-hidden="true"><path d="M15 1C7.3 1 1 7.2 1 14.8 1 25 15 37 15 37s14-12 14-22.2C29 7.2 22.7 1 15 1z" fill="#FF6D00"/><circle cx="15" cy="14.5" r="5.6" fill="#fff"/></svg>OUTSY</a><div class="lang" role="group" aria-label="Language"><button type="button" data-l="en" lang="en">EN</button><button type="button" data-l="he" lang="he">עב</button><button type="button" data-l="it" lang="it">IT</button><button type="button" data-l="ru" lang="ru">RU</button></div></header>
 <div class="heroGrid">
   <div>
-    <h1><span>Meet people.</span><span>Do stuff.</span><span>Right <span class="u" style="display:inline-block">next<svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9C50 2 110 2 197 8" fill="none" stroke="#FF6D00" stroke-width="5" stroke-linecap="round"/></svg></span> to you.</span></h1>
-    <p class="lead">Spontaneous plans, new friends and real-life moments, just around the corner. Not far. Right here.</p>
-    <div class="cta"><a class="get" href="https://github.com/barbizon/outsy_deploy/releases/download/apk/outsy.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M17.6 9.2a5.6 5.6 0 0 0-11.2 0zM7 10.4v7.1a1 1 0 0 0 1 1h.6V21a1.2 1.2 0 0 0 2.4 0v-2.5h2V21a1.2 1.2 0 0 0 2.4 0v-2.5h.6a1 1 0 0 0 1-1v-7.1zM4.4 10.4a1.1 1.1 0 0 0-1.1 1.1v4.4a1.1 1.1 0 0 0 2.2 0v-4.4a1.1 1.1 0 0 0-1.1-1.1zm15.2 0a1.1 1.1 0 0 0-1.1 1.1v4.4a1.1 1.1 0 0 0 2.2 0v-4.4a1.1 1.1 0 0 0-1.1-1.1z"/></svg><span>Download for Android<small>APK · 86 MB</small></span></a></div>
+    <h1 data-t="h1"><span>Meet people.</span><span>Do stuff.</span><span>Right <span class="u" style="display:inline-block">next<svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9C50 2 110 2 197 8" fill="none" stroke="#FF6D00" stroke-width="5" stroke-linecap="round"/></svg></span> to you.</span></h1>
+    <p class="lead" data-t="lead">Spontaneous plans, new friends and real-life moments, just around the corner. Not far. Right here.</p>
+    <div class="cta"><a class="get" href="https://github.com/barbizon/outsy_deploy/releases/download/apk/outsy.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M17.6 9.2a5.6 5.6 0 0 0-11.2 0zM7 10.4v7.1a1 1 0 0 0 1 1h.6V21a1.2 1.2 0 0 0 2.4 0v-2.5h2V21a1.2 1.2 0 0 0 2.4 0v-2.5h.6a1 1 0 0 0 1-1v-7.1zM4.4 10.4a1.1 1.1 0 0 0-1.1 1.1v4.4a1.1 1.1 0 0 0 2.2 0v-4.4a1.1 1.1 0 0 0-1.1-1.1zm15.2 0a1.1 1.1 0 0 0-1.1 1.1v4.4a1.1 1.1 0 0 0 2.2 0v-4.4a1.1 1.1 0 0 0-1.1-1.1z"/></svg><span data-t="dl">Download for Android<small>APK · 86 MB</small></span></a></div>
     </div>
   <div class="stage" aria-hidden="true">
     <div class="phone"><div class="screen"><img src="images/home/app-map.webp" alt=""></div></div>
     <div class="fcs">
-      <div class="fc"><img src="images/home/coffee.jpg" alt=""><div class="tag"><span class="ico" style="--c:#FFB267">☕</span><span>Coffee hangout<small>450 m · in 10 min</small></span></div></div>
-      <div class="fc"><img src="images/home/run.jpg" alt=""><div class="tag"><span class="ico" style="--c:#FFD9B0">🏃</span><span>Evening run<small>1.2 km · in 30 min</small></span></div></div>
-      <div class="fc"><img src="images/home/jam.jpg" alt=""><div class="tag"><span class="ico" style="--c:#FFE3C4">🎵</span><span>Park jam<small>600 m · tonight</small></span></div></div>
+      <div class="fc"><img src="images/home/coffee.jpg" alt=""><div class="tag"><span class="ico" style="--c:#FFB267">☕</span><span data-t="c1">Coffee hangout<small>450 m · in 10 min</small></span></div></div>
+      <div class="fc"><img src="images/home/run.jpg" alt=""><div class="tag"><span class="ico" style="--c:#FFD9B0">🏃</span><span data-t="c2">Evening run<small>1.2 km · in 30 min</small></span></div></div>
+      <div class="fc"><img src="images/home/jam.jpg" alt=""><div class="tag"><span class="ico" style="--c:#FFE3C4">🎵</span><span data-t="c3">Park jam<small>600 m · tonight</small></span></div></div>
     </div>
   </div>
 </div>
@@ -346,10 +362,10 @@
 <section class="slide s1">
   <div class="sx"><div class="txt">
     <b class="num rv">1</b>
-    <h2 class="rv">Get the app</h2>
-    <p class="rv">Download OUTSY for Android and sign in with a code we email you. No password to remember.</p>
-    <ul class="ticks rv"><li>Download the app</li><li>Sign in with the emailed code</li><li>Allow location "while using the app"</li></ul>
-    <a class="get sm rv" href="https://github.com/barbizon/outsy_deploy/releases/download/apk/outsy.apk"><span>Download for Android</span></a>
+    <h2 class="rv" data-t="s1h">Get the app</h2>
+    <p class="rv" data-t="s1p">Download OUTSY for Android and sign in with a code we email you. No password to remember.</p>
+    <ul class="ticks rv"><li data-t="s1a">Download the app</li><li data-t="s1b">Sign in with the emailed code</li><li data-t="s1c">Allow location "while using the app"</li></ul>
+    <a class="get sm rv" href="https://github.com/barbizon/outsy_deploy/releases/download/apk/outsy.apk"><span data-t="dl2">Download for Android</span></a>
   </div>
   <div class="vis"><div class="pf rv"><img src="images/home/app-code.webp" alt="The sign-in screen asking for the 6-digit code from the email" loading="lazy"></div></div></div>
 </section>
@@ -357,38 +373,38 @@
 <section class="slide s2">
   <div class="sx"><div class="txt">
     <b class="num rv">2</b>
-    <h2 class="rv">See what's next to you</h2>
-    <p class="rv">Open the map and see what your neighbours are up to right now, a few steps away: happy hours, street concerts, a game that needs one more.</p>
+    <h2 class="rv" data-t="s2h">See what's next to you</h2>
+    <p class="rv" data-t="s2p">Open the map and see what your neighbours are up to right now, a few steps away: happy hours, street concerts, a game that needs one more.</p>
   </div>
   <div class="vis"><div class="chat">
-    <div class="chead rv"><i></i>Next to you · 5 km</div>
-    <div class="msg rv" style="--rd:.05s"><span class="av" style="--c:#FFD9B0">🍻</span><div class="bubble">It's happy hour at Monkey's Bar<small>300 m · now · 6 going</small></div></div>
-    <div class="msg rv" style="--rd:.2s"><span class="av" style="--c:#FFE3C4">🎶</span><div class="bubble">Street concert on the boulevard<small>450 m · tonight, 8 PM</small></div></div>
-    <div class="msg rv" style="--rd:.35s"><span class="av" style="--c:#FFD0A0">⚽</span><div class="bubble">Football 3×3 needs one more<small>500 m · in 20 min</small></div></div>
-    <div class="msg rv" style="--rd:.5s"><span class="av" style="--c:#FFEAD2">☕</span><div class="bubble">Coffee and chess in the park<small>700 m · in 40 min</small></div></div>
+    <div class="chead rv"><i></i><span data-t="chead">Next to you · 5 km</span></div>
+    <div class="msg rv" style="--rd:.05s"><span class="av" style="--c:#FFD9B0">🍻</span><div class="bubble" data-t="m1">It's happy hour at Monkey's Bar<small>300 m · now · 6 going</small></div></div>
+    <div class="msg rv" style="--rd:.2s"><span class="av" style="--c:#FFE3C4">🎶</span><div class="bubble" data-t="m2">Street concert on the boulevard<small>450 m · tonight, 8 PM</small></div></div>
+    <div class="msg rv" style="--rd:.35s"><span class="av" style="--c:#FFD0A0">⚽</span><div class="bubble" data-t="m3">Football 3×3 needs one more<small>500 m · in 20 min</small></div></div>
+    <div class="msg rv" style="--rd:.5s"><span class="av" style="--c:#FFEAD2">☕</span><div class="bubble" data-t="m4">Coffee and chess in the park<small>700 m · in 40 min</small></div></div>
   </div></div></div>
 </section>
 
 <section class="slide s4">
   <div class="sx"><div class="txt">
     <b class="num rv">3</b>
-    <h2 class="rv">Tap Going, and you're in</h2>
-    <p class="rv">Choose Maybe or Going and the host knows you're coming. See who else is joining, then show up and say hi.</p>
+    <h2 class="rv" data-t="s3h">Tap Going, and you're in</h2>
+    <p class="rv" data-t="s3p">Choose Maybe or Going and the host knows you're coming. See who else is joining, then show up and say hi.</p>
   </div>
   <div class="vis"><div class="chat">
-    <div class="spotc rv"><b>Basketball 3×3</b><span>1.2 km away · need one more</span><div class="bt"><i>Maybe</i><i class="g">Going</i></div></div>
-    <div class="msg rv" style="--rd:.1s"><span class="av" style="--c:#FFD0A0">D</span><div class="bubble">I'm in! 🙌<small>Dana · Going</small></div></div>
-    <div class="msg rv" style="--rd:.25s"><span class="av" style="--c:#FFD9B0">Y</span><div class="bubble">Maybe, 10 min late<small>Yoni · Maybe</small></div></div>
-    <div class="msg rv" style="--rd:.4s"><span class="av" style="--c:#FFEAD2">M</span><div class="bubble">Already here, bringing the ball<small>Maya · Here</small></div></div>
+    <div class="spotc rv"><b data-t="sp1">Basketball 3×3</b><span data-t="sp2">1.2 km away · need one more</span><div class="bt"><i data-t="maybe">Maybe</i><i class="g" data-t="going">Going</i></div></div>
+    <div class="msg rv" style="--rd:.1s"><span class="av" style="--c:#FFD0A0">D</span><div class="bubble" data-t="r1">I'm in! 🙌<small>Dana · Going</small></div></div>
+    <div class="msg rv" style="--rd:.25s"><span class="av" style="--c:#FFD9B0">Y</span><div class="bubble" data-t="r2">Maybe, 10 min late<small>Yoni · Maybe</small></div></div>
+    <div class="msg rv" style="--rd:.4s"><span class="av" style="--c:#FFEAD2">M</span><div class="bubble" data-t="r3">Already here, bringing the ball<small>Maya · Here</small></div></div>
   </div></div></div>
 </section>
 
 <section class="slide s3">
   <div class="sx"><div class="txt">
     <b class="num rv">4</b>
-    <h2 class="rv">Drop a spot</h2>
-    <p class="rv">Got a plan? Pick the place, say what and when, and choose who sees it: everyone, or only your circles. It takes under a minute.</p>
-    <div class="chips rv"><span>📍 Pick the place</span><span>🕒 Set the time</span><span>👥 Choose who sees it</span></div>
+    <h2 class="rv" data-t="s4h">Drop a spot</h2>
+    <p class="rv" data-t="s4p">Got a plan? Pick the place, say what and when, and choose who sees it: everyone, or only your circles. It takes under a minute.</p>
+    <div class="chips rv"><span data-t="ch1">📍 Pick the place</span><span data-t="ch2">🕒 Set the time</span><span data-t="ch3">👥 Choose who sees it</span></div>
   </div>
   <div class="vis duo"><div class="pf a rv"><img src="images/home/app-drop-place.webp" alt="Dropping a spot: the map with a pin and the address" loading="lazy"></div><div class="pf b rv" style="--rd:.15s"><img src="images/home/app-drop-what.webp" alt="The Drop a Spot form with categories and a title" loading="lazy"></div></div></div>
 </section>
@@ -396,12 +412,12 @@
 
 <section class="final">
   <div class="box2 wrap">
-    <h2 class="rv" style="font-size:clamp(32px,4.6vw,56px);font-weight:900;letter-spacing:-.02em">Step outside. It's right here.</h2>
-    <p>Download OUTSY and meet the people living a few minutes from you.</p>
-    <div class="cta"><a class="get" href="https://github.com/barbizon/outsy_deploy/releases/download/apk/outsy.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M17.6 9.2a5.6 5.6 0 0 0-11.2 0zM7 10.4v7.1a1 1 0 0 0 1 1h.6V21a1.2 1.2 0 0 0 2.4 0v-2.5h2V21a1.2 1.2 0 0 0 2.4 0v-2.5h.6a1 1 0 0 0 1-1v-7.1zM4.4 10.4a1.1 1.1 0 0 0-1.1 1.1v4.4a1.1 1.1 0 0 0 2.2 0v-4.4a1.1 1.1 0 0 0-1.1-1.1zm15.2 0a1.1 1.1 0 0 0-1.1 1.1v4.4a1.1 1.1 0 0 0 2.2 0v-4.4a1.1 1.1 0 0 0-1.1-1.1z"/></svg><span>Download for Android<small>APK · 86 MB</small></span></a></div>
+    <h2 class="rv" data-t="fh" style="font-size:clamp(32px,4.6vw,56px);font-weight:900;letter-spacing:-.02em">Step outside. It's right here.</h2>
+    <p data-t="fp">Download OUTSY and meet the people living a few minutes from you.</p>
+    <div class="cta"><a class="get" href="https://github.com/barbizon/outsy_deploy/releases/download/apk/outsy.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M17.6 9.2a5.6 5.6 0 0 0-11.2 0zM7 10.4v7.1a1 1 0 0 0 1 1h.6V21a1.2 1.2 0 0 0 2.4 0v-2.5h2V21a1.2 1.2 0 0 0 2.4 0v-2.5h.6a1 1 0 0 0 1-1v-7.1zM4.4 10.4a1.1 1.1 0 0 0-1.1 1.1v4.4a1.1 1.1 0 0 0 2.2 0v-4.4a1.1 1.1 0 0 0-1.1-1.1zm15.2 0a1.1 1.1 0 0 0-1.1 1.1v4.4a1.1 1.1 0 0 0 2.2 0v-4.4a1.1 1.1 0 0 0-1.1-1.1z"/></svg><span data-t="dl">Download for Android<small>APK · 86 MB</small></span></a></div>
   </div>
   <img class="sky" src="images/home/skyline.jpg" alt="" loading="lazy">
-  <footer>© 2026 OUTSY · <a href="privacy.html" data-box>Privacy</a> · <a href="delete-account.html" data-box>Delete account</a> · <a href="mailto:trucker.app.service@gmail.com?subject=OUTSY">Contact us</a></footer>
+  <footer><span dir="ltr">© 2026 OUTSY</span> · <a href="privacy.html" data-box data-t="f1">Privacy</a> · <a href="delete-account.html" data-box data-t="f2">Delete account</a> · <a href="mailto:trucker.app.service@gmail.com?subject=OUTSY" data-t="f3">Contact us</a></footer>
 </section>
 </div>
 </div>
@@ -598,6 +614,206 @@
 
 
 <div class="box-back" id="boxBack" aria-hidden="true"><div class="box" role="dialog" aria-modal="true"><button class="box-x" id="boxX" aria-label="Close">×</button><div id="boxBody"></div></div></div>
+<script>
+  // Languages: English, Hebrew, Italian, Russian. Elements marked data-t take their text from this table.
+  (() => {
+    const T = {
+ "en": {
+  "title": "OUTSY · Meet people. Do stuff. Right next to you.",
+  "desc": "Spontaneous plans, new friends and real-life moments, right next to you. Find what is happening nearby, join in, or start your own spot.",
+  "h1": "Meet people.|Do stuff.|Right [[next]] to you.",
+  "lead": "Spontaneous plans, new friends and real-life moments, just around the corner. Not far. Right here.",
+  "dl": "Download for Android<small>APK · 86 MB</small>",
+  "dl2": "Download for Android",
+  "c1": "Coffee hangout<small>450 m · in 10 min</small>",
+  "c2": "Evening run<small>1.2 km · in 30 min</small>",
+  "c3": "Park jam<small>600 m · tonight</small>",
+  "s1h": "Get the app",
+  "s1p": "Download OUTSY for Android and sign in with a code we email you. No password to remember.",
+  "s1a": "Download the app",
+  "s1b": "Sign in with the emailed code",
+  "s1c": "Allow location \"while using the app\"",
+  "s2h": "See what's next to you",
+  "s2p": "Open the map and see what your neighbours are up to right now, a few steps away: happy hours, street concerts, a game that needs one more.",
+  "chead": "Next to you · 5 km",
+  "m1": "It's happy hour at Monkey's Bar<small>300 m · now · 6 going</small>",
+  "m2": "Street concert on the boulevard<small>450 m · tonight, 8 PM</small>",
+  "m3": "Football 3×3 needs one more<small>500 m · in 20 min</small>",
+  "m4": "Coffee and chess in the park<small>700 m · in 40 min</small>",
+  "s3h": "Tap Going, and you're in",
+  "s3p": "Choose Maybe or Going and the host knows you're coming. See who else is joining, then show up and say hi.",
+  "sp1": "Basketball 3×3",
+  "sp2": "1.2 km away · need one more",
+  "maybe": "Maybe",
+  "going": "Going",
+  "r1": "I'm in! 🙌<small>Dana · Going</small>",
+  "r2": "Maybe, 10 min late<small>Yoni · Maybe</small>",
+  "r3": "Already here, bringing the ball<small>Maya · Here</small>",
+  "s4h": "Drop a spot",
+  "s4p": "Got a plan? Pick the place, say what and when, and choose who sees it: everyone, or only your circles. It takes under a minute.",
+  "ch1": "📍 Pick the place",
+  "ch2": "🕒 Set the time",
+  "ch3": "👥 Choose who sees it",
+  "fh": "Step outside. It's right here.",
+  "fp": "Download OUTSY and meet the people living a few minutes from you.",
+  "f1": "Privacy",
+  "f2": "Delete account",
+  "f3": "Contact us"
+ },
+ "he": {
+  "title": "OUTSY · לפגוש אנשים. לעשות דברים. ממש לידך.",
+  "desc": "תוכניות ספונטניות, חברים חדשים ורגעים אמיתיים, ממש לידך. מגלים מה קורה בסביבה, מצטרפים, או פותחים מקום משלכם.",
+  "h1": "לפגוש אנשים.|לעשות דברים.|ממש [[לידך]].",
+  "lead": "תוכניות ספונטניות, חברים חדשים ורגעים אמיתיים, ממש מעבר לפינה. לא רחוק. כאן.",
+  "dl": "הורדה לאנדרואיד<small>APK · 86MB</small>",
+  "dl2": "הורדה לאנדרואיד",
+  "c1": "קפה ביחד<small>450 מ׳ · בעוד 10 דק׳</small>",
+  "c2": "ריצת ערב<small>1.2 ק״מ · בעוד 30 דק׳</small>",
+  "c3": "ג׳אם בפארק<small>600 מ׳ · הערב</small>",
+  "s1h": "מורידים את האפליקציה",
+  "s1p": "מורידים את OUTSY לאנדרואיד ונכנסים עם קוד שאנחנו שולחים במייל. בלי סיסמה לזכור.",
+  "s1a": "מורידים את האפליקציה",
+  "s1b": "נכנסים עם הקוד מהמייל",
+  "s1c": "מאשרים מיקום ״בזמן השימוש באפליקציה״",
+  "s2h": "רואים מה קורה לידך",
+  "s2p": "פותחים את המפה ורואים מה השכנים שלך עושים עכשיו, כמה צעדים משם: האפי האוור, קונצרט רחוב, משחק שחסר לו עוד שחקן.",
+  "chead": "לידך · 5 ק״מ",
+  "m1": "האפי האוור בבר מאנקיז<small>300 מ׳ · עכשיו · 6 מגיעים</small>",
+  "m2": "קונצרט רחוב בשדרה<small>450 מ׳ · הערב, 20:00</small>",
+  "m3": "כדורגל 3×3 מחפש עוד שחקן<small>500 מ׳ · בעוד 20 דק׳</small>",
+  "m4": "קפה ושחמט בפארק<small>700 מ׳ · בעוד 40 דק׳</small>",
+  "s3h": "לוחצים ״מגיע/ה״ ואתם בפנים",
+  "s3p": "בוחרים ״אולי״ או ״מגיע/ה״ והמארח יודע שאתם בדרך. רואים מי עוד מצטרף, מגיעים ואומרים שלום.",
+  "sp1": "כדורסל 3×3",
+  "sp2": "במרחק 1.2 ק״מ · חסר עוד שחקן",
+  "maybe": "אולי",
+  "going": "מגיע/ה",
+  "r1": "אני בפנים! 🙌<small>דנה · מגיעה</small>",
+  "r2": "אולי, מאחר ב-10 דק׳<small>יוני · אולי</small>",
+  "r3": "כבר כאן, הכדור אצלי<small>מאיה · כאן</small>",
+  "s4h": "מסמנים מקום",
+  "s4p": "יש תוכנית? בוחרים מקום, כותבים מה ומתי, ומחליטים מי רואה: כולם, או רק המעגלים שלכם. לוקח פחות מדקה.",
+  "ch1": "📍 בוחרים מקום",
+  "ch2": "🕒 קובעים שעה",
+  "ch3": "👥 בוחרים מי רואה",
+  "fh": "צאו החוצה. זה ממש כאן.",
+  "fp": "מורידים את OUTSY ופוגשים את האנשים שגרים כמה דקות מכם.",
+  "f1": "פרטיות",
+  "f2": "מחיקת חשבון",
+  "f3": "צרו קשר"
+ },
+ "it": {
+  "title": "OUTSY · Incontra persone. Fai cose. Proprio accanto a te.",
+  "desc": "Piani spontanei, nuovi amici e momenti veri, proprio accanto a te. Scopri cosa succede vicino a te, partecipa o crea il tuo spot.",
+  "h1": "Incontra persone.|Fai cose.|Proprio [[accanto]] a te.",
+  "lead": "Piani spontanei, nuovi amici e momenti veri, dietro l'angolo. Non lontano. Proprio qui.",
+  "dl": "Scarica per Android<small>APK · 86 MB</small>",
+  "dl2": "Scarica per Android",
+  "c1": "Caffè insieme<small>450 m · tra 10 min</small>",
+  "c2": "Corsa serale<small>1,2 km · tra 30 min</small>",
+  "c3": "Jam al parco<small>600 m · stasera</small>",
+  "s1h": "Scarica l'app",
+  "s1p": "Scarica OUTSY per Android e accedi con un codice che ti inviamo via email. Nessuna password da ricordare.",
+  "s1a": "Scarica l'app",
+  "s1b": "Accedi con il codice ricevuto via email",
+  "s1c": "Consenti la posizione «mentre usi l'app»",
+  "s2h": "Guarda cosa c'è accanto a te",
+  "s2p": "Apri la mappa e scopri cosa fanno i tuoi vicini proprio ora, a pochi passi: happy hour, concerti di strada, una partita a cui manca uno.",
+  "chead": "Accanto a te · 5 km",
+  "m1": "Happy hour al Monkey's Bar<small>300 m · ora · 6 partecipanti</small>",
+  "m2": "Concerto in strada sul viale<small>450 m · stasera, 20:00</small>",
+  "m3": "Al calcio 3×3 manca uno<small>500 m · tra 20 min</small>",
+  "m4": "Caffè e scacchi al parco<small>700 m · tra 40 min</small>",
+  "s3h": "Tocca «Partecipo» e sei dentro",
+  "s3p": "Scegli Forse o Partecipo e chi organizza sa che stai arrivando. Guarda chi altro viene, poi presentati e saluta.",
+  "sp1": "Basket 3×3",
+  "sp2": "a 1,2 km · manca uno",
+  "maybe": "Forse",
+  "going": "Partecipo",
+  "r1": "Ci sono! 🙌<small>Dana · Partecipa</small>",
+  "r2": "Forse, 10 min di ritardo<small>Yoni · Forse</small>",
+  "r3": "Già qui, porto il pallone<small>Maya · Qui</small>",
+  "s4h": "Crea uno spot",
+  "s4p": "Hai un piano? Scegli il posto, dì cosa e quando, e decidi chi lo vede: tutti, o solo le tue cerchie. Ci vuole meno di un minuto.",
+  "ch1": "📍 Scegli il posto",
+  "ch2": "🕒 Imposta l'ora",
+  "ch3": "👥 Scegli chi lo vede",
+  "fh": "Esci. È proprio qui.",
+  "fp": "Scarica OUTSY e incontra le persone che vivono a pochi minuti da te.",
+  "f1": "Privacy",
+  "f2": "Elimina account",
+  "f3": "Contattaci"
+ },
+ "ru": {
+  "title": "OUTSY · Знакомься. Действуй. Совсем рядом.",
+  "desc": "Спонтанные планы, новые друзья и живые моменты совсем рядом с тобой. Смотри, что происходит поблизости, присоединяйся или создай свой спот.",
+  "h1": "Знакомься с людьми.|Находи занятия.|Совсем [[рядом]] с тобой.",
+  "lead": "Спонтанные планы, новые друзья и живые моменты — за углом. Недалеко. Прямо здесь.",
+  "dl": "Скачать для Android<small>APK · 86 МБ</small>",
+  "dl2": "Скачать для Android",
+  "c1": "Кофе вместе<small>450 м · через 10 мин</small>",
+  "c2": "Вечерняя пробежка<small>1,2 км · через 30 мин</small>",
+  "c3": "Джем в парке<small>600 м · сегодня вечером</small>",
+  "s1h": "Установи приложение",
+  "s1p": "Скачай OUTSY для Android и войди по коду, который мы пришлём на почту. Пароль запоминать не нужно.",
+  "s1a": "Скачай приложение",
+  "s1b": "Войди по коду из письма",
+  "s1c": "Разреши геолокацию «при использовании приложения»",
+  "s2h": "Смотри, что происходит рядом",
+  "s2p": "Открой карту и узнай, чем заняты соседи прямо сейчас, в паре шагов: счастливые часы, уличные концерты, игра, где не хватает одного.",
+  "chead": "Рядом с тобой · 5 км",
+  "m1": "Счастливый час в Monkey's Bar<small>300 м · сейчас · идут 6</small>",
+  "m2": "Уличный концерт на бульваре<small>450 м · сегодня, 20:00</small>",
+  "m3": "В футбол 3×3 нужен ещё один<small>500 м · через 20 мин</small>",
+  "m4": "Кофе и шахматы в парке<small>700 м · через 40 мин</small>",
+  "s3h": "Нажми «Иду» — и ты в деле",
+  "s3p": "Выбери «Возможно» или «Иду», и организатор узнает, что ты придёшь. Посмотри, кто ещё идёт, приходи и поздоровайся.",
+  "sp1": "Баскетбол 3×3",
+  "sp2": "в 1,2 км · нужен ещё один",
+  "maybe": "Возможно",
+  "going": "Иду",
+  "r1": "Я с вами! 🙌<small>Дана · Идёт</small>",
+  "r2": "Возможно, опоздаю на 10 мин<small>Йони · Возможно</small>",
+  "r3": "Уже здесь, мяч со мной<small>Майя · Здесь</small>",
+  "s4h": "Создай спот",
+  "s4p": "Есть план? Выбери место, укажи что и когда, и реши, кто увидит: все или только твои круги. Меньше минуты.",
+  "ch1": "📍 Выбери место",
+  "ch2": "🕒 Укажи время",
+  "ch3": "👥 Выбери, кто увидит",
+  "fh": "Выйди на улицу. Всё здесь.",
+  "fp": "Скачай OUTSY и знакомься с теми, кто живёт в паре минут от тебя.",
+  "f1": "Конфиденциальность",
+  "f2": "Удалить аккаунт",
+  "f3": "Связаться с нами"
+ }
+};
+    const root = document.documentElement;
+    const desc = document.querySelector('meta[name="description"]');
+    const buttons = [...document.querySelectorAll('.lang button')];
+    const pick = () => {
+      const saved = localStorage.getItem('lang');
+      if (T[saved]) return saved;
+      const nav = (navigator.language || 'en').slice(0, 2).toLowerCase();
+      return nav === 'iw' ? 'he' : T[nav] ? nav : 'en';
+    };
+    const apply = (lang) => {
+      const t = T[lang];
+      root.lang = lang;
+      root.dir = lang === 'he' ? 'rtl' : 'ltr';
+      document.title = t.title;
+      if (desc) desc.content = t.desc;
+      document.querySelectorAll('[data-t]').forEach((el) => {
+        const v = t[el.dataset.t];
+        el.innerHTML = el.dataset.t === 'h1'
+          ? v.split('|').map((line) => '<span>' + line.replace(/\[\[(.+?)\]\]/, (_, w) => '<span class="u" style="display:inline-block">' + w + '<svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9C50 2 110 2 197 8" fill="none" stroke="#FF6D00" stroke-width="5" stroke-linecap="round"/></svg></span>') + '</span>').join('')
+          : v;
+      });
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.l === lang)));
+    };
+    buttons.forEach((b) => b.addEventListener('click', () => { localStorage.setItem('lang', b.dataset.l); apply(b.dataset.l); }));
+    apply(pick());
+  })();
+</script>
 <script>
   // Scroll effects: each screen fades in as it rises over the previous one; blocks rise in as they come into view.
   (() => {
