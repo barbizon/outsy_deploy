@@ -118,6 +118,7 @@ func main() {
 	campaignHandler := handler.NewCampaignHandler(repository.NewCampaignRepository(pool))
 	myPlaceRepo := repository.NewMyPlaceRepository(pool)
 	myPlaceHandler := handler.NewMyPlaceHandler(myPlaceRepo)
+	geocodeHandler := handler.NewGeocodeHandler()
 	notifications := handler.NewNotifications(notifier, pushTokenRepo, signalRepo, myPlaceRepo)
 	notificationLimitsHandler := handler.NewNotificationLimitsHandler(repository.NewNotificationLimitsRepository(pool), notifications)
 	notifications.People = personRepo
@@ -275,6 +276,7 @@ func main() {
 			protected.Get("/login-codes/delivery", loginCodeHandler.Get)
 			protected.Put("/login-codes/delivery", loginCodeHandler.Save)
 			protected.With(writeLimit).Post("/login-codes/test", loginCodeHandler.Test)
+			protected.With(writeLimit).Get("/geocode/reverse", geocodeHandler.Reverse)
 			protected.Get("/places", myPlaceHandler.List)
 			protected.Post("/places", myPlaceHandler.Save)
 			protected.Put("/places/{id}", myPlaceHandler.Rename)
