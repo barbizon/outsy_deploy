@@ -344,6 +344,13 @@ function mapsForArea(a: MapMissingArea, maps: MapSource[]): MapSource[] {
   return maps.filter((m) => m.country && m.country === a.country && (!m.city || m.city === a.city));
 }
 
+/** What a hosted map covers: the whole country, the area around one city, or a file added by URL. */
+function coverageLabel(m: MapSource, t: (key: string, o: { defaultValue: string; [k: string]: unknown }) => string): string {
+  if (!m.country) return t('mapCoverage.coversUrl', { defaultValue: 'Added by URL' });
+  if (!m.city) return t('mapCoverage.coversCountry', { defaultValue: 'Whole {{country}}', country: countryName(m.country) });
+  return t('mapCoverage.coversCity', { defaultValue: 'Area around {{city}}', city: m.city });
+}
+
 /** Waiting… / Building… (spinning), Ready, In use, Failed (reason on hover). */
 function MapStatusChip({ map, withName }: { map: MapSource; withName?: boolean }) {
   const { t } = useTranslation();
@@ -443,6 +450,7 @@ function HostedMaps({ maps, reload, building, mappedCountries, onBuild }: {
           <TableHead>
             <TableRow>
               <TableCell>{t('mapCoverage.mapName', { defaultValue: 'Name' })}</TableCell>
+              <TableCell>{t('mapCoverage.mapCovers', { defaultValue: 'Covers' })}</TableCell>
               <TableCell>{t('mapCoverage.mapStatus', { defaultValue: 'Status' })}</TableCell>
               <TableCell align="right">{t('mapCoverage.mapSize', { defaultValue: 'Size' })}</TableCell>
               <TableCell>{t('mapCoverage.mapUrl', { defaultValue: 'File URL' })}</TableCell>
@@ -453,7 +461,7 @@ function HostedMaps({ maps, reload, building, mappedCountries, onBuild }: {
           <TableBody>
             {maps.length === 0 && (
               <TableRow>
-                <TableCell colSpan={6}>
+                <TableCell colSpan={7}>
                   {t('mapCoverage.noMaps', { defaultValue: 'No maps yet: phones use OpenStreetMap everywhere.' })}
                 </TableCell>
               </TableRow>
@@ -461,6 +469,7 @@ function HostedMaps({ maps, reload, building, mappedCountries, onBuild }: {
             {maps.map((m) => (
               <TableRow key={m.id}>
                 <TableCell>{m.name}</TableCell>
+                <TableCell>{coverageLabel(m, t)}</TableCell>
                 <TableCell><MapStatusChip map={m} /></TableCell>
                 <TableCell align="right">{m.size_bytes ? formatBytes(m.size_bytes) : '—'}</TableCell>
                 <TableCell sx={{ wordBreak: 'break-all', fontSize: 12 }}>{m.url}</TableCell>
