@@ -81,9 +81,19 @@ type Region struct {
 	Area orb.MultiPolygon
 }
 
-// Region is the whole country.
+// alsoCovered are the territories a country's map includes. Natural Earth draws Israel without the West Bank and
+// Gaza, and its coarse border leaves Modiin, Jerusalem and Ariel outside, so people there were shown the online map.
+var alsoCovered = map[string][]string{"IL": {"PS"}}
+
+// Region is the whole country, with the territories its map also covers.
 func (c Country) Region() Region {
-	return Region{Key: strings.ToLower(c.Code), Area: c.Area}
+	area := c.Area
+	for _, code := range alsoCovered[c.Code] {
+		if other, ok := byCode[code]; ok {
+			area = append(area[:len(area):len(area)], other.Area...)
+		}
+	}
+	return Region{Key: strings.ToLower(c.Code), Area: area}
 }
 
 // AppArea is the region outline simplified to ≈ 2 km, small enough to send to the app, which uses it
