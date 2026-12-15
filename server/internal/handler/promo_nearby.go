@@ -1,0 +1,109 @@
+package handler
+
+import (
+	"context"
+	"encoding/json"
+	"math"
+	"net/http"
+	"net/url"
+	"strings"
+	"unicode/utf8"
+
+	"github.com/outsy/server/internal/repository"
+)
+
+const (
+	promoRadiusKm  = 25
+	promoMaxSpots  = 8
+	promoMaxTitle  = 48
+	promoMaxBody   = 256
+	promoCoordStep = 100.0 // the point is rounded to 0.01 degree (about 1 km) before it is used
+)
+
+// PromoSpotSource finds the spots the promo page may show.
+type PromoSpotSource interface {
+	Nearest(ctx context.Context, lat, lng, radiusKm float64, limit int) ([]repository.PromoSpot, error)
+}
+
+// PromoNearbyHandler answers the promo page's "what is around me" button. It is separate from the app's
+// API on purpose: no login, so it shows little (what and roughly where, never who) and only to our own page.
+type PromoNearbyHandler struct{ spots PromoSpotSource }
+
+func NewPromoNearbyHandler(spots PromoSpotSource) *PromoNearbyHandler {
+	return &PromoNearbyHandler{spots: spots}
+}
+
+type promoNearbyRequest struct {
+	Lat float64 `json:"lat"`
+	Lng float64 `json:"lng"`
+}
+
+type promoNearbySpot struct {
+	Title    string  `json:"title"`
+	Category string  `json:"category"`
+	Static   bool    `json:"static"`
+	EastKm   float64 `json:"east_km"`
+	NorthKm  float64 `json:"north_km"`
+}
+
+// fromOurPage lets through only requests our own promo page makes: a browser tells us (Sec-Fetch-Site,
+// Origin) when another site is calling.
+func fromOurPage(r *http.Request) bool {
+	if site := r.Header.Get("Sec-Fetch-Site"); site != "" && site != "same-origin" {
+		return false
+	}
+	if origin := r.Header.Get("Origin"); origin != "" {
+		u, err := url.Parse(origin)
+		if err != nil || !strings.EqualFold(u.Host, r.Host) {
+			return false
+		}
+	}
+	return true
+}
+
+func round(v, to float64) float64 { return math.Round(v*to) / to }
+
+func (h *PromoNearbyHandler) Nearby(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
+	if !fromOurPage(r) {
+		writeError(w, http.StatusForbidden, "not allowed")
+		return
+	}
+	if !strings.HasPrefix(r.Header.Get("Content-Type"), "application/json") {
+		writeError(w, http.StatusUnsupportedMediaType, "send JSON")
+		return
+	}
+	var req promoNearbyRequest
+	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, promoMaxBody))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&req); err != nil || math.IsNaN(req.Lat) || math.IsNaN(req.Lng) || math.Abs(req.Lat) > 90 || math.Abs(req.Lng) > 180 {
+		writeError(w, http.StatusBadRequest, "invalid location")
+		return
+	}
+	lat, lng := round(req.Lat, promoCoordStep), round(req.Lng, promoCoordStep)
+
+	found, err := h.spots.Nearest(r.Context(), lat, lng, promoRadiusKm, promoMaxSpots)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "failed to look around")
+		return
+	}
+	out := make([]promoNearbySpot, 0, len(found))
+	for _, s := range found {
+		out = append(out, promoNearbySpot{
+			Title:    clip(s.Title, promoMaxTitle),
+			Category: s.Category,
+			Static:   s.Static,
+			EastKm:   round(s.EastKm, 10),
+			NorthKm:  round(s.NorthKm, 10),
+		})
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"radius_km": promoRadiusKm, "spots": out})
+}
+
+// clip cuts text to n characters (not bytes).
+func clip(s string, n int) string {
+	if utf8.RuneCountInString(s) <= n {
+		return s
+	}
+	return string([]rune(s)[:n-1]) + "…"
+}

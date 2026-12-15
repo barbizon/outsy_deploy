@@ -329,6 +329,35 @@
     .qa details { margin-bottom: 8px; border-radius: 16px; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .2); }
     .qa summary { padding: 13px 16px; cursor: pointer; font-weight: 800; }
     .qa details p { padding: 0 16px 12px; font-size: 14.5px; line-height: 1.5; color: rgba(255, 255, 255, .86); }
+      /* "What is around me": a small locate button, bottom left; its answer floats up from it with no panel behind. */
+    .near { position: fixed; left: max(14px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom)); z-index: 40; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none; }
+    .near > * { pointer-events: auto; }
+    .locate { position: relative; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: #FF6D00; background: rgba(255, 255, 255, .55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 4px 14px rgba(100, 60, 10, .16), inset 0 0 0 1px rgba(255, 255, 255, .7); transition: transform .2s, background .2s; }
+    .locate:hover { background: rgba(255, 255, 255, .85); transform: scale(1.06); }
+    .locate:focus-visible { outline: 2px solid #FF6D00; outline-offset: 3px; }
+    .locate svg { width: 20px; height: 20px; position: relative; z-index: 1; }
+    .locate[aria-expanded="true"] { background: #FF6D00; color: #fff; }
+    .locate.busy svg { animation: nearSpin 1.1s linear infinite; }
+    .locate i { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(255, 109, 0, .55); opacity: 0; pointer-events: none; }
+    .locate.busy i, .locate.ping i { animation: nearWave 1.8s ease-out infinite; }
+    .locate.ping:not(.busy) i { animation-iteration-count: 1; }
+    .locate i:nth-of-type(2) { animation-delay: .6s !important; }
+    .locate i:nth-of-type(3) { animation-delay: 1.2s !important; }
+    .nearList { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; max-width: min(300px, calc(100vw - 28px)); }
+    .nearList:empty { display: none; }
+    .np { display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 7px; border-radius: 999px; font-size: 13px; font-weight: 800; line-height: 1.2; color: #3a2410; background: rgba(255, 255, 255, .62); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 4px 14px rgba(100, 60, 10, .13), inset 0 0 0 1px rgba(255, 255, 255, .75); animation: nearRise .5s cubic-bezier(.2, .9, .3, 1.2) both; animation-delay: calc(var(--i, 0) * 90ms); }
+    .np.msg { padding: 8px 14px; font-weight: 700; }
+    .np .em { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(255, 109, 0, .14); font-size: 14px; }
+    .np .ti { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .np .di { flex: none; display: inline-flex; align-items: center; gap: 3px; color: #C25000; font-weight: 900; }
+    .np .di b { display: inline-block; font-size: 12px; line-height: 1; }
+    .np.head { color: #C25000; font-size: 12px; letter-spacing: .02em; text-transform: uppercase; }
+    .nearList.out .np { animation: nearFade .25s ease-in both; }
+    @keyframes nearWave { 0% { transform: scale(.7); opacity: .65; } 100% { transform: scale(2.6); opacity: 0; } }
+    @keyframes nearRise { from { opacity: 0; transform: translateY(14px) scale(.94); } to { opacity: 1; transform: none; } }
+    @keyframes nearFade { to { opacity: 0; transform: translateY(8px); } }
+    @keyframes nearSpin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .np, .nearList.out .np { animation: none; } .locate.busy svg, .locate.busy i, .locate.ping i { animation: none; } .locate.busy { box-shadow: 0 0 0 4px rgba(255, 109, 0, .35); } }
   </style>
 </head>
 <body>
@@ -904,6 +933,107 @@
   // A phone's address bar sliding away also fires resize; only a new width changes the layout.
   let width = innerWidth;
   addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; shrink(); } });
+</script>
+<div class="near" id="near">
+  <div class="nearList" id="nearList" role="status" aria-live="polite"></div>
+  <button class="locate" id="locate" type="button" aria-expanded="false" aria-controls="nearList" aria-label="Show what is happening near me" title="Show what is happening near me"><i></i><i></i><i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/></svg></button>
+</div>
+<script>
+  // "What is around me": asks the browser for the location only on a tap, sends it (rounded to about 1 km) to
+  // our own promo endpoint, and draws what comes back. The address is fixed here, nothing from the page or
+  // the answer is used as markup or as an address, and nothing is stored.
+  (() => {
+    const ENDPOINT = '/promo/nearby';
+    const N = {
+      en: { label: 'Show what is happening near me', title: 'Happening near you', finding: 'Finding you…', none: 'Nothing live around you right now. Be the first: drop a spot in the app.', denied: 'Location is off. Allow it in your browser to see what is around you.', unsupported: 'Your browser cannot share your location.', fail: 'Could not look around. Try again in a moment.' },
+      he: { label: 'הצג מה קורה לידי', title: 'קורה לידך', finding: 'מאתר אותך…', none: 'אין כרגע שום דבר חי לידך. היו הראשונים: פתחו ספוט באפליקציה.', denied: 'המיקום כבוי. אפשרו אותו בדפדפן כדי לראות מה קורה סביבך.', unsupported: 'הדפדפן לא יכול לשתף את המיקום שלך.', fail: 'לא הצלחנו להסתכל סביב. נסו שוב עוד רגע.' },
+      it: { label: 'Mostra cosa succede vicino a me', title: 'Succede vicino a te', finding: 'Ti sto cercando…', none: 'Al momento non c\'è niente di live vicino a te. Sii il primo: crea uno spot nell\'app.', denied: 'La posizione è disattivata. Consentila nel browser per vedere cosa c\'è intorno a te.', unsupported: 'Il tuo browser non può condividere la posizione.', fail: 'Non sono riuscito a guardarmi intorno. Riprova tra un attimo.' },
+      ru: { label: 'Показать, что происходит рядом', title: 'Рядом с вами', finding: 'Определяю, где вы…', none: 'Рядом с вами сейчас ничего нет. Будьте первым: создайте спот в приложении.', denied: 'Геолокация выключена. Разрешите её в браузере, чтобы увидеть, что рядом.', unsupported: 'Ваш браузер не может передать местоположение.', fail: 'Не удалось осмотреться. Попробуйте ещё раз чуть позже.' },
+    };
+    const EMOJI = { creativity: '🎨', food: '🍽️', gaming: '🎮', learning: '📚', music: '🎵', nightlife: '🍻', outdoor: '🌿', shopping: '🛍️', sports: '⚽', theater: '🎭', wellness: '🧘', work: '💼', trucks: '🍦', cars: '🚗', new: '⚡', authentic: '📍', other: '✨' };
+    const btn = document.getElementById('locate');
+    const list = document.getElementById('nearList');
+    const near = document.getElementById('near');
+    const text = () => N[document.documentElement.lang] || N.en;
+    let open = false, busy = false, cache = null, closing = 0;
+
+    const pill = (cls, i) => { const el = document.createElement('div'); el.className = 'np ' + cls; el.style.setProperty('--i', i); return el; };
+    const say = (msg, i = 0) => { const el = pill('msg', i); el.textContent = msg; list.append(el); };
+    const km = (n) => (n < 1 ? Math.max(1, Math.round(n * 10) * 10) + ' m' : (Math.round(n * 10) / 10) + ' km');
+
+    const draw = (spots, radius) => {
+      list.replaceChildren();
+      if (!spots.length) { say(text().none); return; }
+      const head = pill('head', 0);
+      head.textContent = text().title + ' · ' + radius + ' km';
+      list.append(head);
+      spots.forEach((s, i) => {
+        const el = pill('', i + 1);
+        const em = document.createElement('span'); em.className = 'em'; em.textContent = EMOJI[s.category] || '📍';
+        const ti = document.createElement('span'); ti.className = 'ti'; ti.textContent = s.title || '·';
+        const di = document.createElement('span'); di.className = 'di';
+        const arrow = document.createElement('b'); arrow.textContent = '↑';
+        arrow.style.transform = 'rotate(' + Math.round(Math.atan2(s.east, s.north) * 180 / Math.PI) + 'deg)';
+        di.append(arrow, document.createTextNode(km(Math.hypot(s.east, s.north))));
+        el.append(em, ti, di);
+        list.append(el);
+      });
+    };
+
+    const clean = (data) => {
+      const spots = Array.isArray(data && data.spots) ? data.spots.slice(0, 8) : [];
+      return spots.map((s) => ({ title: String(s.title || '').slice(0, 60), category: String(s.category || ''), east: Number(s.east_km), north: Number(s.north_km) }))
+        .filter((s) => Number.isFinite(s.east) && Number.isFinite(s.north));
+    };
+
+    const show = (state) => { open = state; btn.setAttribute('aria-expanded', String(state)); };
+    const close = () => {
+      if (!open) return;
+      show(false);
+      list.classList.add('out');
+      clearTimeout(closing);
+      closing = setTimeout(() => { list.classList.remove('out'); list.replaceChildren(); }, 260);
+    };
+    const finish = (render) => {
+      busy = false; btn.classList.remove('busy');
+      if (!open) return;
+      render();
+      btn.classList.add('ping'); setTimeout(() => btn.classList.remove('ping'), 1900);
+    };
+
+    const look = (lat, lng) => {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 10000);
+      fetch(ENDPOINT, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', signal: ctl.signal,
+        body: JSON.stringify({ lat: Math.round(lat * 100) / 100, lng: Math.round(lng * 100) / 100 }),
+      })
+        .then((r) => { if (!r.ok) throw new Error('status'); return r.json(); })
+        .then((data) => { const spots = clean(data); cache = { at: Date.now(), spots }; finish(() => draw(spots, 25)); })
+        .catch(() => finish(() => { list.replaceChildren(); say(text().fail); }))
+        .finally(() => clearTimeout(timer));
+    };
+
+    btn.addEventListener('click', () => {
+      if (open) { close(); return; }
+      clearTimeout(closing); list.classList.remove('out'); list.replaceChildren();
+      show(true);
+      if (cache && Date.now() - cache.at < 60000) { draw(cache.spots, 25); return; }
+      if (busy) return;
+      if (!('geolocation' in navigator)) { say(text().unsupported); return; }
+      busy = true; btn.classList.add('busy'); say(text().finding);
+      navigator.geolocation.getCurrentPosition(
+        (pos) => look(pos.coords.latitude, pos.coords.longitude),
+        (err) => finish(() => { list.replaceChildren(); say(err && err.code === 1 ? text().denied : text().fail); }),
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
+      );
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    document.addEventListener('click', (e) => { if (open && !busy && !near.contains(e.target)) close(); });
+    const label = () => { btn.setAttribute('aria-label', text().label); btn.title = text().label; };
+    new MutationObserver(label).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    label();
+  })();
 </script>
 </body>
 </html>

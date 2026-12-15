@@ -119,6 +119,7 @@ func main() {
 	myPlaceRepo := repository.NewMyPlaceRepository(pool)
 	myPlaceHandler := handler.NewMyPlaceHandler(myPlaceRepo)
 	geocodeHandler := handler.NewGeocodeHandler()
+	promoNearbyHandler := handler.NewPromoNearbyHandler(repository.NewPromoNearbyRepository(pool))
 	notifications := handler.NewNotifications(notifier, pushTokenRepo, signalRepo, myPlaceRepo)
 	notificationLimitsHandler := handler.NewNotificationLimitsHandler(repository.NewNotificationLimitsRepository(pool), notifications)
 	notifications.People = personRepo
@@ -135,12 +136,24 @@ func main() {
 	r.Use(middleware.Logger)
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.Timeout(30 * time.Second)) // API-02: per-request timeout
-	r.Use(cors.Handler(cors.Options{
+	appCORS := cors.Handler(cors.Options{
 		AllowedOrigins:   []string{"*"},
 		AllowedMethods:   []string{"GET", "POST", "PUT", "DELETE"},
 		AllowedHeaders:   []string{"Content-Type", "Authorization"},
 		AllowCredentials: true,
-	}))
+	})
+	// The app and its map WebView are open to any origin, as before. The promo page's own endpoint is not:
+	// it gets no CORS headers, so a page on another site can't read its answer.
+	r.Use(func(next http.Handler) http.Handler {
+		withCORS := appCORS(next)
+		return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+			if strings.HasPrefix(req.URL.Path, "/promo/") {
+				next.ServeHTTP(w, req)
+				return
+			}
+			withCORS.ServeHTTP(w, req)
+		})
+	})
 
 	// API-01: global rate limit — 100 requests/minute per IP
 	r.Use(httprate.LimitByIP(100, time.Minute))
@@ -162,6 +175,8 @@ func main() {
 	// Infrastructure endpoints (no version prefix)
 	r.Get("/service-metadata", serviceMetadataHandler(cfg, appTokenRepo, personRepo, mapRepo))
 	r.Get("/health", healthHandler(pool))
+	// The promo page's "what is around me" button: no login, few results, our own page only, 12 a minute per IP.
+	r.With(httprate.LimitByIP(12, time.Minute)).Post("/promo/nearby", promoNearbyHandler.Nearby)
 
 	// API-04: versioned API routes
 	r.Route("/api/v1", func(api chi.Router) {
@@ -305,7 +320,15 @@ func main() {
 	// A shared spot link: a page that opens the spot in the app.
 	r.Get("/s/{spotId}", spotHandler.SpotLink)
 	if cfg.PromoDir != "" {
-		r.Handle("/*", http.FileServer(http.Dir(cfg.PromoDir)))
+		promoFiles := http.FileServer(http.Dir(cfg.PromoDir))
+		r.Handle("/*", http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+			// The page may talk only to this server, can't be framed, and can't be re-pointed with <base>.
+			w.Header().Set("Content-Security-Policy", "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'")
+			w.Header().Set("X-Content-Type-Options", "nosniff")
+			w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
+			w.Header().Set("Permissions-Policy", "geolocation=(self), camera=(), microphone=()")
+			promoFiles.ServeHTTP(w, req)
+		}))
 	}
 
 	srv := &http.Server{Addr: cfg.Addr(), Handler: r}
