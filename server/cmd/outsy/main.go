@@ -119,7 +119,7 @@ func main() {
 	myPlaceRepo := repository.NewMyPlaceRepository(pool)
 	myPlaceHandler := handler.NewMyPlaceHandler(myPlaceRepo)
 	geocodeHandler := handler.NewGeocodeHandler()
-	promoNearbyHandler := handler.NewPromoNearbyHandler(repository.NewPromoNearbyRepository(pool))
+	promoNearbyHandler := handler.NewPromoNearbyHandler(repository.NewPromoNearbyRepository(pool), geocodeHandler)
 	notifications := handler.NewNotifications(notifier, pushTokenRepo, signalRepo, myPlaceRepo)
 	notificationLimitsHandler := handler.NewNotificationLimitsHandler(repository.NewNotificationLimitsRepository(pool), notifications)
 	notifications.People = personRepo

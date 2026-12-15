@@ -27,15 +27,27 @@ type PromoSpotSource interface {
 
 // PromoNearbyHandler answers the promo page's "what is around me" button. It is separate from the app's
 // API on purpose: no login, so it shows little (what and roughly where, never who) and only to our own page.
-type PromoNearbyHandler struct{ spots PromoSpotSource }
-
-func NewPromoNearbyHandler(spots PromoSpotSource) *PromoNearbyHandler {
-	return &PromoNearbyHandler{spots: spots}
+type PromoNearbyHandler struct {
+	spots  PromoSpotSource
+	places PromoPlaceNamer
 }
 
+// PromoPlaceNamer names the city around a point ("" when it has no answer right now).
+type PromoPlaceNamer interface {
+	CityName(ctx context.Context, lat, lng float64, lang string) string
+}
+
+func NewPromoNearbyHandler(spots PromoSpotSource, places PromoPlaceNamer) *PromoNearbyHandler {
+	return &PromoNearbyHandler{spots: spots, places: places}
+}
+
+// promoLangs are the languages the page has; anything else is asked for in English.
+var promoLangs = map[string]bool{"en": true, "he": true, "it": true, "ru": true}
+
 type promoNearbyRequest struct {
-	Lat float64 `json:"lat"`
-	Lng float64 `json:"lng"`
+	Lat  float64 `json:"lat"`
+	Lng  float64 `json:"lng"`
+	Lang string  `json:"lang"`
 }
 
 type promoNearbySpot struct {
@@ -81,6 +93,9 @@ func (h *PromoNearbyHandler) Nearby(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	lat, lng := round(req.Lat, promoCoordStep), round(req.Lng, promoCoordStep)
+	if !promoLangs[req.Lang] {
+		req.Lang = "en"
+	}
 
 	found, err := h.spots.Nearest(r.Context(), lat, lng, promoRadiusKm, promoMaxSpots)
 	if err != nil {
@@ -97,7 +112,11 @@ func (h *PromoNearbyHandler) Nearby(w http.ResponseWriter, r *http.Request) {
 			NorthKm:  round(s.NorthKm, 10),
 		})
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"radius_km": promoRadiusKm, "spots": out})
+	writeJSON(w, http.StatusOK, map[string]any{
+		"radius_km": promoRadiusKm,
+		"place":     h.places.CityName(r.Context(), lat, lng, req.Lang),
+		"spots":     out,
+	})
 }
 
 // clip cuts text to n characters (not bytes).

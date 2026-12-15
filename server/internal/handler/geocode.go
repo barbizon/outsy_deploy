@@ -66,11 +66,39 @@ func (h *GeocodeHandler) name(ctx context.Context, lat, lng float64, lang string
 	}
 	h.last = time.Now()
 	name := h.lookup(ctx, lat, lng, lang)
-	if name != "" {
-		if len(h.cached) > 5000 {
-			h.cached = map[string]string{}
+	h.remember(key, name)
+	return name
+}
+
+func (h *GeocodeHandler) remember(key, name string) {
+	if name == "" {
+		return
+	}
+	if len(h.cached) > 5000 {
+		h.cached = map[string]string{}
+	}
+	h.cached[key] = name
+}
+
+// CityName names the city around a point for the promo page, which must never queue behind other lookups:
+// while one is running, or the one-a-second pause is not over, a place not seen before gets "".
+func (h *GeocodeHandler) CityName(ctx context.Context, lat, lng float64, lang string) string {
+	if !h.mu.TryLock() {
+		return ""
+	}
+	defer h.mu.Unlock()
+	key := fmt.Sprintf("%.4f,%.4f,%s", lat, lng, lang)
+	name, ok := h.cached[key]
+	if !ok {
+		if time.Since(h.last) < time.Second {
+			return ""
 		}
-		h.cached[key] = name
+		h.last = time.Now()
+		name = h.lookup(ctx, lat, lng, lang)
+		h.remember(key, name)
+	}
+	if i := strings.LastIndex(name, ", "); i >= 0 {
+		return name[i+2:]
 	}
 	return name
 }

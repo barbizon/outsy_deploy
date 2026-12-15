@@ -10,6 +10,13 @@ import (
 	"github.com/outsy/server/internal/repository"
 )
 
+type fakePlaces struct{ lang string }
+
+func (f *fakePlaces) CityName(_ context.Context, _, _ float64, lang string) string {
+	f.lang = lang
+	return "Petah Tikva"
+}
+
 type fakePromoSpots struct{ lat, lng float64 }
 
 func (f *fakePromoSpots) Nearest(_ context.Context, lat, lng, _ float64, _ int) ([]repository.PromoSpot, error) {
@@ -30,7 +37,8 @@ func promoCall(h *PromoNearbyHandler, body string, headers map[string]string) *h
 
 func TestPromoNearby(t *testing.T) {
 	src := &fakePromoSpots{}
-	h := NewPromoNearbyHandler(src)
+	places := &fakePlaces{}
+	h := NewPromoNearbyHandler(src, places)
 
 	w := promoCall(h, `{"lat":32.08531,"lng":34.78176}`, map[string]string{"Sec-Fetch-Site": "same-origin", "Origin": "http://outsy.test"})
 	if w.Code != http.StatusOK {
@@ -46,13 +54,24 @@ func TestPromoNearby(t *testing.T) {
 	if strings.Contains(body, strings.Repeat("é", 80)) || !strings.Contains(body, "…") {
 		t.Fatalf("title must be cut: %s", body)
 	}
+	if !strings.Contains(body, `"place":"Petah Tikva"`) || places.lang != "en" {
+		t.Fatalf("the city must be named, in English unless the page asks otherwise: %s", body)
+	}
+	promoCall(h, `{"lat":32,"lng":34,"lang":"he"}`, nil)
+	if places.lang != "he" {
+		t.Fatalf("the page's language must reach the lookup, got %q", places.lang)
+	}
+	promoCall(h, `{"lat":32,"lng":34,"lang":"../x"}`, nil)
+	if places.lang != "en" {
+		t.Fatalf("an unknown language must fall back to English, got %q", places.lang)
+	}
 	if w.Header().Get("Cache-Control") != "no-store" {
 		t.Fatal("answers must not be cached")
 	}
 }
 
 func TestPromoNearbyRefusesOtherSitesAndBadInput(t *testing.T) {
-	h := NewPromoNearbyHandler(&fakePromoSpots{})
+	h := NewPromoNearbyHandler(&fakePromoSpots{}, &fakePlaces{})
 	ok := `{"lat":32,"lng":34}`
 	for name, c := range map[string]struct {
 		body    string

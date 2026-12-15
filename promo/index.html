@@ -351,6 +351,7 @@
     .np .ti { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .np .di { flex: none; display: inline-flex; align-items: center; gap: 3px; color: #C25000; font-weight: 900; }
     .np .di b { display: inline-block; font-size: 12px; line-height: 1; }
+    .np.you { font-weight: 900; }
     .np.head { color: #C25000; font-size: 12px; letter-spacing: .02em; text-transform: uppercase; }
     .nearList.out .np { animation: nearFade .25s ease-in both; }
     @keyframes nearWave { 0% { transform: scale(.7); opacity: .65; } 100% { transform: scale(2.6); opacity: 0; } }
@@ -961,14 +962,19 @@
     const say = (msg, i = 0) => { const el = pill('msg', i); el.textContent = msg; list.append(el); };
     const km = (n) => (n < 1 ? Math.max(1, Math.round(n * 10) * 10) + ' m' : (Math.round(n * 10) / 10) + ' km');
 
-    const draw = (spots, radius) => {
+    const draw = (spots, radius, place) => {
       list.replaceChildren();
-      if (!spots.length) { say(text().none); return; }
-      const head = pill('head', 0);
+      if (place) {
+        const you = pill('you', 0);
+        you.textContent = '📍 ' + place;
+        list.append(you);
+      }
+      if (!spots.length) { say(text().none, 1); return; }
+      const head = pill('head', 1);
       head.textContent = text().title + ' · ' + radius + ' km';
       list.append(head);
       spots.forEach((s, i) => {
-        const el = pill('', i + 1);
+        const el = pill('', i + 2);
         const em = document.createElement('span'); em.className = 'em'; em.textContent = EMOJI[s.category] || '📍';
         const ti = document.createElement('span'); ti.className = 'ti'; ti.textContent = s.title || '·';
         const di = document.createElement('span'); di.className = 'di';
@@ -983,8 +989,9 @@
     const clean = (data) => {
       const body = (data && data.data) || {};
       const spots = Array.isArray(body.spots) ? body.spots.slice(0, 8) : [];
-      return spots.map((s) => ({ title: String(s.title || '').slice(0, 60), category: String(s.category || ''), east: Number(s.east_km), north: Number(s.north_km) }))
-        .filter((s) => Number.isFinite(s.east) && Number.isFinite(s.north));
+      const place = typeof body.place === 'string' ? body.place.slice(0, 60) : '';
+      return { place, spots: spots.map((s) => ({ title: String(s.title || '').slice(0, 60), category: String(s.category || ''), east: Number(s.east_km), north: Number(s.north_km) }))
+        .filter((s) => Number.isFinite(s.east) && Number.isFinite(s.north)) };
     };
 
     const show = (state) => { open = state; btn.setAttribute('aria-expanded', String(state)); };
@@ -1007,10 +1014,10 @@
       const timer = setTimeout(() => ctl.abort(), 10000);
       fetch(ENDPOINT, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', signal: ctl.signal,
-        body: JSON.stringify({ lat: Math.round(lat * 100) / 100, lng: Math.round(lng * 100) / 100 }),
+        body: JSON.stringify({ lat: Math.round(lat * 100) / 100, lng: Math.round(lng * 100) / 100, lang: document.documentElement.lang }),
       })
         .then((r) => { if (!r.ok) throw new Error('status'); return r.json(); })
-        .then((data) => { const spots = clean(data); cache = { at: Date.now(), spots }; finish(() => draw(spots, 25)); })
+        .then((data) => { const found = clean(data); cache = { at: Date.now(), ...found }; finish(() => draw(found.spots, 25, found.place)); })
         .catch(() => finish(() => { list.replaceChildren(); say(text().fail); }))
         .finally(() => clearTimeout(timer));
     };
@@ -1019,7 +1026,7 @@
       if (open) { close(); return; }
       clearTimeout(closing); list.classList.remove('out'); list.replaceChildren();
       show(true);
-      if (cache && Date.now() - cache.at < 60000) { draw(cache.spots, 25); return; }
+      if (cache && Date.now() - cache.at < 60000) { draw(cache.spots, 25, cache.place); return; }
       if (busy) return;
       if (!('geolocation' in navigator)) { say(text().unsupported); return; }
       busy = true; btn.classList.add('busy'); say(text().finding);
