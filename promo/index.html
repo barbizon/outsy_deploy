@@ -121,12 +121,12 @@
     .cat { text-align: center; padding: 20px 8px 16px; border-radius: 22px; background: #fff; box-shadow: 0 8px 22px rgba(100, 60, 10, .1); font-weight: 800; font-size: 16px; }
     .cat i { display: block; font-style: normal; font-size: 34px; line-height: 1; margin-bottom: 10px; }
 
-    .final { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: center; min-height: 100vh; overflow: hidden; background: linear-gradient(180deg, #FFF1E0, #FFE3C4); text-align: center; padding: 70px 0 0; box-shadow: 0 -14px 34px rgba(60, 30, 0, .18); }
-    .final .box2 { position: relative; z-index: 1; }
+    .final { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 100vh; overflow: hidden; background: radial-gradient(ellipse 70% 60% at 50% 42%, rgba(255, 247, 236, .94), rgba(255, 247, 236, .5) 75%, rgba(255, 247, 236, .2)), url(images/home/hero-wide.jpg) 50% 62% / cover; text-align: center; padding: 70px 0 0; box-shadow: 0 -14px 34px rgba(60, 30, 0, .18); }
+    .final .box2 { position: relative; z-index: 1; margin-block: auto; }
     .final p { margin: 14px auto 0; max-width: 28em; font-weight: 600; font-size: 20px; color: #4B443C; }
     .final .cta { justify-content: center; }
     .final .sky { display: block; width: 100%; height: clamp(90px, 16vw, 190px); object-fit: cover; object-position: center bottom; margin-top: auto; flex: none; -webkit-mask-image: linear-gradient(transparent, #000 40%); mask-image: linear-gradient(transparent, #000 40%); }
-    footer { position: relative; z-index: 2; flex: none; padding: 18px 20px 22px; text-align: center; font-size: 14px; font-weight: 600; color: #6C645B; background: #FFE3C4; }
+    footer { position: relative; z-index: 2; flex: none; margin-top: auto; padding: 18px 20px 22px; text-align: center; font-size: 14px; font-weight: 600; color: #4B443C; background: rgba(255, 243, 226, .88); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
     footer a { font-weight: 800; }
 
 
@@ -173,8 +173,8 @@
     @media (prefers-reduced-motion: reduce) { .js .rv { opacity: 1; transform: none; transition: none; } .hero { position: relative !important; } }
 
     /* Slides: one idea per screen. On phones each slide fills the screen and the next slides over it. */
-    .slide { position: sticky; top: 0; display: flex; align-items: center; min-height: 100vh; padding: 60px 0; overflow: hidden; box-shadow: 0 -14px 34px rgba(60, 30, 0, .18); }
-    .sx { width: min(1180px, 100% - 48px); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: center; }
+    .slide { position: sticky; top: 0; display: flex; align-items: flex-start; min-height: 100vh; padding: clamp(60px, 15vh, 150px) 0 60px; overflow: hidden; box-shadow: 0 -14px 34px rgba(60, 30, 0, .18); }
+    .sx { width: min(1180px, 100% - 48px); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
     .slide { --a: #FF6D00; background: linear-gradient(90deg, rgba(255, 247, 236, .93) 0%, rgba(255, 247, 236, .78) 45%, rgba(255, 247, 236, .3) 100%), url(images/home/hero-wide.jpg) var(--pos, 50% 50%) / cover; }
     .s1 { --pos: 0% 60%; } .s2 { --pos: 40% 60%; } .s4 { --pos: 80% 60%; } .s3 { --pos: 100% 70%; }
     .after { position: relative; z-index: 1; width: 100%; max-width: none; background: #FFFBF6; box-shadow: 0 -14px 34px rgba(60, 30, 0, .18); }
@@ -212,9 +212,11 @@
     @media (max-width: 900px) {
       .slide { background: linear-gradient(180deg, rgba(255, 247, 236, .92) 0%, rgba(255, 247, 236, .72) 55%, rgba(255, 247, 236, .35) 100%), url(images/home/hero-tall.jpg) var(--posm, 50% 50%) / cover; }
       .s1 { --posm: 0% 50%; } .s2 { --posm: 35% 50%; } .s4 { --posm: 70% 50%; } .s3 { --posm: 100% 50%; }
+      .final { background: linear-gradient(180deg, rgba(255, 247, 236, .92) 0%, rgba(255, 247, 236, .62) 50%, rgba(255, 247, 236, .12) 100%), url(images/home/hero-tall.jpg) 55% 50% / cover; }
       .after { margin-top: 0; }
-      .slide { position: sticky; top: 0; height: 100vh; min-height: 560px; padding: 24px 0; overflow: hidden; box-shadow: 0 -14px 34px rgba(60, 30, 0, .18); }
-      .sx { grid-template-columns: 1fr; gap: 14px; align-content: center; }
+      footer { padding-bottom: 82px; } /* leaves room for the locator button below the links */
+      .slide { position: sticky; top: 0; height: 100vh; min-height: 560px; align-items: flex-start; padding: clamp(40px, 9vh, 88px) 0 24px; overflow: hidden; box-shadow: 0 -14px 34px rgba(60, 30, 0, .18); }
+      .sx { grid-template-columns: 1fr; gap: 14px; align-content: start; }
       .s2 .sx, .s4 .sx { direction: ltr; }
       .slide h2 { margin-top: 10px; font-size: clamp(28px, 8vw, 36px); }
       .slide p { margin-top: 8px; font-size: 16px; }
@@ -462,7 +464,6 @@
     <p data-t="fp">Download OUTSY and meet the people living a few minutes from you.</p>
     <div class="cta"><a class="get" href="https://github.com/barbizon/outsy_deploy/releases/download/apk/outsy.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M17.6 9.2a5.6 5.6 0 0 0-11.2 0zM7 10.4v7.1a1 1 0 0 0 1 1h.6V21a1.2 1.2 0 0 0 2.4 0v-2.5h2V21a1.2 1.2 0 0 0 2.4 0v-2.5h.6a1 1 0 0 0 1-1v-7.1zM4.4 10.4a1.1 1.1 0 0 0-1.1 1.1v4.4a1.1 1.1 0 0 0 2.2 0v-4.4a1.1 1.1 0 0 0-1.1-1.1zm15.2 0a1.1 1.1 0 0 0-1.1 1.1v4.4a1.1 1.1 0 0 0 2.2 0v-4.4a1.1 1.1 0 0 0-1.1-1.1z"/></svg><span data-t="dl">Download for Android<small>APK · 86 MB</small></span></a></div>
   </div>
-  <img class="sky" src="images/home/skyline.jpg" alt="" loading="lazy">
   <footer><span dir="ltr">© 2026 OUTSY</span> · <a href="privacy.html" data-box data-t="f1">Privacy</a> · <a href="delete-account.html" data-box data-t="f2">Delete account</a> · <a href="mailto:trucker.app.service@gmail.com?subject=OUTSY" data-t="f3">Contact us</a></footer>
 </section>
 </div>
