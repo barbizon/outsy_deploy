@@ -353,6 +353,12 @@
     .np .di { flex: none; display: inline-flex; align-items: center; gap: 3px; color: #FFB267; font-weight: 900; }
     .np .di b { display: inline-block; font-size: 12px; line-height: 1; }
     .np.you { font-weight: 900; }
+    button.np.head { border: 0; cursor: pointer; font-family: inherit; }
+    button.np.head:hover { background: rgba(60, 38, 16, .92); }
+    button.np.head:focus-visible { outline: 2px solid #FF6D00; outline-offset: 2px; }
+    .np.about { flex-direction: column; align-items: flex-start; gap: 8px; padding: 11px 15px; border-radius: 18px; font-weight: 700; line-height: 1.4; white-space: normal; }
+    .np.about a { color: #fff; background: #FF6D00; padding: 5px 12px; border-radius: 999px; font-weight: 900; font-size: 12px; text-decoration: none; }
+    .np.about a:hover { background: #ff7f26; }
     button.np.more { border: 0; cursor: pointer; font: inherit; font-size: 12px; font-weight: 900; padding: 7px 14px; color: #fff; background: #FF6D00; box-shadow: 0 6px 18px rgba(255, 109, 0, .45); }
     button.np.more:hover { background: #ff7f26; }
     button.np.more:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
@@ -955,10 +961,10 @@
   (() => {
     const ENDPOINT = '/promo/nearby';
     const N = {
-      en: { label: 'Show what is happening near me', more: 'View more', title: 'Happening near you', finding: 'Finding you…', none: 'Nothing live around you right now. Be the first: drop a spot in the app.', denied: 'Location is off. Allow it in your browser to see what is around you.', unsupported: 'Your browser cannot share your location.', fail: 'Could not look around. Try again in a moment.' },
-      he: { label: 'הצג מה קורה לידי', more: 'עוד', title: 'קורה לידך', finding: 'מאתר אותך…', none: 'אין כרגע שום דבר חי לידך. היו הראשונים: פתחו ספוט באפליקציה.', denied: 'המיקום כבוי. אפשרו אותו בדפדפן כדי לראות מה קורה סביבך.', unsupported: 'הדפדפן לא יכול לשתף את המיקום שלך.', fail: 'לא הצלחנו להסתכל סביב. נסו שוב עוד רגע.' },
-      it: { label: 'Mostra cosa succede vicino a me', more: 'Mostra altri', title: 'Succede vicino a te', finding: 'Ti sto cercando…', none: 'Al momento non c\'è niente di live vicino a te. Sii il primo: crea uno spot nell\'app.', denied: 'La posizione è disattivata. Consentila nel browser per vedere cosa c\'è intorno a te.', unsupported: 'Il tuo browser non può condividere la posizione.', fail: 'Non sono riuscito a guardarmi intorno. Riprova tra un attimo.' },
-      ru: { label: 'Показать, что происходит рядом', more: 'Показать ещё', title: 'Рядом с вами', finding: 'Определяю, где вы…', none: 'Рядом с вами сейчас ничего нет. Будьте первым: создайте спот в приложении.', denied: 'Геолокация выключена. Разрешите её в браузере, чтобы увидеть, что рядом.', unsupported: 'Ваш браузер не может передать местоположение.', fail: 'Не удалось осмотреться. Попробуйте ещё раз чуть позже.' },
+      en: { label: 'Show what is happening near me', more: 'View more', about: 'Live spots people just dropped in OUTSY, close to you. Your location is used once to look around, rounded, and never stored.', get: 'Get the app', title: 'Happening near you', finding: 'Finding you…', none: 'Nothing live around you right now. Be the first: drop a spot in the app.', denied: 'Location is off. Allow it in your browser to see what is around you.', unsupported: 'Your browser cannot share your location.', fail: 'Could not look around. Try again in a moment.' },
+      he: { label: 'הצג מה קורה לידי', more: 'עוד', about: 'ספוטים חיים שאנשים בדיוק פתחו ב-OUTSY, קרוב אליך. המיקום שלך משמש פעם אחת כדי להסתכל סביב, מעוגל, ולעולם לא נשמר.', get: 'להורדת האפליקציה', title: 'קורה לידך', finding: 'מאתר אותך…', none: 'אין כרגע שום דבר חי לידך. היו הראשונים: פתחו ספוט באפליקציה.', denied: 'המיקום כבוי. אפשרו אותו בדפדפן כדי לראות מה קורה סביבך.', unsupported: 'הדפדפן לא יכול לשתף את המיקום שלך.', fail: 'לא הצלחנו להסתכל סביב. נסו שוב עוד רגע.' },
+      it: { label: 'Mostra cosa succede vicino a me', more: 'Mostra altri', about: 'Spot live appena creati su OUTSY, vicino a te. La tua posizione viene usata una sola volta per guardarti intorno, arrotondata, e non viene mai salvata.', get: 'Scarica l\'app', title: 'Succede vicino a te', finding: 'Ti sto cercando…', none: 'Al momento non c\'è niente di live vicino a te. Sii il primo: crea uno spot nell\'app.', denied: 'La posizione è disattivata. Consentila nel browser per vedere cosa c\'è intorno a te.', unsupported: 'Il tuo browser non può condividere la posizione.', fail: 'Non sono riuscito a guardarmi intorno. Riprova tra un attimo.' },
+      ru: { label: 'Показать, что происходит рядом', more: 'Показать ещё', about: 'Живые споты, которые люди только что создали в OUTSY рядом с вами. Ваше местоположение используется один раз, чтобы осмотреться, округляется и нигде не хранится.', get: 'Скачать приложение', title: 'Рядом с вами', finding: 'Определяю, где вы…', none: 'Рядом с вами сейчас ничего нет. Будьте первым: создайте спот в приложении.', denied: 'Геолокация выключена. Разрешите её в браузере, чтобы увидеть, что рядом.', unsupported: 'Ваш браузер не может передать местоположение.', fail: 'Не удалось осмотреться. Попробуйте ещё раз чуть позже.' },
     };
     const EMOJI = { creativity: '🎨', food: '🍽️', gaming: '🎮', learning: '📚', music: '🎵', nightlife: '🍻', outdoor: '🌿', shopping: '🛍️', sports: '⚽', theater: '🎭', wellness: '🧘', work: '💼', trucks: '🍦', cars: '🚗', new: '⚡', authentic: '📍', other: '✨' };
     const btn = document.getElementById('locate');
@@ -966,6 +972,7 @@
     const near = document.getElementById('near');
     const text = () => N[document.documentElement.lang] || N.en;
     const RADII = [1, 3, 5, 10, 25];
+    const APK = 'https://github.com/barbizon/outsy_deploy/releases/download/apk/outsy.apk';
     const FIRST = 3; // spots listed at first; the rest wait behind "view more"
     let open = false, busy = false, cache = null, closing = 0, radius = 3, pos = null, openedAt = 0, last = null, showAll = false;
 
@@ -1000,8 +1007,9 @@
       clearSpots();
       const base = keep ? 0 : 2;
       if (!spots.length) { say(text().none, base, 'sp'); return; }
-      const head = pill('head sp', base);
-      head.textContent = text().title;
+      const head = document.createElement('button');
+      head.type = 'button'; head.className = 'np head sp'; head.style.setProperty('--i', base);
+      head.textContent = text().title + ' ⓘ';
       list.append(head);
       const shown = showAll ? spots : spots.slice(0, FIRST);
       shown.forEach((s, i) => {
@@ -1077,7 +1085,20 @@
       );
     });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    // Tapping the heading explains what the list is, with a way to get the app.
+    const about = (head) => {
+      const open = list.querySelector('.about');
+      if (open) { open.remove(); return; }
+      const box = document.createElement('div');
+      box.className = 'np about sp';
+      const t = document.createElement('span'); t.textContent = text().about;
+      const a = document.createElement('a'); a.href = APK; a.rel = 'noopener'; a.textContent = text().get;
+      box.append(t, a);
+      head.after(box);
+    };
     list.addEventListener('click', (e) => {
+      const head = e.target.closest('.head');
+      if (head) { about(head); return; }
       if (e.target.closest('.more') && last) { showAll = true; draw(last.spots, last.radius, last.place); return; }
       const b = e.target.closest('.rb');
       const r = b && Number(b.dataset.r);
