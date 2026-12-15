@@ -981,7 +981,8 @@
     };
 
     const clean = (data) => {
-      const spots = Array.isArray(data && data.spots) ? data.spots.slice(0, 8) : [];
+      const body = (data && data.data) || {};
+      const spots = Array.isArray(body.spots) ? body.spots.slice(0, 8) : [];
       return spots.map((s) => ({ title: String(s.title || '').slice(0, 60), category: String(s.category || ''), east: Number(s.east_km), north: Number(s.north_km) }))
         .filter((s) => Number.isFinite(s.east) && Number.isFinite(s.north));
     };
