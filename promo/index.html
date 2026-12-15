@@ -13,10 +13,11 @@
   <style>
     :root { --blue: #1B73E8; --orange: #FF6D00; --green: #10B981; --violet: #8B5CF6; --red: #EF4444; }
     * { box-sizing: border-box; margin: 0; }
+    /* Full-screen blocks are 100vh, the large viewport: a phone's address bar hiding can't leave a white strip below them. */
     html { scroll-behavior: smooth; scroll-snap-type: y mandatory; }
     .final, .snapPt { scroll-snap-align: start; scroll-snap-stop: always; }
     .slides { position: relative; }
-    .snapPt { position: absolute; left: 0; width: 1px; height: 100vh; height: 100svh; opacity: 0; pointer-events: none; }
+    .snapPt { position: absolute; left: 0; width: 1px; height: 100vh; opacity: 0; pointer-events: none; }
     body {
       font-family: Nunito, system-ui, -apple-system, "Segoe UI", sans-serif; color: #1D1A17; background: #FFFBF6;
       overflow-x: hidden;
@@ -120,7 +121,7 @@
     .cat { text-align: center; padding: 20px 8px 16px; border-radius: 22px; background: #fff; box-shadow: 0 8px 22px rgba(100, 60, 10, .1); font-weight: 800; font-size: 16px; }
     .cat i { display: block; font-style: normal; font-size: 34px; line-height: 1; margin-bottom: 10px; }
 
-    .final { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: center; min-height: 100vh; min-height: 100svh; min-height: 100dvh; overflow: hidden; background: linear-gradient(180deg, #FFF1E0, #FFE3C4); text-align: center; padding: 70px 0 0; box-shadow: 0 -14px 34px rgba(60, 30, 0, .18); }
+    .final { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: center; min-height: 100vh; overflow: hidden; background: linear-gradient(180deg, #FFF1E0, #FFE3C4); text-align: center; padding: 70px 0 0; box-shadow: 0 -14px 34px rgba(60, 30, 0, .18); }
     .final .box2 { position: relative; z-index: 1; }
     .final p { margin: 14px auto 0; max-width: 28em; font-weight: 600; font-size: 20px; color: #4B443C; }
     .final .cta { justify-content: center; }
@@ -132,7 +133,7 @@
     .hero .wrap { position: relative; z-index: 1; width: min(1400px, 100% - 48px); }
     .hero .stage { justify-self: end; }
     @media (min-width: 901px) and (max-width: 1250px) { .hero .stage { width: min(100%, 430px); margin-right: 0; } }
-    .hero { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 640px; }
+    .hero { position: sticky; top: 0; height: 100vh; min-height: 640px; }
     .heroPic, .heroPic img { position: absolute; inset: 0; width: 100%; height: 100%; }
     .heroPic img { object-fit: cover; object-position: 8% 100%; }
     .hero .heroGrid { padding-bottom: 60px; align-items: start; }
@@ -149,7 +150,7 @@
     .st b { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; color: #fff; font-size: 26px; font-weight: 900; background: linear-gradient(135deg, #FF6D00, #FF9A3D); box-shadow: 0 8px 18px rgba(255, 109, 0, .35); }
     .st h3 { margin-top: 16px; font-size: 23px; font-weight: 900; }
     .st p { margin-top: 6px; font-weight: 600; font-size: 16.5px; line-height: 1.5; color: #5A5249; }
-    @media (max-width: 900px) { .hero { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 560px; background: linear-gradient(#E9E7F8 0%, #F3EDF6 38%, #FBEDE3 100%); will-change: transform, opacity; }
+    @media (max-width: 900px) { .hero { position: sticky; top: 0; height: 100vh; min-height: 560px; background: linear-gradient(#E9E7F8 0%, #F3EDF6 38%, #FBEDE3 100%); will-change: transform, opacity; }
       .heroPic img { top: auto; bottom: 0; height: auto; object-fit: initial; -webkit-mask-image: linear-gradient(transparent, #000 24%); mask-image: linear-gradient(transparent, #000 24%); }
       .band { position: relative; z-index: 1; }
       .hero .heroGrid { padding-bottom: 0; } .hero .stage { display: none; } .stepList { grid-template-columns: 1fr; } }
@@ -172,7 +173,7 @@
     @media (prefers-reduced-motion: reduce) { .js .rv { opacity: 1; transform: none; transition: none; } .hero { position: relative !important; } }
 
     /* Slides: one idea per screen. On phones each slide fills the screen and the next slides over it. */
-    .slide { position: sticky; top: 0; display: flex; align-items: center; min-height: 100vh; min-height: 100svh; padding: 60px 0; overflow: hidden; box-shadow: 0 -14px 34px rgba(60, 30, 0, .18); }
+    .slide { position: sticky; top: 0; display: flex; align-items: center; min-height: 100vh; padding: 60px 0; overflow: hidden; box-shadow: 0 -14px 34px rgba(60, 30, 0, .18); }
     .sx { width: min(1180px, 100% - 48px); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: center; }
     .slide { --a: #FF6D00; background: linear-gradient(90deg, rgba(255, 247, 236, .93) 0%, rgba(255, 247, 236, .78) 45%, rgba(255, 247, 236, .3) 100%), url(images/home/hero-wide.jpg) var(--pos, 50% 50%) / cover; }
     .s1 { --pos: 0% 60%; } .s2 { --pos: 40% 60%; } .s4 { --pos: 80% 60%; } .s3 { --pos: 100% 70%; }
@@ -212,7 +213,7 @@
       .slide { background: linear-gradient(180deg, rgba(255, 247, 236, .92) 0%, rgba(255, 247, 236, .72) 55%, rgba(255, 247, 236, .35) 100%), url(images/home/hero-tall.jpg) var(--posm, 50% 50%) / cover; }
       .s1 { --posm: 0% 50%; } .s2 { --posm: 35% 50%; } .s4 { --posm: 70% 50%; } .s3 { --posm: 100% 50%; }
       .after { margin-top: 0; }
-      .slide { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 560px; padding: 24px 0; overflow: hidden; box-shadow: 0 -14px 34px rgba(60, 30, 0, .18); }
+      .slide { position: sticky; top: 0; height: 100vh; min-height: 560px; padding: 24px 0; overflow: hidden; box-shadow: 0 -14px 34px rgba(60, 30, 0, .18); }
       .sx { grid-template-columns: 1fr; gap: 14px; align-content: center; }
       .s2 .sx, .s4 .sx { direction: ltr; }
       .slide h2 { margin-top: 10px; font-size: clamp(28px, 8vw, 36px); }
@@ -402,7 +403,7 @@
 
 <div class="band">
 <div class="slides">
-<i class="snapPt" style="top:0"></i><i class="snapPt" style="top:100vh;top:100svh"></i><i class="snapPt" style="top:200vh;top:200svh"></i><i class="snapPt" style="top:300vh;top:300svh"></i>
+<i class="snapPt" style="top:0"></i><i class="snapPt" style="top:100vh"></i><i class="snapPt" style="top:200vh"></i><i class="snapPt" style="top:300vh"></i>
 
 <section class="slide s1">
   <div class="sx"><div class="txt">
@@ -872,7 +873,7 @@
     // each screen fades in over the previous one: the old text leaves first, then the new text arrives
     const update = () => {
       ticking = false;
-      const p = seq.map((el, i) => (i === 0 ? 1 : clamp(1 - el.getBoundingClientRect().top / innerHeight)));
+      const p = seq.map((el, i) => (i === 0 ? 1 : clamp(1 - el.getBoundingClientRect().top / seq[0].offsetHeight)));
       seq.forEach((el, i) => {
         if (calm) { el.style.opacity = ''; if (inner[i]) inner[i].style.opacity = ''; return; }
         if (i) el.style.opacity = String(clamp(p[i] * 1.4));
