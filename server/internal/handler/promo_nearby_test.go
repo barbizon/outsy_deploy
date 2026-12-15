@@ -20,10 +20,10 @@ func (f *fakePlaces) PlaceName(_ context.Context, lat, lng float64, lang string)
 	return "Bareket 9, Petah Tikva"
 }
 
-type fakePromoSpots struct{ lat, lng float64 }
+type fakePromoSpots struct{ lat, lng, radius float64 }
 
-func (f *fakePromoSpots) Nearest(_ context.Context, lat, lng, _ float64, _ int) ([]repository.PromoSpot, error) {
-	f.lat, f.lng = lat, lng
+func (f *fakePromoSpots) Nearest(_ context.Context, lat, lng, radius float64, _ int) ([]repository.PromoSpot, error) {
+	f.lat, f.lng, f.radius = lat, lng, radius
 	return []repository.PromoSpot{{Title: strings.Repeat("é", 80), Category: "food", EastKm: 1.234, NorthKm: -0.56}}, nil
 }
 
@@ -94,6 +94,22 @@ func TestPromoNearbyRefusesOtherSitesAndBadInput(t *testing.T) {
 	} {
 		if got := promoCall(h, c.body, c.headers).Code; got != c.want {
 			t.Errorf("%s: got %d, want %d", name, got, c.want)
+		}
+	}
+}
+
+func TestPromoNearbyRadius(t *testing.T) {
+	src := &fakePromoSpots{}
+	h := NewPromoNearbyHandler(src, &fakePlaces{})
+	for body, want := range map[string]float64{
+		`{"lat":32,"lng":34}`:                  3,
+		`{"lat":32,"lng":34,"radius_km":10}`:   10,
+		`{"lat":32,"lng":34,"radius_km":5000}`: 3,
+		`{"lat":32,"lng":34,"radius_km":-1}`:   3,
+	} {
+		promoCall(h, body, nil)
+		if src.radius != want {
+			t.Errorf("%s: looked %v km around, want %v", body, src.radius, want)
 		}
 	}
 }

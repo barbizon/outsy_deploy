@@ -13,7 +13,7 @@ import (
 )
 
 const (
-	promoRadiusKm  = 25
+	promoRadiusKm  = 3 // how far the page looks unless it asks for another of promoRadii
 	promoMaxSpots  = 8
 	promoMaxTitle  = 48
 	promoMaxBody   = 256
@@ -42,6 +42,9 @@ func NewPromoNearbyHandler(spots PromoSpotSource, places PromoPlaceNamer) *Promo
 	return &PromoNearbyHandler{spots: spots, places: places}
 }
 
+// promoRadii are the distances the page offers, in km.
+var promoRadii = map[int]bool{1: true, 3: true, 5: true, 10: true, 25: true}
+
 // promoLangs are the languages the page has; anything else is asked for in English.
 var promoLangs = map[string]bool{"en": true, "he": true, "it": true, "ru": true}
 
@@ -49,6 +52,8 @@ type promoNearbyRequest struct {
 	Lat  float64 `json:"lat"`
 	Lng  float64 `json:"lng"`
 	Lang string  `json:"lang"`
+	// RadiusKm is one of promoRadii; 0 or anything else looks promoRadiusKm around.
+	RadiusKm int `json:"radius_km"`
 }
 
 type promoNearbySpot struct {
@@ -98,7 +103,11 @@ func (h *PromoNearbyHandler) Nearby(w http.ResponseWriter, r *http.Request) {
 		req.Lang = "en"
 	}
 
-	found, err := h.spots.Nearest(r.Context(), lat, lng, promoRadiusKm, promoMaxSpots)
+	if !promoRadii[req.RadiusKm] {
+		req.RadiusKm = promoRadiusKm
+	}
+
+	found, err := h.spots.Nearest(r.Context(), lat, lng, float64(req.RadiusKm), promoMaxSpots)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "failed to look around")
 		return
@@ -114,7 +123,7 @@ func (h *PromoNearbyHandler) Nearby(w http.ResponseWriter, r *http.Request) {
 		})
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
-		"radius_km": promoRadiusKm,
+		"radius_km": req.RadiusKm,
 		"place":     h.places.PlaceName(r.Context(), round(req.Lat, promoPlaceStep), round(req.Lng, promoPlaceStep), req.Lang),
 		"spots":     out,
 	})

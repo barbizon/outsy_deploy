@@ -352,6 +352,11 @@
     .np .di { flex: none; display: inline-flex; align-items: center; gap: 3px; color: #C25000; font-weight: 900; }
     .np .di b { display: inline-block; font-size: 12px; line-height: 1; }
     .np.you { font-weight: 900; }
+    .np.radii { padding: 4px 12px 4px 5px; gap: 2px; font-size: 12px; font-weight: 900; color: #7a4a1a; }
+    .rb { border: 0; padding: 3px 8px; border-radius: 999px; font: inherit; color: inherit; background: none; cursor: pointer; }
+    .rb:hover { background: rgba(255, 109, 0, .12); }
+    .rb[aria-pressed="true"] { background: #FF6D00; color: #fff; }
+    .rb:focus-visible { outline: 2px solid #FF6D00; outline-offset: 1px; }
     .np.head { color: #C25000; font-size: 12px; letter-spacing: .02em; text-transform: uppercase; }
     .nearList.out .np { animation: nearFade .25s ease-in both; }
     @keyframes nearWave { 0% { transform: scale(.7); opacity: .65; } 100% { transform: scale(2.6); opacity: 0; } }
@@ -956,7 +961,8 @@
     const list = document.getElementById('nearList');
     const near = document.getElementById('near');
     const text = () => N[document.documentElement.lang] || N.en;
-    let open = false, busy = false, cache = null, closing = 0;
+    const RADII = [1, 3, 5, 10, 25];
+    let open = false, busy = false, cache = null, closing = 0, radius = 3, pos = null;
 
     const pill = (cls, i) => { const el = document.createElement('div'); el.className = 'np ' + cls; el.style.setProperty('--i', i); return el; };
     const say = (msg, i = 0) => { const el = pill('msg', i); el.textContent = msg; list.append(el); };
@@ -969,12 +975,21 @@
         you.textContent = '📍 ' + place;
         list.append(you);
       }
-      if (!spots.length) { say(text().none, 1); return; }
-      const head = pill('head', 1);
-      head.textContent = text().title + ' · ' + radius + ' km';
+      const radii = pill('radii', 1);
+      RADII.forEach((r) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'rb'; b.dataset.r = r; b.textContent = r;
+        b.setAttribute('aria-pressed', String(r === radius));
+        radii.append(b);
+      });
+      radii.append(document.createTextNode(' km'));
+      list.append(radii);
+      if (!spots.length) { say(text().none, 2); return; }
+      const head = pill('head', 2);
+      head.textContent = text().title;
       list.append(head);
       spots.forEach((s, i) => {
-        const el = pill('', i + 2);
+        const el = pill('', i + 3);
         const em = document.createElement('span'); em.className = 'em'; em.textContent = EMOJI[s.category] || '📍';
         const ti = document.createElement('span'); ti.className = 'ti'; ti.textContent = s.title || '·';
         const di = document.createElement('span'); di.className = 'di';
@@ -1010,14 +1025,15 @@
     };
 
     const look = (lat, lng) => {
+      pos = [lat, lng];
       const ctl = new AbortController();
       const timer = setTimeout(() => ctl.abort(), 10000);
       fetch(ENDPOINT, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', signal: ctl.signal,
-        body: JSON.stringify({ lat: Math.round(lat * 1e4) / 1e4, lng: Math.round(lng * 1e4) / 1e4, lang: document.documentElement.lang }),
+        body: JSON.stringify({ lat: Math.round(lat * 1e4) / 1e4, lng: Math.round(lng * 1e4) / 1e4, lang: document.documentElement.lang, radius_km: radius }),
       })
         .then((r) => { if (!r.ok) throw new Error('status'); return r.json(); })
-        .then((data) => { const found = clean(data); cache = { at: Date.now(), ...found }; finish(() => draw(found.spots, 25, found.place)); })
+        .then((data) => { const found = clean(data); cache = { at: Date.now(), radius, ...found }; finish(() => draw(found.spots, radius, found.place)); })
         .catch(() => finish(() => { list.replaceChildren(); say(text().fail); }))
         .finally(() => clearTimeout(timer));
     };
@@ -1026,7 +1042,7 @@
       if (open) { close(); return; }
       clearTimeout(closing); list.classList.remove('out'); list.replaceChildren();
       show(true);
-      if (cache && Date.now() - cache.at < 60000) { draw(cache.spots, 25, cache.place); return; }
+      if (cache && cache.radius === radius && Date.now() - cache.at < 60000) { draw(cache.spots, radius, cache.place); return; }
       if (busy) return;
       if (!('geolocation' in navigator)) { say(text().unsupported); return; }
       busy = true; btn.classList.add('busy'); say(text().finding);
@@ -1037,6 +1053,14 @@
       );
     });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    list.addEventListener('click', (e) => {
+      const b = e.target.closest('.rb');
+      const r = b && Number(b.dataset.r);
+      if (!r || r === radius || busy || !pos || !RADII.includes(r)) return;
+      radius = r; busy = true; btn.classList.add('busy');
+      list.replaceChildren(); say(text().finding);
+      look(pos[0], pos[1]);
+    });
     document.addEventListener('click', (e) => { if (open && !busy && !near.contains(e.target)) close(); });
     const label = () => { btn.setAttribute('aria-label', text().label); btn.title = text().label; };
     new MutationObserver(label).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
