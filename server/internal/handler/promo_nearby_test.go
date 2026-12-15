@@ -10,11 +10,14 @@ import (
 	"github.com/outsy/server/internal/repository"
 )
 
-type fakePlaces struct{ lang string }
+type fakePlaces struct {
+	lat, lng float64
+	lang     string
+}
 
-func (f *fakePlaces) CityName(_ context.Context, _, _ float64, lang string) string {
-	f.lang = lang
-	return "Petah Tikva"
+func (f *fakePlaces) PlaceName(_ context.Context, lat, lng float64, lang string) string {
+	f.lat, f.lng, f.lang = lat, lng, lang
+	return "Bareket 9, Petah Tikva"
 }
 
 type fakePromoSpots struct{ lat, lng float64 }
@@ -54,8 +57,11 @@ func TestPromoNearby(t *testing.T) {
 	if strings.Contains(body, strings.Repeat("é", 80)) || !strings.Contains(body, "…") {
 		t.Fatalf("title must be cut: %s", body)
 	}
-	if !strings.Contains(body, `"place":"Petah Tikva"`) || places.lang != "en" {
-		t.Fatalf("the city must be named, in English unless the page asks otherwise: %s", body)
+	if !strings.Contains(body, `"place":"Bareket 9, Petah Tikva"`) || places.lang != "en" {
+		t.Fatalf("the address must be named, in English unless the page asks otherwise: %s", body)
+	}
+	if places.lat != 32.0853 || places.lng != 34.7818 {
+		t.Fatalf("the address is looked up at about 11 m, not 1 km, got %v,%v", places.lat, places.lng)
 	}
 	promoCall(h, `{"lat":32,"lng":34,"lang":"he"}`, nil)
 	if places.lang != "he" {

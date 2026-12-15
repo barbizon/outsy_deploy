@@ -940,7 +940,7 @@
   <button class="locate" id="locate" type="button" aria-expanded="false" aria-controls="nearList" aria-label="Show what is happening near me" title="Show what is happening near me"><i></i><i></i><i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/></svg></button>
 </div>
 <script>
-  // "What is around me": asks the browser for the location only on a tap, sends it (rounded to about 1 km) to
+  // "What is around me": asks the browser for the location only on a tap, sends it (rounded to about 10 m) to
   // our own promo endpoint, and draws what comes back. The address is fixed here, nothing from the page or
   // the answer is used as markup or as an address, and nothing is stored.
   (() => {
@@ -989,7 +989,7 @@
     const clean = (data) => {
       const body = (data && data.data) || {};
       const spots = Array.isArray(body.spots) ? body.spots.slice(0, 8) : [];
-      const place = typeof body.place === 'string' ? body.place.slice(0, 60) : '';
+      const place = typeof body.place === 'string' ? body.place.slice(0, 80) : '';
       return { place, spots: spots.map((s) => ({ title: String(s.title || '').slice(0, 60), category: String(s.category || ''), east: Number(s.east_km), north: Number(s.north_km) }))
         .filter((s) => Number.isFinite(s.east) && Number.isFinite(s.north)) };
     };
@@ -1014,7 +1014,7 @@
       const timer = setTimeout(() => ctl.abort(), 10000);
       fetch(ENDPOINT, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', signal: ctl.signal,
-        body: JSON.stringify({ lat: Math.round(lat * 100) / 100, lng: Math.round(lng * 100) / 100, lang: document.documentElement.lang }),
+        body: JSON.stringify({ lat: Math.round(lat * 1e4) / 1e4, lng: Math.round(lng * 1e4) / 1e4, lang: document.documentElement.lang }),
       })
         .then((r) => { if (!r.ok) throw new Error('status'); return r.json(); })
         .then((data) => { const found = clean(data); cache = { at: Date.now(), ...found }; finish(() => draw(found.spots, 25, found.place)); })

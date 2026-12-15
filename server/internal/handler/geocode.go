@@ -80,27 +80,19 @@ func (h *GeocodeHandler) remember(key, name string) {
 	h.cached[key] = name
 }
 
-// CityName names the city around a point for the promo page, which must never queue behind other lookups:
-// while one is running, or the one-a-second pause is not over, a place not seen before gets "".
-func (h *GeocodeHandler) CityName(ctx context.Context, lat, lng float64, lang string) string {
+// PlaceName names the street and city at a point for the promo page. It never queues behind other lookups
+// (while one is running, or the one-a-second pause is not over, it answers "") and keeps nothing, because
+// the point is the visitor's own.
+func (h *GeocodeHandler) PlaceName(ctx context.Context, lat, lng float64, lang string) string {
 	if !h.mu.TryLock() {
 		return ""
 	}
 	defer h.mu.Unlock()
-	key := fmt.Sprintf("%.4f,%.4f,%s", lat, lng, lang)
-	name, ok := h.cached[key]
-	if !ok {
-		if time.Since(h.last) < time.Second {
-			return ""
-		}
-		h.last = time.Now()
-		name = h.lookup(ctx, lat, lng, lang)
-		h.remember(key, name)
+	if time.Since(h.last) < time.Second {
+		return ""
 	}
-	if i := strings.LastIndex(name, ", "); i >= 0 {
-		return name[i+2:]
-	}
-	return name
+	h.last = time.Now()
+	return h.lookup(ctx, lat, lng, lang)
 }
 
 func (h *GeocodeHandler) lookup(ctx context.Context, lat, lng float64, lang string) string {

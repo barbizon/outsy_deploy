@@ -17,7 +17,8 @@ const (
 	promoMaxSpots  = 8
 	promoMaxTitle  = 48
 	promoMaxBody   = 256
-	promoCoordStep = 100.0 // the point is rounded to 0.01 degree (about 1 km) before it is used
+	promoCoordStep = 100.0   // spots are looked for around the point rounded to 0.01 degree (about 1 km)
+	promoPlaceStep = 10000.0 // the address is looked up at the point rounded to 0.0001 degree (about 11 m)
 )
 
 // PromoSpotSource finds the spots the promo page may show.
@@ -32,9 +33,9 @@ type PromoNearbyHandler struct {
 	places PromoPlaceNamer
 }
 
-// PromoPlaceNamer names the city around a point ("" when it has no answer right now).
+// PromoPlaceNamer names the street and city at a point ("" when it has no answer right now).
 type PromoPlaceNamer interface {
-	CityName(ctx context.Context, lat, lng float64, lang string) string
+	PlaceName(ctx context.Context, lat, lng float64, lang string) string
 }
 
 func NewPromoNearbyHandler(spots PromoSpotSource, places PromoPlaceNamer) *PromoNearbyHandler {
@@ -114,7 +115,7 @@ func (h *PromoNearbyHandler) Nearby(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"radius_km": promoRadiusKm,
-		"place":     h.places.CityName(r.Context(), lat, lng, req.Lang),
+		"place":     h.places.PlaceName(r.Context(), round(req.Lat, promoPlaceStep), round(req.Lng, promoPlaceStep), req.Lang),
 		"spots":     out,
 	})
 }
