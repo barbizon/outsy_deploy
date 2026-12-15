@@ -966,31 +966,40 @@
     let open = false, busy = false, cache = null, closing = 0, radius = 3, pos = null;
 
     const pill = (cls, i) => { const el = document.createElement('div'); el.className = 'np ' + cls; el.style.setProperty('--i', i); return el; };
-    const say = (msg, i = 0) => { const el = pill('msg', i); el.textContent = msg; list.append(el); };
+    const say = (msg, i = 0, cls = '') => { const el = pill('msg ' + cls, i); el.textContent = msg; list.append(el); };
+    const clearSpots = () => list.querySelectorAll('.sp').forEach((el) => el.remove());
+    const markRadius = (r) => list.querySelectorAll('.rb').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.r) === r)));
     const km = (n) => (n < 1 ? Math.max(1, Math.round(n * 10) * 10) + ' m' : (Math.round(n * 10) / 10) + ' km');
 
+    // Draws the answer. When the address and radius rows are already up (the radius was changed), only the
+    // spots below them are swapped, so nothing is looked up or announced again.
     const draw = (spots, radius, place) => {
-      list.replaceChildren();
+      const keep = !!list.querySelector('.radii');
+      if (!keep) list.replaceChildren();
+      let you = list.querySelector('.you');
       if (place) {
-        const you = pill('you', 0);
+        if (!you) { you = pill('you', 0); list.prepend(you); }
         you.textContent = '📍 ' + place;
-        list.append(you);
       }
-      const radii = pill('radii', 1);
-      RADII.forEach((r) => {
-        const b = document.createElement('button');
-        b.type = 'button'; b.className = 'rb'; b.dataset.r = r; b.textContent = r;
-        b.setAttribute('aria-pressed', String(r === radius));
-        radii.append(b);
-      });
-      radii.append(document.createTextNode(' km'));
-      list.append(radii);
-      if (!spots.length) { say(text().none, 2); return; }
-      const head = pill('head', 2);
+      if (!keep) {
+        const radii = pill('radii', 1);
+        RADII.forEach((r) => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'rb'; b.dataset.r = r; b.textContent = r;
+          radii.append(b);
+        });
+        radii.append(document.createTextNode(' km'));
+        list.append(radii);
+      }
+      markRadius(radius);
+      clearSpots();
+      const base = keep ? 0 : 2;
+      if (!spots.length) { say(text().none, base, 'sp'); return; }
+      const head = pill('head sp', base);
       head.textContent = text().title;
       list.append(head);
       spots.forEach((s, i) => {
-        const el = pill('', i + 3);
+        const el = pill('sp', i + base + 1);
         const em = document.createElement('span'); em.className = 'em'; em.textContent = EMOJI[s.category] || '📍';
         const ti = document.createElement('span'); ti.className = 'ti'; ti.textContent = s.title || '·';
         const di = document.createElement('span'); di.className = 'di';
@@ -1035,7 +1044,7 @@
       })
         .then((r) => { if (!r.ok) throw new Error('status'); return r.json(); })
         .then((data) => { const found = clean(data); cache = { at: Date.now(), radius, ...found }; finish(() => draw(found.spots, radius, found.place)); })
-        .catch(() => finish(() => { list.replaceChildren(); say(text().fail); }))
+        .catch(() => finish(() => { if (!list.querySelector('.radii')) list.replaceChildren(); clearSpots(); say(text().fail, 0, 'sp'); }))
         .finally(() => clearTimeout(timer));
     };
 
@@ -1059,7 +1068,7 @@
       const r = b && Number(b.dataset.r);
       if (!r || r === radius || busy || !pos || !RADII.includes(r)) return;
       radius = r; busy = true; btn.classList.add('busy');
-      list.replaceChildren(); say(text().finding);
+      markRadius(r); clearSpots();
       look(pos[0], pos[1]);
     });
     document.addEventListener('click', (e) => { if (open && !busy && !near.contains(e.target)) close(); });
