@@ -120,7 +120,7 @@
     .cat { text-align: center; padding: 20px 8px 16px; border-radius: 22px; background: #fff; box-shadow: 0 8px 22px rgba(100, 60, 10, .1); font-weight: 800; font-size: 16px; }
     .cat i { display: block; font-style: normal; font-size: 34px; line-height: 1; margin-bottom: 10px; }
 
-    .final { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: center; min-height: 100vh; min-height: 100svh; overflow: hidden; background: linear-gradient(180deg, #FFF1E0, #FFE3C4); text-align: center; padding: 70px 0 0; box-shadow: 0 -14px 34px rgba(60, 30, 0, .18); }
+    .final { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: center; min-height: 100vh; min-height: 100svh; min-height: 100dvh; overflow: hidden; background: linear-gradient(180deg, #FFF1E0, #FFE3C4); text-align: center; padding: 70px 0 0; box-shadow: 0 -14px 34px rgba(60, 30, 0, .18); }
     .final .box2 { position: relative; z-index: 1; }
     .final p { margin: 14px auto 0; max-width: 28em; font-weight: 600; font-size: 20px; color: #4B443C; }
     .final .cta { justify-content: center; }
@@ -346,19 +346,19 @@
     .locate i:nth-of-type(3) { animation-delay: 1.2s !important; }
     .nearList { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; max-width: min(300px, calc(100vw - 28px)); }
     .nearList:empty { display: none; }
-    .np { display: flex; align-items: center; max-width: 100%; gap: 8px; padding: 6px 12px 6px 7px; border-radius: 999px; font-size: 13px; font-weight: 800; line-height: 1.2; color: #3a2410; background: rgba(255, 255, 255, .62); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 4px 14px rgba(100, 60, 10, .13), inset 0 0 0 1px rgba(255, 255, 255, .75); animation: nearRise .5s cubic-bezier(.2, .9, .3, 1.2) both; animation-delay: calc(var(--i, 0) * 90ms); }
+    .np { display: flex; align-items: center; max-width: 100%; gap: 8px; padding: 6px 12px 6px 7px; border-radius: 999px; font-size: 13px; font-weight: 800; line-height: 1.2; color: #fff; background: rgba(34, 21, 9, .86); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 6px 18px rgba(20, 10, 0, .4), inset 0 0 0 1px rgba(255, 255, 255, .14); animation: nearRise .5s cubic-bezier(.2, .9, .3, 1.2) both; animation-delay: calc(var(--i, 0) * 90ms); }
     .np.msg { padding: 8px 14px; font-weight: 700; }
-    .np .em { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(255, 109, 0, .14); font-size: 14px; }
+    .np .em { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #FF6D00; font-size: 14px; }
     .np .ti { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .np .di { flex: none; display: inline-flex; align-items: center; gap: 3px; color: #C25000; font-weight: 900; }
+    .np .di { flex: none; display: inline-flex; align-items: center; gap: 3px; color: #FFB267; font-weight: 900; }
     .np .di b { display: inline-block; font-size: 12px; line-height: 1; }
     .np.you { font-weight: 900; }
-    .np.radii { padding: 4px 12px 4px 5px; gap: 2px; font-size: 12px; font-weight: 900; color: #7a4a1a; }
+    .np.radii { padding: 4px 12px 4px 5px; gap: 2px; font-size: 12px; font-weight: 900; color: #fff; }
     .rb { border: 0; padding: 3px 8px; border-radius: 999px; font: inherit; color: inherit; background: none; cursor: pointer; }
-    .rb:hover { background: rgba(255, 109, 0, .12); }
+    .rb:hover { background: rgba(255, 255, 255, .16); }
     .rb[aria-pressed="true"] { background: #FF6D00; color: #fff; }
     .rb:focus-visible { outline: 2px solid #FF6D00; outline-offset: 1px; }
-    .np.head { color: #C25000; font-size: 12px; letter-spacing: .02em; text-transform: uppercase; }
+    .np.head { color: #FFB267; font-size: 12px; letter-spacing: .02em; text-transform: uppercase; }
     .nearList.out .np { animation: nearFade .25s ease-in both; }
     @keyframes nearWave { 0% { transform: scale(.8); opacity: 1; } 100% { transform: scale(3.2); opacity: 0; } }
     @keyframes nearRise { from { opacity: 0; transform: translateY(14px) scale(.94); } to { opacity: 1; transform: none; } }
