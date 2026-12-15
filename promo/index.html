@@ -330,7 +330,7 @@
     .qa summary { padding: 13px 16px; cursor: pointer; font-weight: 800; }
     .qa details p { padding: 0 16px 12px; font-size: 14.5px; line-height: 1.5; color: rgba(255, 255, 255, .86); }
       /* "What is around me": a small locate button, bottom left; its answer floats up from it with no panel behind. */
-    .near { position: fixed; left: max(14px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom)); z-index: 40; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none; }
+    .near { position: fixed; inset-inline-start: max(14px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom)); z-index: 40; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none; }
     .near > * { pointer-events: auto; }
     .locate { position: relative; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: #FF6D00; background: rgba(255, 255, 255, .55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 4px 14px rgba(100, 60, 10, .16), inset 0 0 0 1px rgba(255, 255, 255, .7); transition: transform .2s, background .2s; }
     .locate:hover { background: rgba(255, 255, 255, .85); transform: scale(1.06); }
@@ -345,7 +345,7 @@
     .locate i:nth-of-type(3) { animation-delay: 1.2s !important; }
     .nearList { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; max-width: min(300px, calc(100vw - 28px)); }
     .nearList:empty { display: none; }
-    .np { display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 7px; border-radius: 999px; font-size: 13px; font-weight: 800; line-height: 1.2; color: #3a2410; background: rgba(255, 255, 255, .62); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 4px 14px rgba(100, 60, 10, .13), inset 0 0 0 1px rgba(255, 255, 255, .75); animation: nearRise .5s cubic-bezier(.2, .9, .3, 1.2) both; animation-delay: calc(var(--i, 0) * 90ms); }
+    .np { display: flex; align-items: center; max-width: 100%; gap: 8px; padding: 6px 12px 6px 7px; border-radius: 999px; font-size: 13px; font-weight: 800; line-height: 1.2; color: #3a2410; background: rgba(255, 255, 255, .62); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 4px 14px rgba(100, 60, 10, .13), inset 0 0 0 1px rgba(255, 255, 255, .75); animation: nearRise .5s cubic-bezier(.2, .9, .3, 1.2) both; animation-delay: calc(var(--i, 0) * 90ms); }
     .np.msg { padding: 8px 14px; font-weight: 700; }
     .np .em { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(255, 109, 0, .14); font-size: 14px; }
     .np .ti { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
