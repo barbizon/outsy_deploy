@@ -16,10 +16,13 @@
     /* The page scrolls inside #page, not in the browser window: a phone's address bar stays where it is, so the full-screen
        blocks (100dvh, the visible height) always fit and no strip appears. */
     html, body { height: 100%; overflow: hidden; }
-    #page { position: fixed; inset: 0; overflow-x: hidden; overflow-y: auto; scroll-behavior: smooth; scroll-snap-type: y mandatory; overscroll-behavior-y: none; outline: none; }
+    :root { --ph: 100vh; } /* the page's height: set from the container itself (script below), so every block fills it exactly */
+    @supports (height: 100dvh) { :root { --ph: 100dvh; } }
+    /* 2px short of the screen on purpose: a scroller that fills the whole screen is taken for the page itself, and the address bar hides */
+    #page { position: fixed; top: 0; left: 0; right: 0; bottom: 2px; overflow-x: hidden; overflow-y: auto; scroll-behavior: smooth; scroll-snap-type: y mandatory; overscroll-behavior-y: none; outline: none; }
     .final, .snapPt { scroll-snap-align: start; scroll-snap-stop: always; }
     .slides { position: relative; }
-    .snapPt { position: absolute; left: 0; width: 1px; height: 100vh; height: 100dvh; opacity: 0; pointer-events: none; }
+    .snapPt { position: absolute; left: 0; width: 1px; height: var(--ph); opacity: 0; pointer-events: none; }
     body {
       font-family: Nunito, system-ui, -apple-system, "Segoe UI", sans-serif; color: #1D1A17; background: #FFFBF6;
       overflow-x: hidden;
@@ -123,7 +126,7 @@
     .cat { text-align: center; padding: 20px 8px 16px; border-radius: 22px; background: #fff; box-shadow: 0 8px 22px rgba(100, 60, 10, .1); font-weight: 800; font-size: 16px; }
     .cat i { display: block; font-style: normal; font-size: 34px; line-height: 1; margin-bottom: 10px; }
 
-    .final { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; overflow: hidden; background: radial-gradient(ellipse 70% 60% at 50% 42%, rgba(255, 247, 236, .94), rgba(255, 247, 236, .5) 75%, rgba(255, 247, 236, .2)), url(images/home/hero-wide.jpg) 50% 100% / cover; text-align: center; padding: 70px 0 0; box-shadow: 0 -14px 34px rgba(60, 30, 0, .18); }
+    .final { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: var(--ph); overflow: hidden; background: radial-gradient(ellipse 70% 60% at 50% 42%, rgba(255, 247, 236, .94), rgba(255, 247, 236, .5) 75%, rgba(255, 247, 236, .2)), url(images/home/hero-wide.jpg) 50% 100% / cover; text-align: center; padding: 70px 0 0; box-shadow: 0 -14px 34px rgba(60, 30, 0, .18); }
     .final .box2 { position: relative; z-index: 1; margin-block: auto; }
     .final p { margin: 14px auto 0; max-width: 28em; font-weight: 600; font-size: 20px; color: #4B443C; }
     .final .cta { justify-content: center; }
@@ -135,7 +138,7 @@
     .hero .wrap { position: relative; z-index: 1; width: min(1400px, 100% - 48px); }
     .hero .stage { justify-self: end; }
     @media (min-width: 901px) and (max-width: 1250px) { .hero .stage { width: min(100%, 430px); margin-right: 0; } }
-    .hero { position: sticky; top: 0; height: 100vh; height: 100dvh; min-height: 640px; }
+    .hero { position: sticky; top: 0; height: var(--ph); min-height: 640px; }
     .heroPic, .heroPic img { position: absolute; inset: 0; width: 100%; height: 100%; }
     .heroPic img { object-fit: cover; object-position: 8% 100%; }
     .hero .heroGrid { padding-bottom: 60px; align-items: start; }
@@ -152,7 +155,7 @@
     .st b { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; color: #fff; font-size: 26px; font-weight: 900; background: linear-gradient(135deg, #FF6D00, #FF9A3D); box-shadow: 0 8px 18px rgba(255, 109, 0, .35); }
     .st h3 { margin-top: 16px; font-size: 23px; font-weight: 900; }
     .st p { margin-top: 6px; font-weight: 600; font-size: 16.5px; line-height: 1.5; color: #5A5249; }
-    @media (max-width: 900px) { .hero { position: sticky; top: 0; height: 100vh; height: 100dvh; min-height: 560px; background: linear-gradient(#E9E7F8 0%, #F3EDF6 38%, #FBEDE3 100%); will-change: transform, opacity; }
+    @media (max-width: 900px) { .hero { position: sticky; top: 0; height: var(--ph); min-height: 560px; background: linear-gradient(#E9E7F8 0%, #F3EDF6 38%, #FBEDE3 100%); will-change: transform, opacity; }
       .heroPic img { top: auto; bottom: 0; height: auto; object-fit: initial; -webkit-mask-image: linear-gradient(transparent, #000 24%); mask-image: linear-gradient(transparent, #000 24%); }
       .band { position: relative; z-index: 1; }
       .hero .heroGrid { padding-bottom: 0; } .hero .stage { display: none; } .stepList { grid-template-columns: 1fr; } }
@@ -175,7 +178,7 @@
     @media (prefers-reduced-motion: reduce) { .js .rv { opacity: 1; transform: none; transition: none; } .hero { position: relative !important; } }
 
     /* Slides: one idea per screen. On phones each slide fills the screen and the next slides over it. */
-    .slide { position: sticky; top: 0; display: flex; align-items: flex-start; min-height: 100vh; min-height: 100dvh; padding: clamp(60px, 15vh, 150px) 0 60px; overflow: hidden; box-shadow: 0 -14px 34px rgba(60, 30, 0, .18); }
+    .slide { position: sticky; top: 0; display: flex; align-items: flex-start; min-height: var(--ph); padding: clamp(60px, 15vh, 150px) 0 60px; overflow: hidden; box-shadow: 0 -14px 34px rgba(60, 30, 0, .18); }
     .sx { width: min(1180px, 100% - 48px); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
     .slide { --a: #FF6D00; background: linear-gradient(90deg, rgba(255, 247, 236, .93) 0%, rgba(255, 247, 236, .78) 45%, rgba(255, 247, 236, .3) 100%), url(images/home/hero-wide.jpg) var(--pos, 50% 50%) / cover; }
     .s1 { --pos: 0% 60%; } .s2 { --pos: 40% 60%; } .s4 { --pos: 80% 60%; } .s3 { --pos: 100% 70%; }
@@ -217,7 +220,7 @@
       .final { background: linear-gradient(180deg, rgba(255, 247, 236, .92) 0%, rgba(255, 247, 236, .62) 50%, rgba(255, 247, 236, .12) 100%), url(images/home/hero-tall.jpg) 55% 100% / cover; }
       .after { margin-top: 0; }
       footer { padding-bottom: 82px; } /* leaves room for the locator button below the links */
-      .slide { position: sticky; top: 0; height: 100vh; height: 100dvh; min-height: 560px; align-items: flex-start; padding: clamp(40px, 9vh, 88px) 0 24px; overflow: hidden; box-shadow: 0 -14px 34px rgba(60, 30, 0, .18); }
+      .slide { position: sticky; top: 0; height: var(--ph); min-height: 560px; align-items: flex-start; padding: clamp(40px, 9vh, 88px) 0 24px; overflow: hidden; box-shadow: 0 -14px 34px rgba(60, 30, 0, .18); }
       .sx { grid-template-columns: 1fr; gap: 14px; align-content: start; }
       .s2 .sx, .s4 .sx { direction: ltr; }
       .slide h2 { margin-top: 10px; font-size: clamp(28px, 8vw, 36px); }
@@ -408,7 +411,7 @@
 
 <div class="band">
 <div class="slides">
-<i class="snapPt" style="top:0"></i><i class="snapPt" style="top:100vh;top:100dvh"></i><i class="snapPt" style="top:200vh;top:200dvh"></i><i class="snapPt" style="top:300vh;top:300dvh"></i>
+<i class="snapPt" style="top:0"></i><i class="snapPt" style="top:var(--ph)"></i><i class="snapPt" style="top:calc(var(--ph) * 2)"></i><i class="snapPt" style="top:calc(var(--ph) * 3)"></i>
 
 <section class="slide s1">
   <div class="sx"><div class="txt">
@@ -869,6 +872,11 @@
   // Scroll effects: each screen fades in as it rises over the previous one; blocks rise in as they come into view.
   (() => {
     document.documentElement.classList.add('js');
+    const pageEl = document.getElementById('page');
+    const fit = () => document.documentElement.style.setProperty('--ph', pageEl.clientHeight + 'px');
+    fit();
+    addEventListener('resize', fit);
+    if (window.visualViewport) visualViewport.addEventListener('resize', fit);
     const panels = [...document.querySelectorAll('.slide, .final')];
     const seq = [document.querySelector('.hero'), ...panels];
     const inner = seq.map((el) => el.querySelector(':scope > .wrap, :scope > .sx, :scope > .box2'));
