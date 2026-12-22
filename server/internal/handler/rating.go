@@ -14,6 +14,8 @@ import (
 type RatingHandler struct {
 	repo      repository.RatingRepository
 	spotRepo repository.SpotRepository
+	// Safety, when set, checks the comments.
+	Safety *Safety
 }
 
 func NewRatingHandler(repo repository.RatingRepository, spotRepo ...repository.SpotRepository) *RatingHandler {
@@ -53,6 +55,11 @@ func (h *RatingHandler) Create(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	found, ok := h.Safety.checkWords(w, r, req.Comment)
+	if !ok {
+		return
+	}
+
 	id, err := h.repo.Create(r.Context(), req)
 	if err != nil {
 		log.Printf("create rating error: %v", err)
@@ -60,6 +67,7 @@ func (h *RatingHandler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	h.Safety.noteText(r.Context(), found, "Comment on a rating: "+req.Comment, nil, &req.PersonID)
 	writeJSON(w, http.StatusCreated, model.IDResponse{ID: id})
 }
 

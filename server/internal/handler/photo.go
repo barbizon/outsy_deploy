@@ -26,10 +26,11 @@ const jpegQuality = 75        // JPEG output quality
 type PhotoHandler struct {
 	pool  *pgxpool.Pool
 	files *filestore.Store
+	safety SafetyStore
 }
 
-func NewPhotoHandler(pool *pgxpool.Pool, files *filestore.Store) *PhotoHandler {
-	return &PhotoHandler{pool: pool, files: files}
+func NewPhotoHandler(pool *pgxpool.Pool, files *filestore.Store, safety SafetyStore) *PhotoHandler {
+	return &PhotoHandler{pool: pool, files: files, safety: safety}
 }
 
 func (h *PhotoHandler) UploadSpotPhoto(w http.ResponseWriter, r *http.Request) {
@@ -182,6 +183,28 @@ func (h *PhotoHandler) uploadPhoto(w http.ResponseWriter, r *http.Request, table
 	}
 
 	log.Printf("photo saved: %s (%d bytes, %dx%d)", filename, buf.Len(), resized.Bounds().Dx(), resized.Bounds().Dy())
+
+	// A person's photo is shown to others once the team approves it.
+	if !IsAdmin(r) {
+		id := uuid.MustParse(entityID)
+		spotID, personID := &id, (*uuid.UUID)(nil)
+		if table == "persons" {
+			spotID, personID = nil, &id
+		}
+		old, err := h.safety.AddPhoto(r.Context(), spotID, personID, urlPath)
+		if err != nil {
+			log.Printf("keep photo for approval: %v", err)
+			writeError(w, http.StatusInternalServerError, "failed to update photo")
+			return
+		}
+		if old != "" {
+			if err := h.files.DeleteURL(old); err != nil {
+				log.Printf("delete replaced photo: %v", err)
+			}
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"photo_url": urlPath, "pending": true})
+		return
+	}
 
 	_, err = h.pool.Exec(r.Context(),
 		fmt.Sprintf(`UPDATE %s SET photo_url = $1 WHERE id = $2`, table),

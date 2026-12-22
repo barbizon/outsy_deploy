@@ -120,6 +120,10 @@ type Spot struct {
         CreatedAt    time.Time       `json:"created_at"`
         CustomMarkerCaption string    `json:"custom_marker_caption,omitempty"`
         CustomMarkerURL     string    `json:"custom_marker_url,omitempty"`
+        // Held: only the host sees the spot until the team reviews it.
+        Held bool `json:"held"`
+        // Unannounced: held since it was dropped, so nobody was told about it yet.
+        Unannounced bool `json:"-"`
         }
 type SpotNearby struct {
 	// HostNote: the host's note to everyone coming.
@@ -389,6 +393,11 @@ type Person struct {
         Interests      []string  `json:"interests"`
         UserType       int       `json:"user_type"`
         CreatedAt      time.Time `json:"created_at"`
+        // PendingPhotoURL is a new photo the team has not approved yet.
+        PendingPhotoURL string `json:"pending_photo_url"`
+        // Adult: confirmed 18+. TermsVersion: the last Terms version accepted, 0 for none.
+        Adult        bool `json:"adult"`
+        TermsVersion int  `json:"terms_version"`
 }
 
 type Signal struct {
@@ -491,6 +500,8 @@ type RegisterSpotRequest struct {
         EventStart   *time.Time      `json:"event_start,omitempty"`
         EventEnd     *time.Time      `json:"event_end,omitempty"`
         LocationName string          `json:"location_name"`
+        // Held keeps a new spot for the host only until the team reviews it.
+        Held bool `json:"-"`
 }
 
 type BulkDeleteSpotsRequest struct {

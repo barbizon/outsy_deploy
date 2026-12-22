@@ -18,6 +18,8 @@ type SpotHandler struct {
 	repo repository.SpotRepository
 	// Notify, when set, tells people going to a spot that it changed.
 	Notify *Notifications
+	// Safety, when set, checks the texts.
+	Safety *Safety
 }
 
 func NewSpotHandler(repo repository.SpotRepository) *SpotHandler {
@@ -76,9 +78,27 @@ func (h *SpotHandler) Update(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Only changed texts are checked, so a spot the team approved can still move its time.
+	found, ok := "", true
+	if req.Title != spot.Title || req.Message != spot.Message {
+		if found, ok = h.Safety.checkPost(w, r, req.Title, req.Message); !ok {
+			return
+		}
+	}
+	if found != "" {
+		if err := h.Safety.store.HoldSpot(r.Context(), spotID); err != nil {
+			log.Printf("hold spot error: %v", err)
+			writeError(w, http.StatusInternalServerError, "failed to update spot")
+			return
+		}
+	}
+
 	if err := h.repo.Update(r.Context(), spotID, req); err != nil {
 		writeError(w, http.StatusInternalServerError, "failed to update spot")
 		return
+	}
+	if found != "" {
+		h.Safety.heldForReview(r.Context(), spotID, found)
 	}
 	if spot.EventStart != nil && req.EventStart != nil {
 		if start, err := time.Parse(time.RFC3339, *req.EventStart); err == nil && !start.Equal(*spot.EventStart) {
@@ -146,6 +166,15 @@ func (h *SpotHandler) SetNote(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	note := strings.TrimSpace(req.Text)
+	// The note goes straight to people's phones, so what would need a review is not taken at all.
+	found, ok := h.Safety.checkPost(w, r, note)
+	if !ok {
+		return
+	}
+	if found != "" {
+		writeRefused(w)
+		return
+	}
 	if err := h.repo.SetHostNote(r.Context(), spotID, note); err != nil {
 		writeError(w, http.StatusInternalServerError, "failed to save the note")
 		return
@@ -187,7 +216,9 @@ func (h *SpotHandler) UpdateLocation(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "failed to update location")
 		return
 	}
-	if spot.Lat == nil {
+	if spot.Lat == nil && spot.Held {
+		// Announced once the team approves it.
+	} else if spot.Lat == nil {
 		h.Notify.SpotPlaced(spot, req.Lat, req.Lng)
 	} else if math.Abs(*spot.Lat-req.Lat) > 1e-5 || math.Abs(*spot.Lng-req.Lng) > 1e-5 {
 		// The app sends the place with every edit; only a real move (over a metre) is news.

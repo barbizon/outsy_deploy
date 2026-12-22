@@ -39,6 +39,7 @@ type PersonRepository interface {
 	UpgradePhoneHash(ctx context.Context, id uuid.UUID, phone, phoneHash string) error
 	List(ctx context.Context, filter model.PersonFilter) ([]model.PersonListItem, int, error)
 	SetLocked(ctx context.Context, id uuid.UUID, locked bool) error
+	SetConsent(ctx context.Context, id uuid.UUID, termsVersion int) error
 	GetUserTypes(ctx context.Context) ([]model.UserType, error)
 	CreateUserType(ctx context.Context, req model.CreateUserTypeRequest) error
 	UpdateUserType(ctx context.Context, id int, req model.UpdateUserTypeRequest) error

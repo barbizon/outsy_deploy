@@ -12,10 +12,15 @@ import (
 
 var scriptClient = &http.Client{Timeout: 30 * time.Second}
 
-// SendCodeByScript emails a code through a Google Apps Script web app: the script runs as a Gmail
-// account and sends the mail itself, so no mail port is needed. key is the secret the script checks.
+// SendCodeByScript emails a login code with SendByScript.
 func SendCodeByScript(ctx context.Context, url, key, to, code string) error {
 	subject, body := codeMessage(code)
+	return SendByScript(ctx, url, key, to, subject, body)
+}
+
+// SendByScript emails plain text through a Google Apps Script web app: the script runs as a Gmail
+// account and sends the mail itself, so no mail port is needed. key is the secret the script checks.
+func SendByScript(ctx context.Context, url, key, to, subject, body string) error {
 	payload, _ := json.Marshal(map[string]string{"key": key, "to": to, "subject": subject, "body": body})
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(payload))
 	if err != nil {

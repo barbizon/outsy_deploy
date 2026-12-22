@@ -89,7 +89,8 @@ func main() {
 	}
 	loginCodeHandler := handler.NewLoginCodeDeliveryHandler(repository.NewLoginCodeDeliveryRepository(pool), emailSender, serverCodeMethod)
 	appAuthHandler := handler.NewAppAuthHandler(personRepo, appTokenRepo, loginCodeHandler)
-	photoHandler := handler.NewPhotoHandler(pool, files)
+	safetyRepo := repository.NewSafetyRepository(pool)
+	photoHandler := handler.NewPhotoHandler(pool, files, safetyRepo)
 	circleHandler := handler.NewCircleHandler(circleRepo)
 	feedbackHandler := handler.NewFeedbackHandler(feedbackRepo)
 	mapRepo := repository.NewMapCoverageRepository(pool)
@@ -127,6 +128,13 @@ func main() {
 	blockRepo := repository.NewBlockRepository(pool)
 	blockHandler := handler.NewBlockHandler(blockRepo)
 	signalHandler.Blocks, notifications.Blocks = blockRepo, blockRepo
+	safetyHandler, err := handler.NewSafety(safetyRepo, personRepo, spotRepo, circleRepo, files)
+	if err != nil {
+		log.Fatalf("safety: %v", err)
+	}
+	safetyHandler.Notify, safetyHandler.Mail = notifications, loginCodeHandler.SendMail
+	personHandler.Safety, spotHandler.Safety, signalHandler.Safety = safetyHandler, safetyHandler, safetyHandler
+	circleHandler.Safety, ratingHandler.Safety, appAuthHandler.Safety = safetyHandler, safetyHandler, safetyHandler
 
 	r := chi.NewRouter()
 
@@ -204,16 +212,16 @@ func main() {
 			protected.Get("/spots", spotHandler.List)
 			protected.Post("/spots/bulk-delete", spotHandler.BulkDelete)
 			protected.Get("/spots/{spotId}", spotHandler.Get)
-			protected.With(writeLimit).Put("/spots/{spotId}", spotHandler.Update)
+			protected.With(writeLimit, safetyHandler.RequireConsent).Put("/spots/{spotId}", spotHandler.Update)
 			protected.With(writeLimit).Delete("/spots/{spotId}", spotHandler.Delete)
 			protected.With(writeLimit).Put("/spots/{spotId}/status", spotHandler.UpdateStatus)
 			protected.With(writeLimit).Post("/spots/{spotId}/location", spotHandler.UpdateLocation)
-			protected.With(writeLimit).Put("/spots/{spotId}/note", spotHandler.SetNote)
+			protected.With(writeLimit, safetyHandler.RequireConsent).Put("/spots/{spotId}/note", spotHandler.SetNote)
 			protected.Get("/spots/nearby", spotHandler.FindNearby)
 			protected.Get("/spots/{spotId}/signals", signalHandler.FindBySpot)
 			protected.Get("/spots/{spotId}/signals/summary", signalHandler.CountBySpot)
 			protected.Get("/spots/{spotId}/ratings/summary", ratingHandler.GetSpotSummary)
-			protected.With(writeLimit).Post("/spots/{spotId}/photo", photoHandler.UploadSpotPhoto)
+			protected.With(writeLimit, safetyHandler.RequireConsent).Post("/spots/{spotId}/photo", photoHandler.UploadSpotPhoto)
 			protected.Get("/spots/{spotId}/circles", circleHandler.GetCirclesForSpot)
 
 			// Persons
@@ -239,32 +247,32 @@ func main() {
 			protected.With(writeLimit).Delete("/persons/{personId}", personHandler.DeleteAccount)
 			protected.Get("/persons/{personId}/activities", personHandler.ListActivities)
 			protected.Get("/persons/{personId}/activities/history", personHandler.ListActivityHistory)
-			protected.With(writeLimit).Post("/persons/{personId}/activities", personHandler.CreateActivity)
+			protected.With(writeLimit, safetyHandler.RequireConsent).Post("/persons/{personId}/activities", personHandler.CreateActivity)
 			protected.With(writeLimit).Post("/persons/{personId}/activities/{spotId}/undrop", personHandler.UndropActivity)
 			protected.Get("/persons/{personId}/signals", signalHandler.FindByPerson)
 			protected.Get("/persons/{personId}/signals/history", signalHistoryHandler.ListForPerson)
 			protected.With(writeLimit).Put("/persons/{personId}/locked", personHandler.SetLocked)
 			protected.With(writeLimit).Put("/persons/{personId}/unprotect-phone", personHandler.UnprotectPhone)
-			protected.With(writeLimit).Post("/persons/{personId}/photo", photoHandler.UploadPersonPhoto)
+			protected.With(writeLimit, safetyHandler.RequireConsent).Post("/persons/{personId}/photo", photoHandler.UploadPersonPhoto)
 
 			// Signals
 			protected.Get("/signals", signalHandler.List)
-			protected.With(writeLimit).Post("/signals", signalHandler.RaiseSignal)
+			protected.With(writeLimit, safetyHandler.RequireConsent).Post("/signals", signalHandler.RaiseSignal)
 			protected.Post("/signals/history/move", signalHistoryHandler.MoveToHistory)
 			protected.Delete("/signals/history/clean", signalHistoryHandler.CleanHistory)
 			protected.Get("/signals/history", signalHistoryHandler.List)
 			protected.With(writeLimit).Delete("/signals/{signalId}", signalHandler.CancelSignal)
-			protected.With(writeLimit).Put("/signals/{signalId}/message", signalHandler.SetMessage)
+			protected.With(writeLimit, safetyHandler.RequireConsent).Put("/signals/{signalId}/message", signalHandler.SetMessage)
 
 			// Ratings
-			protected.With(writeLimit).Post("/ratings", ratingHandler.Create)
+			protected.With(writeLimit, safetyHandler.RequireConsent).Post("/ratings", ratingHandler.Create)
 			protected.Get("/ratings", ratingHandler.List)
 			protected.With(writeLimit).Delete("/ratings/{ratingId}", ratingHandler.Delete)
 
 			// Circles
 			protected.Get("/circles", circleHandler.ListByOwner)
-			protected.With(writeLimit).Post("/circles", circleHandler.Create)
-			protected.With(writeLimit).Put("/circles/{circleId}", circleHandler.Update)
+			protected.With(writeLimit, safetyHandler.RequireConsent).Post("/circles", circleHandler.Create)
+			protected.With(writeLimit, safetyHandler.RequireConsent).Put("/circles/{circleId}", circleHandler.Update)
 			protected.With(writeLimit).Delete("/circles/{circleId}", circleHandler.Delete)
 			protected.With(writeLimit).Post("/circles/join", circleHandler.Join)
 			protected.Get("/circles/{circleId}/members", circleHandler.ListMembers)
@@ -278,6 +286,13 @@ func main() {
 			protected.With(writeLimit).Delete("/blocks/{personId}", blockHandler.Unblock)
 
 			// Feedback
+			protected.With(writeLimit).Post("/consent", safetyHandler.Consent)
+			protected.With(writeLimit).Post("/reports", safetyHandler.Report)
+			protected.Get("/reports", safetyHandler.List)
+			protected.Post("/reports/{id}/resolve", safetyHandler.Resolve)
+			protected.Get("/safety/settings", safetyHandler.GetSettings)
+			protected.Put("/safety/settings", safetyHandler.SaveSettings)
+
 			protected.Get("/feedback", feedbackHandler.List)
 			protected.With(writeLimit).Post("/feedback", feedbackHandler.Create)
 			protected.Delete("/feedback/{id}", feedbackHandler.Delete)

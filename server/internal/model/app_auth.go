@@ -14,6 +14,9 @@ type AppAuthRequest struct {
 	PhoneProtected bool   `json:"phone_protected"`
 	HidePhone      bool   `json:"hide_phone"`
 	HideEmail      bool   `json:"hide_email"`
+	// BirthDate (YYYY-MM-DD) and TermsVersion come with a new account; the date is checked and not kept.
+	BirthDate    string `json:"birth_date"`
+	TermsVersion int    `json:"terms_version"`
 }
 
 func (r *AppAuthRequest) Validate() error {

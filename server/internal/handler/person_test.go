@@ -23,6 +23,7 @@ type mockPersonRepo struct {
 	updateFn       func(ctx context.Context, id uuid.UUID, req model.UpdatePersonRequest) error
 	findByIDFn     func(ctx context.Context, id uuid.UUID) (*model.Person, error)
 	listFn         func(ctx context.Context, filter model.PersonFilter) ([]model.PersonListItem, int, error)
+	consented      []uuid.UUID
 	setLockedFn    func(ctx context.Context, id uuid.UUID, locked bool) error
 	getUserTypesFn func(ctx context.Context) ([]model.UserType, error)
 
@@ -72,6 +73,10 @@ func (m *mockPersonRepo) SetLocked(ctx context.Context, id uuid.UUID, locked boo
 	if m.setLockedFn != nil {
 		return m.setLockedFn(ctx, id, locked)
 	}
+	return nil
+}
+func (m *mockPersonRepo) SetConsent(ctx context.Context, id uuid.UUID, termsVersion int) error {
+	m.consented = append(m.consented, id)
 	return nil
 }
 func (m *mockPersonRepo) GetUserTypes(ctx context.Context) ([]model.UserType, error) {

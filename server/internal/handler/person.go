@@ -20,6 +20,8 @@ type PersonHandler struct {
 	files     *filestore.Store
 	// Notify, when set, invites circle members to a new spot and tells people going when it is cancelled.
 	Notify *Notifications
+	// Safety, when set, checks new spots and names.
+	Safety *Safety
 }
 
 func NewPersonHandler(repo repository.PersonRepository, files *filestore.Store, spotRepo ...repository.SpotRepository) *PersonHandler {
@@ -103,6 +105,14 @@ func (h *PersonHandler) Update(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		writeError(w, http.StatusNotFound, "person not found")
 		return
+	}
+
+	if req.Name != existing.Name {
+		found, ok := h.Safety.checkWords(w, r, req.Name)
+		if !ok {
+			return
+		}
+		h.Safety.noteText(r.Context(), found, "New name: "+req.Name, nil, &personID)
 	}
 
 	if req.PhoneProtected {
@@ -338,6 +348,11 @@ func (h *PersonHandler) CreateActivity(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	found, ok := h.Safety.checkPost(w, r, req.Title, req.Message)
+	if !ok {
+		return
+	}
+
 	name := person.Name
 	if name == "" {
 		name = person.Phone
@@ -357,6 +372,7 @@ func (h *PersonHandler) CreateActivity(w http.ResponseWriter, r *http.Request) {
 		EventEnd:     req.EventEnd,
 		IsPrivate:    req.IsPrivate,
 		CircleIDs:    req.CircleIDs,
+		Held:         found != "",
 	}
 
 	id, err := h.spotRepo.Create(r.Context(), spotReq)
@@ -364,9 +380,13 @@ func (h *PersonHandler) CreateActivity(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "failed to create activity")
 		return
 	}
-	h.Notify.SpotDropped(&model.Spot{ID: id, OwnerID: &personID, Name: name, Title: req.Title, EventStart: req.EventStart}, req.CircleIDs)
+	if spotReq.Held {
+		h.Safety.heldForReview(r.Context(), id, found)
+	} else {
+		h.Notify.SpotDropped(&model.Spot{ID: id, OwnerID: &personID, Name: name, Title: req.Title, EventStart: req.EventStart}, req.CircleIDs)
+	}
 
-	writeJSON(w, http.StatusCreated, model.IDResponse{ID: id})
+	writeJSON(w, http.StatusCreated, map[string]any{"id": id, "held": spotReq.Held})
 }
 
 // SetLocked locks or unlocks a person account.

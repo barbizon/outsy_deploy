@@ -31,7 +31,11 @@ func codeMessage(code string) (subject, body string) {
 
 func (s *Sender) SendCode(ctx context.Context, to, code string) error {
 	subject, body := codeMessage(code)
+	return s.Send(ctx, to, subject, body)
+}
 
+// Send emails plain text.
+func (s *Sender) Send(ctx context.Context, to, subject, body string) error {
 	msg := fmt.Sprintf("From: %s\r\nTo: %s\r\nSubject: %s\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n%s",
 		s.from, to, subject, body)
 

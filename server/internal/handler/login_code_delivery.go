@@ -2,6 +2,7 @@ package handler
 
 import (
 	"context"
+	"errors"
 	"log"
 	"net/http"
 	"net/mail"
@@ -53,6 +54,17 @@ func (h *LoginCodeDeliveryHandler) InApp() bool {
 
 func (h *LoginCodeDeliveryHandler) SendCode(ctx context.Context, to, code string) error {
 	return h.send(ctx, h.delivery(), to, code)
+}
+
+// SendMail sends another email the same way codes go out. An error when codes are handed to the app.
+func (h *LoginCodeDeliveryHandler) SendMail(ctx context.Context, to, subject, body string) error {
+	switch d := h.delivery(); d.Method {
+	case model.CodeByApp:
+		return errors.New("no email method is set in the console (System, Login codes)")
+	case model.CodeByScript:
+		return email.SendByScript(ctx, d.ScriptURL, d.ScriptKey, to, subject, body)
+	}
+	return h.smtp.Send(ctx, to, subject, body)
 }
 
 func (h *LoginCodeDeliveryHandler) send(ctx context.Context, d model.LoginCodeDelivery, to, code string) error {

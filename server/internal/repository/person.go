@@ -115,9 +115,9 @@ func (r *PostgresPersonRepository) Update(ctx context.Context, id uuid.UUID, req
 func (r *PostgresPersonRepository) FindByID(ctx context.Context, id uuid.UUID) (*model.Person, error) {
 	var c model.Person
 	err := r.pool.QueryRow(ctx,
-		`SELECT id, name, phone, email, photo_url, locked, hide_phone, hide_email, phone_protected, interests, user_type, created_at FROM persons WHERE id = $1`,
+		`SELECT id, name, phone, email, photo_url, locked, hide_phone, hide_email, phone_protected, interests, user_type, created_at, pending_photo_url, adult_at IS NOT NULL, terms_version FROM persons WHERE id = $1`,
 		id,
-	).Scan(&c.ID, &c.Name, &c.Phone, &c.Email, &c.PhotoURL, &c.Locked, &c.HidePhone, &c.HideEmail, &c.PhoneProtected, &c.Interests, &c.UserType, &c.CreatedAt)
+	).Scan(&c.ID, &c.Name, &c.Phone, &c.Email, &c.PhotoURL, &c.Locked, &c.HidePhone, &c.HideEmail, &c.PhoneProtected, &c.Interests, &c.UserType, &c.CreatedAt, &c.PendingPhotoURL, &c.Adult, &c.TermsVersion)
 	if err != nil {
 		return nil, fmt.Errorf("find person: %w", err)
 	}
@@ -475,7 +475,11 @@ func (r *PostgresPersonRepository) DeleteAccount(ctx context.Context, id uuid.UU
 	rows, err := tx.Query(ctx,
 		`SELECT photo_url FROM persons WHERE id = $1 AND photo_url <> ''
 		 UNION ALL
-		 SELECT photo_url FROM spots WHERE owner_id = $1 AND photo_url <> ''`, id)
+		 SELECT pending_photo_url FROM persons WHERE id = $1 AND pending_photo_url <> ''
+		 UNION ALL
+		 SELECT photo_url FROM spots WHERE owner_id = $1 AND photo_url <> ''
+		 UNION ALL
+		 SELECT pending_photo_url FROM spots WHERE owner_id = $1 AND pending_photo_url <> ''`, id)
 	if err != nil {
 		return nil, fmt.Errorf("list account photos: %w", err)
 	}
@@ -508,4 +512,14 @@ func (r *PostgresPersonRepository) DeleteAccount(ctx context.Context, id uuid.UU
 		return nil, fmt.Errorf("commit delete account: %w", err)
 	}
 	return photos, nil
+}
+
+// SetConsent records that the person confirmed being an adult and accepted this Terms version.
+func (r *PostgresPersonRepository) SetConsent(ctx context.Context, id uuid.UUID, termsVersion int) error {
+	if _, err := r.pool.Exec(ctx,
+		`UPDATE persons SET adult_at = COALESCE(adult_at, NOW()), terms_version = $2, terms_at = NOW() WHERE id = $1`,
+		id, termsVersion); err != nil {
+		return fmt.Errorf("set consent: %w", err)
+	}
+	return nil
 }

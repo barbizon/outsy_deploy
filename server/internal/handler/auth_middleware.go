@@ -18,6 +18,8 @@ const appEntityContextKey contextKey = "app_entity"
 type AppEntity struct {
 	Type string
 	ID   uuid.UUID
+	// Consented: confirmed 18+ and accepted the current Terms.
+	Consented bool
 }
 
 func RequireAuth(adminRepo repository.AdminUserRepository, appTokenRepo repository.AppTokenRepository, personRepo ...repository.PersonRepository) func(http.Handler) http.Handler {
@@ -31,6 +33,7 @@ func RequireAuth(adminRepo repository.AdminUserRepository, appTokenRepo reposito
 					writeError(w, http.StatusUnauthorized, "invalid or expired token")
 					return
 				}
+				consented := false
 				// Check if person is locked
 				if entityType == "person" && len(personRepo) > 0 {
 					person, err := personRepo[0].FindByID(r.Context(), entityID)
@@ -42,10 +45,13 @@ func RequireAuth(adminRepo repository.AdminUserRepository, appTokenRepo reposito
 						writeError(w, http.StatusForbidden, "account locked, please contact support")
 						return
 					}
+					consented = person.Adult && person.TermsVersion >= model.TermsVersion
 				}
 				ctx := context.WithValue(r.Context(), appEntityContextKey, &AppEntity{
 					Type: entityType,
 					ID:   entityID,
+
+					Consented: consented,
 				})
 				next.ServeHTTP(w, r.WithContext(ctx))
 				return

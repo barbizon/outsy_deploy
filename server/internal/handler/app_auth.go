@@ -82,6 +82,8 @@ type AppAuthHandler struct {
 	email      codeSender
 	sendLimiter   *otpRateLimiter
 	verifyLimiter *otpRateLimiter
+	// Safety, when set, checks the names.
+	Safety *Safety
 }
 
 func NewAppAuthHandler(
@@ -135,6 +137,13 @@ func (h *AppAuthHandler) Authenticate(w http.ResponseWriter, r *http.Request) {
 	// is a separate account, so a stranger using your phone never receives your codes.
 	switch person := personWithEmail(persons, req.Email); {
 	case person == nil:
+		if req.BirthDate != "" && refuseMinor(w, req.BirthDate) {
+			return
+		}
+		found, ok := h.Safety.checkWords(w, r, req.Name)
+		if !ok {
+			return
+		}
 		name := req.Name
 		if name == "" {
 			name = phone
@@ -157,6 +166,12 @@ func (h *AppAuthHandler) Authenticate(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		entityID = id
+		h.Safety.noteText(ctx, found, "New name: "+name, nil, &id)
+		if req.BirthDate != "" && req.TermsVersion >= model.TermsVersion {
+			if err := h.personRepo.SetConsent(ctx, id, req.TermsVersion); err != nil {
+				log.Printf("%v", err) // the app asks again after sign-in
+			}
+		}
 	default:
 		if person.Locked {
 			writeError(w, http.StatusForbidden, "account locked, please contact support")

@@ -19,6 +19,8 @@ type SignalHandler struct {
 	// Notify, when set, tells the host about new pulses.
 	Notify *Notifications
 	Blocks BlockStore
+	// Safety, when set, checks the messages.
+	Safety *Safety
 }
 
 func NewSignalHandler(repo repository.SignalRepository, spotRepo ...repository.SpotRepository) *SignalHandler {
@@ -74,12 +76,18 @@ func (h *SignalHandler) RaiseSignal(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	found, ok := h.Safety.checkWords(w, r, req.Message)
+	if !ok {
+		return
+	}
+
 	id, err := h.repo.Create(r.Context(), req)
 	if err != nil {
 		log.Printf("raise signal error: %v", err)
 		writeError(w, http.StatusInternalServerError, "failed to raise signal")
 		return
 	}
+	h.Safety.noteText(r.Context(), found, "Message to the host: "+req.Message, nil, &req.PersonID)
 	if raisedOn != nil {
 		h.Notify.PulseRaised(raisedOn, req.PersonID, req.PulseType, strings.TrimSpace(req.Message))
 	}
@@ -198,10 +206,15 @@ func (h *SignalHandler) SetMessage(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	found, ok := h.Safety.checkWords(w, r, req.Text)
+	if !ok {
+		return
+	}
 	if err := h.repo.SetMessage(r.Context(), signalID, *personID, strings.TrimSpace(req.Text)); err != nil {
 		writeError(w, http.StatusNotFound, "signal not found")
 		return
 	}
+	h.Safety.noteText(r.Context(), found, "Message to the host: "+req.Text, nil, personID)
 	writeNoContent(w)
 }
 

@@ -3,6 +3,7 @@ package handler
 import (
 	"log"
 	"net/http"
+	"slices"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
@@ -12,6 +13,8 @@ import (
 
 type CircleHandler struct {
 	repo repository.CircleRepository
+	// Safety, when set, checks the names.
+	Safety *Safety
 }
 
 func NewCircleHandler(repo repository.CircleRepository) *CircleHandler {
@@ -35,6 +38,11 @@ func (h *CircleHandler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	found, ok := h.Safety.checkWords(w, r, req.Name, req.Description)
+	if !ok {
+		return
+	}
+
 	id, err := h.repo.Create(r.Context(), *ownerID, req)
 	if err != nil {
 		log.Printf("create circle error: %v", err)
@@ -42,6 +50,7 @@ func (h *CircleHandler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	h.Safety.noteText(r.Context(), found, "Circle: "+req.Name+"\n"+req.Description, nil, ownerID)
 	writeJSON(w, http.StatusCreated, model.IDResponse{ID: id})
 }
 
@@ -68,11 +77,17 @@ func (h *CircleHandler) Update(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	found, ok := h.Safety.checkWords(w, r, req.Name, req.Description)
+	if !ok {
+		return
+	}
+
 	if err := h.repo.Update(r.Context(), circleID, *ownerID, req); err != nil {
 		log.Printf("update circle error: %v", err)
 		writeError(w, http.StatusNotFound, "circle not found or unauthorized")
 		return
 	}
+	h.Safety.noteText(r.Context(), found, "Circle: "+req.Name+"\n"+req.Description, nil, ownerID)
 
 	writeNoContent(w)
 }
@@ -123,14 +138,19 @@ func (h *CircleHandler) ListMembers(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Any authenticated person or admin can list members for now.
-	// We might want to restrict this to owner or members later.
-
 	members, err := h.repo.ListMembers(r.Context(), circleID)
 	if err != nil {
 		log.Printf("list circle members error: %v", err)
 		writeError(w, http.StatusInternalServerError, "failed to list circle members")
 		return
+	}
+	// Only the circle's owner, its members and admins see who is in it.
+	if me := callerPersonID(r); !IsAdmin(r) && (me == nil || !slices.ContainsFunc(members, func(m model.CircleMemberListItem) bool { return m.PersonID == *me })) {
+		circle, err := h.repo.FindByID(r.Context(), circleID)
+		if err != nil || me == nil || circle.OwnerID != *me {
+			writeError(w, http.StatusNotFound, "circle not found")
+			return
+		}
 	}
 
 	writeJSON(w, http.StatusOK, members)

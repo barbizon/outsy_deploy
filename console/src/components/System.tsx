@@ -14,6 +14,8 @@ import UserTypes from './UserTypes';
 import NotificationLimits from './NotificationLimits';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import LoginCodes from './LoginCodes';
+import SafetySettings from './SafetySettings';
+import GppGoodIcon from '@mui/icons-material/GppGood';
 import PasswordIcon from '@mui/icons-material/Password';
 
 interface TabPanelProps {
@@ -90,6 +92,7 @@ export default function System() {
             label={t('system.notifications', { defaultValue: 'Notifications' })}
           />
           <Tab icon={<PasswordIcon />} iconPosition="start" label="Login codes & email" />
+          <Tab icon={<GppGoodIcon />} iconPosition="start" label="Safety" />
         </Tabs>
 
         <TabPanel value={tab} index={0}>
@@ -158,6 +161,12 @@ export default function System() {
         <TabPanel value={tab} index={4}>
           <Box sx={{ px: 3 }}>
             <LoginCodes />
+          </Box>
+        </TabPanel>
+
+        <TabPanel value={tab} index={5}>
+          <Box sx={{ px: 3 }}>
+            <SafetySettings />
           </Box>
         </TabPanel>
       </Paper>

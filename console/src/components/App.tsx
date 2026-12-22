@@ -14,6 +14,9 @@ import Spots from './Spots';
 import Pulses from './Pulses';
 import Feedbacks from './Feedbacks';
 import System from './System';
+import Reports from './Reports';
+import { listReports } from '../api/reports';
+import GppMaybeIcon from '@mui/icons-material/GppMaybe';
 import MapCoverage from './MapCoverage';
 import { isNewArea, listMissingMapAreas } from '../api/mapCoverage';
 import MapIcon from '@mui/icons-material/Map';
@@ -35,6 +38,7 @@ function TabPanel({ children, value, index }: TabPanelProps) {
 import SettingsIcon from '@mui/icons-material/Settings';
 
 const MAP_COVERAGE_TAB = 4;
+const REPORTS_TAB = 6;
 
 export default function App() {
   const [tab, setTab] = useState(() => {
@@ -51,6 +55,12 @@ export default function App() {
     listMissingMapAreas()
       .then((areas) => setNewMapAreas(areas.filter(isNewArea).length))
       .catch(() => setNewMapAreas(0));
+  }, []);
+
+  // Reports waiting for a decision
+  const [openReports, setOpenReports] = useState(0);
+  useEffect(() => {
+    listReports('open', 1, 1).then((r) => setOpenReports(r.total)).catch((err) => console.error('Failed to count reports:', err));
   }, []);
 
   useEffect(() => {
@@ -104,6 +114,16 @@ export default function App() {
               }
             />
             <Tab icon={<SettingsIcon />} iconPosition="start" label={t('nav.system', { defaultValue: 'System' })} sx={{ gap: 1 }} />
+            <Tab
+              icon={<GppMaybeIcon />}
+              iconPosition="start"
+              sx={{ gap: 1 }}
+              label={
+                <Badge badgeContent={openReports} color="error" sx={{ alignItems: 'center', '& .MuiBadge-badge': { position: 'static', transform: 'none', ml: openReports ? 1 : 0 } }}>
+                  Reports
+                </Badge>
+              }
+            />
           </Tabs>
           <IconButton color="inherit" onClick={(e) => setLangAnchor(e.currentTarget)}>
             <LanguageIcon />
@@ -142,6 +162,7 @@ export default function App() {
         <TabPanel value={tab} index={3}><Feedbacks /></TabPanel>
         <TabPanel value={tab} index={MAP_COVERAGE_TAB}><MapCoverage /></TabPanel>
         <TabPanel value={tab} index={5}><System /></TabPanel>
+        <TabPanel value={tab} index={REPORTS_TAB}><Reports onCount={setOpenReports} /></TabPanel>
       </Container>
     </>
   );
