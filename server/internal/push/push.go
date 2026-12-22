@@ -50,7 +50,7 @@ func NewSender(credentialsJSON string) (*Sender, error) {
 }
 
 // Send delivers one message to one phone.
-func (s *Sender) Send(ctx context.Context, token string, m Message) error {
+func (s *Sender) Send(ctx context.Context, phone Phone, m Message) error {
 	// A notification message, so it shows with the app open or closed, plus Data as JSON in "body":
 	// that is where expo-notifications reads it, also after a tap.
 	extra := []byte("{}")
@@ -58,12 +58,12 @@ func (s *Sender) Send(ctx context.Context, token string, m Message) error {
 		extra, _ = json.Marshal(m.Data)
 	}
 	body, _ := json.Marshal(map[string]any{"message": map[string]any{
-		"token":        token,
+		"token":        phone.Token,
 		"notification": map[string]string{"title": m.Title, "body": m.Body},
 		"data":         map[string]string{"body": string(extra)},
 		"android": map[string]any{
 			"priority":     "HIGH",
-			"notification": map[string]string{"channel_id": "default"},
+			"notification": map[string]string{"channel_id": phone.Channel},
 		},
 	}})
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, s.url, bytes.NewReader(body))
@@ -99,12 +99,18 @@ const (
 // Kinds lists every kind, in the order Settings shows them.
 var Kinds = []string{KindPulse, KindSpotChange, KindCircleSpot, KindNearPlace, KindReminder}
 
+// Channels are the Android channels the app makes, one per sound: the phone's own, OUTSY's, none.
+// The first is for apps that never told us.
+var Channels = []string{"default", "outsy", "silent"}
+
 // Phone is one registered phone, the language its app runs in and its time zone ("Asia/Jerusalem";
 // empty for an app that never told us).
 type Phone struct {
 	Token string
 	Lang  string
 	TZ    string
+	// Channel decides the sound; one of Channels.
+	Channel string
 }
 
 // TokenStore is where a person's phones are kept.
@@ -135,7 +141,7 @@ func (n *Notifier) Notify(ctx context.Context, personID uuid.UUID, kind string, 
 	}
 	sent := 0
 	for _, phone := range phones {
-		err := n.Sender.Send(ctx, phone.Token, build(phone))
+		err := n.Sender.Send(ctx, phone, build(phone))
 		switch {
 		case err == nil:
 			sent++

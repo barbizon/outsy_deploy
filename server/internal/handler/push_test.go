@@ -21,6 +21,7 @@ import (
 
 type mockPush struct {
 	saved   map[string]uuid.UUID
+	channel string
 	removed []string
 	off     []string
 	enabled bool
@@ -36,7 +37,8 @@ type mockPush struct {
 	mu sync.Mutex
 }
 
-func (m *mockPush) Save(ctx context.Context, personID uuid.UUID, token, lang, tz string) error {
+func (m *mockPush) Save(ctx context.Context, personID uuid.UUID, token, lang, tz, channel string) error {
+	m.channel = channel
 	m.saved[token] = personID
 	return nil
 }
@@ -119,8 +121,15 @@ func TestPushToken_SavedForTheCaller(t *testing.T) {
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequest(http.MethodPut, "/push/token", bytes.NewBufferString(`{"token":"abc"}`))
 	h.SaveToken(rec, handler.WithTestAppEntity(req, "person", person))
-	if rec.Code != http.StatusOK || m.saved["abc"] != person {
-		t.Fatalf("expected the token saved for the caller, got %d %v", rec.Code, m.saved)
+	if rec.Code != http.StatusOK || m.saved["abc"] != person || m.channel != "default" {
+		t.Fatalf("expected the token saved for the caller, got %d %v %q", rec.Code, m.saved, m.channel)
+	}
+
+	rec = httptest.NewRecorder()
+	req = httptest.NewRequest(http.MethodPut, "/push/token", bytes.NewBufferString(`{"token":"abc","channel":"silent"}`))
+	h.SaveToken(rec, handler.WithTestAppEntity(req, "person", person))
+	if rec.Code != http.StatusOK || m.channel != "silent" {
+		t.Fatalf("expected the chosen sound saved, got %d %q", rec.Code, m.channel)
 	}
 
 	rec = httptest.NewRecorder()

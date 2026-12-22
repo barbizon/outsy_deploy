@@ -14,7 +14,7 @@ import (
 
 // PushStore keeps the phones that can receive notifications and each person's switches.
 type PushStore interface {
-	Save(ctx context.Context, personID uuid.UUID, token, lang, tz string) error
+	Save(ctx context.Context, personID uuid.UUID, token, lang, tz, channel string) error
 	Delete(ctx context.Context, token string) error
 	KindsOff(ctx context.Context, personID uuid.UUID) ([]string, error)
 	SetKind(ctx context.Context, personID uuid.UUID, kind string, on bool) error
@@ -50,6 +50,8 @@ type pushTokenRequest struct {
 	Lang string `json:"lang"`
 	// TZ is the phone's time zone ("Asia/Jerusalem"); times in notifications are shown in it.
 	TZ string `json:"tz"`
+	// Channel is the sound chosen on this phone, one of push.Channels; older apps send none.
+	Channel string `json:"channel"`
 }
 
 // SaveToken registers the caller's phone (after login, and whenever Firebase replaces the token).
@@ -66,7 +68,10 @@ func (h *PushHandler) SaveToken(w http.ResponseWriter, r *http.Request) {
 	if req.Lang == "" {
 		req.Lang = "en"
 	}
-	if err := h.store.Save(r.Context(), personID, req.Token, req.Lang, req.TZ); err != nil {
+	if !slices.Contains(push.Channels, req.Channel) {
+		req.Channel = push.Channels[0]
+	}
+	if err := h.store.Save(r.Context(), personID, req.Token, req.Lang, req.TZ, req.Channel); err != nil {
 		log.Printf("save push token error: %v", err)
 		writeError(w, http.StatusInternalServerError, "failed to register the phone")
 		return

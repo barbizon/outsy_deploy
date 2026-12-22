@@ -18,11 +18,11 @@ func NewPushTokenRepository(pool *pgxpool.Pool) *PostgresPushTokenRepository {
 }
 
 // Save registers a phone for a person; a phone already known moves to this person.
-func (r *PostgresPushTokenRepository) Save(ctx context.Context, personID uuid.UUID, token, lang, tz string) error {
+func (r *PostgresPushTokenRepository) Save(ctx context.Context, personID uuid.UUID, token, lang, tz, channel string) error {
 	_, err := r.pool.Exec(ctx,
-		`INSERT INTO push_tokens (token, person_id, lang, tz) VALUES ($1, $2, $3, $4)
-		 ON CONFLICT (token) DO UPDATE SET person_id = EXCLUDED.person_id, lang = EXCLUDED.lang, tz = EXCLUDED.tz, updated_at = NOW()`,
-		token, personID, lang, tz)
+		`INSERT INTO push_tokens (token, person_id, lang, tz, channel) VALUES ($1, $2, $3, $4, $5)
+		 ON CONFLICT (token) DO UPDATE SET person_id = EXCLUDED.person_id, lang = EXCLUDED.lang, tz = EXCLUDED.tz, channel = EXCLUDED.channel, updated_at = NOW()`,
+		token, personID, lang, tz, channel)
 	if err != nil {
 		return fmt.Errorf("save push token: %w", err)
 	}
@@ -39,7 +39,7 @@ func (r *PostgresPushTokenRepository) Delete(ctx context.Context, token string) 
 // PhonesFor returns the person's phones, or none when the person turned this kind off.
 func (r *PostgresPushTokenRepository) PhonesFor(ctx context.Context, personID uuid.UUID, kind string) ([]push.Phone, error) {
 	rows, err := r.pool.Query(ctx,
-		`SELECT t.token, t.lang, t.tz FROM push_tokens t JOIN persons p ON p.id = t.person_id
+		`SELECT t.token, t.lang, t.tz, t.channel FROM push_tokens t JOIN persons p ON p.id = t.person_id
 		 WHERE t.person_id = $1 AND NOT ($2 = ANY(p.push_off))`, personID, kind)
 	if err != nil {
 		return nil, fmt.Errorf("list push tokens: %w", err)
@@ -49,7 +49,7 @@ func (r *PostgresPushTokenRepository) PhonesFor(ctx context.Context, personID uu
 	var phones []push.Phone
 	for rows.Next() {
 		var p push.Phone
-		if err := rows.Scan(&p.Token, &p.Lang, &p.TZ); err != nil {
+		if err := rows.Scan(&p.Token, &p.Lang, &p.TZ, &p.Channel); err != nil {
 			return nil, fmt.Errorf("scan push token: %w", err)
 		}
 		phones = append(phones, p)
