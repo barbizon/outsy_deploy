@@ -18,7 +18,6 @@ type SpotHandler struct {
 	repo repository.SpotRepository
 	// Notify, when set, tells people going to a spot that it changed.
 	Notify *Notifications
-	Blocks BlockStore
 }
 
 func NewSpotHandler(repo repository.SpotRepository) *SpotHandler {
@@ -37,9 +36,14 @@ func (h *SpotHandler) Get(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "spot not found")
 		return
 	}
-	if partedFromOwner(r, h.Blocks, spot) {
+	if !callerCanSeeSpot(r, h.repo, spotID) {
 		writeError(w, http.StatusNotFound, "spot not found")
 		return
+	}
+	// The host's contacts are for the host and admins only.
+	if !canModifySpot(r, spot) {
+		spot.Phone = model.MaskPhone(spot.Phone)
+		spot.Email = model.MaskEmail(spot.Email)
 	}
 
 	writeJSON(w, http.StatusOK, spot)
@@ -329,6 +333,22 @@ func (h *SpotHandler) BulkDelete(w http.ResponseWriter, r *http.Request) {
 	}
 
 	writeNoContent(w)
+}
+
+// callerCanSeeSpot applies the map's visibility rule to one spot; admins see every spot.
+func callerCanSeeSpot(r *http.Request, spots repository.SpotRepository, spotID uuid.UUID) bool {
+	if IsAdmin(r) {
+		return true
+	}
+	me := callerPersonID(r)
+	if me == nil {
+		return false
+	}
+	ok, err := spots.CanSee(r.Context(), spotID, *me)
+	if err != nil {
+		log.Printf("can see spot error: %v", err)
+	}
+	return ok
 }
 
 func (h *SpotHandler) getPersonID(r *http.Request) *uuid.UUID {

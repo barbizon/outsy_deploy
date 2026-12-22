@@ -31,6 +31,11 @@ type mockSpotRepo struct {
 	deactivateSiblingsFn func(ctx context.Context, spotID uuid.UUID) error
 	findByOwnerFn      func(ctx context.Context, ownerID uuid.UUID) ([]model.Spot, error)
 	findHistoryFn      func(ctx context.Context, ownerID uuid.UUID) ([]model.Spot, error)
+	hidden             bool // CanSee answers no
+}
+
+func (m *mockSpotRepo) CanSee(ctx context.Context, spotID, personID uuid.UUID) (bool, error) {
+	return !m.hidden, nil
 }
 
 func (m *mockSpotRepo) Create(ctx context.Context, req model.RegisterSpotRequest) (uuid.UUID, error) {

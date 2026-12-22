@@ -126,7 +126,7 @@ func main() {
 	signalHandler.Notify, spotHandler.Notify, personHandler.Notify = notifications, notifications, notifications
 	blockRepo := repository.NewBlockRepository(pool)
 	blockHandler := handler.NewBlockHandler(blockRepo)
-	signalHandler.Blocks, spotHandler.Blocks, notifications.Blocks = blockRepo, blockRepo, blockRepo
+	signalHandler.Blocks, notifications.Blocks = blockRepo, blockRepo
 
 	r := chi.NewRouter()
 

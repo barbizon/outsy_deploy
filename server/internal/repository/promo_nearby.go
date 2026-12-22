@@ -37,6 +37,7 @@ func (r *PromoNearbyRepository) Nearest(ctx context.Context, lat, lng, radiusKm 
 		  AND s.is_private = false
 		  AND s.active
 		  AND s.archived_at IS NULL
+		  AND `+ownerNotLocked+`
 		  AND ST_DWithin(s.location, ST_SetSRID(ST_MakePoint($1, $2), 4326)::geography, $3)
 		  AND (s.activity_type != 'static' OR (s.event_start <= NOW() AND s.event_end > NOW()))
 		ORDER BY ST_Distance(s.location, ST_SetSRID(ST_MakePoint($1, $2), 4326)::geography)

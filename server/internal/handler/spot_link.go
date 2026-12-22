@@ -47,8 +47,10 @@ func (h *SpotHandler) SpotLink(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	title := "A spot"
-	if spot, err := h.repo.FindByID(r.Context(), spotID); err == nil && !spot.IsPrivate && spot.Title != "" {
-		title = spot.Title
+	if public, err := h.repo.CanSee(r.Context(), spotID, uuid.Nil); err == nil && public {
+		if spot, err := h.repo.FindByID(r.Context(), spotID); err == nil && spot.Title != "" {
+			title = spot.Title
+		}
 	}
 	open := "intent://spot/" + spotID.String() + "#Intent;scheme=" + appScheme + ";package=" + appPackage + ";end"
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")

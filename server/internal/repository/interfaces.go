@@ -14,6 +14,8 @@ type SpotRepository interface {
 	UpdateStatus(ctx context.Context, id uuid.UUID, active bool) error
 	UpdateLocation(ctx context.Context, id uuid.UUID, lat, lng float64, locationName string) error
 	FindByID(ctx context.Context, id uuid.UUID) (*model.Spot, error)
+	// CanSee tells whether a person may see a spot (uuid.Nil: someone not signed in).
+	CanSee(ctx context.Context, spotID, personID uuid.UUID) (bool, error)
 	FindByOwner(ctx context.Context, ownerID uuid.UUID) ([]model.Spot, error)
 	FindHistory(ctx context.Context, ownerID uuid.UUID) ([]model.Spot, error)
 	FindNearby(ctx context.Context, lat, lng, radiusKm float64, q string, activeFilter *bool, page, pageSize int, excludeOwner *uuid.UUID, currentPersonID *uuid.UUID) ([]model.SpotNearby, int, error)

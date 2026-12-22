@@ -194,7 +194,22 @@ func (r *PostgresSpotRepository) visibilityWhere(currentPersonID *uuid.UUID, arg
 			JOIN circle_members cm ON sc.circle_id = cm.circle_id
 			WHERE sc.spot_id = s.id AND cm.person_id = %[1]s
 		)
-	) AND NOT `, me) + fmt.Sprintf(blockedBetween, me, "s.owner_id")
+	) AND `+ownerNotLocked+` AND NOT `, me) + fmt.Sprintf(blockedBetween, me, "s.owner_id")
+}
+
+// ownerNotLocked keeps out the spots (alias s) of a person the team locked.
+const ownerNotLocked = `NOT EXISTS (SELECT 1 FROM persons lp WHERE lp.id = s.owner_id AND lp.locked)`
+
+// CanSee tells whether a person may see a spot, by the same rule as the map.
+// uuid.Nil is someone who is not signed in: they see public spots only.
+func (r *PostgresSpotRepository) CanSee(ctx context.Context, spotID, personID uuid.UUID) (bool, error) {
+	args := []any{spotID}
+	where := `s.id = $1` + r.visibilityWhere(&personID, &args)
+	var ok bool
+	if err := r.pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM spots s WHERE `+where+`)`, args...).Scan(&ok); err != nil {
+		return false, fmt.Errorf("check spot visibility: %w", err)
+	}
+	return ok, nil
 }
 
 func (r *PostgresSpotRepository) FindNearby(ctx context.Context, lat, lng, radiusKm float64, q string, activeFilter *bool, page, pageSize int, excludeOwner *uuid.UUID, currentPersonID *uuid.UUID) ([]model.SpotNearby, int, error) {

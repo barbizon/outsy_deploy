@@ -51,7 +51,7 @@ func (h *SignalHandler) RaiseSignal(w http.ResponseWriter, r *http.Request) {
 				writeError(w, http.StatusForbidden, "cannot interact with your own activity")
 				return
 			}
-			if partedFromOwner(r, h.Blocks, spot) {
+			if partedFromOwner(r, h.Blocks, spot) || !callerCanSeeSpot(r, h.spotRepo, req.SpotID) {
 				writeError(w, http.StatusNotFound, "spot not found")
 				return
 			}

@@ -68,6 +68,11 @@ func (h *PersonHandler) Get(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// The record holds the phone and email, so only its owner and admins read it.
+	if !requireCallerIsPerson(w, r, personID) {
+		return
+	}
+
 	person, err := h.repo.FindByID(r.Context(), personID)
 	if err != nil {
 		writeError(w, http.StatusNotFound, "person not found")
