@@ -271,6 +271,11 @@ export async function listPulses(spotId: string | null, state: 'active' | 'upcom
   return { pulses: data.data ?? [], total: data.total };
 }
 
+/** Takes a person's pulse off a spot. */
+export async function deletePulse(id: string): Promise<void> {
+  await api.delete(`/signals/${id}`);
+}
+
 /** Spots whose title contains the text. */
 export async function findSpots(q: string): Promise<SpotListItem[]> {
   const { data } = await api.get<{ data: SpotListItem[] | null }>('/spots', { params: { q, page: 1, page_size: 20 } });

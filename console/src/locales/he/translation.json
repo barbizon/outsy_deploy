@@ -155,7 +155,10 @@
     "spot": "ספוט",
     "none": "אין עדיין פולסים",
     "total": "{{count}} פולסים",
-    "expired": "הסתיימו"
+    "expired": "הסתיימו",
+    "deleteTitle": "למחוק את הפולס?",
+    "deleteText": "{{name}} לא ייספר/תיספר יותר ב״{{spot}}״.",
+    "deleteFailed": "הפולס לא נמחק. נסו שוב."
   },
   "auth": {
     "loginTitle": "ניהול OUTSY",

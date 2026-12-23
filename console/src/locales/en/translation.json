@@ -154,7 +154,10 @@
     "spot": "Spot",
     "none": "No pulses yet",
     "total": "{{count}} pulses",
-    "expired": "Expired"
+    "expired": "Expired",
+    "deleteTitle": "Delete this pulse?",
+    "deleteText": "{{name}} will no longer be counted on “{{spot}}”.",
+    "deleteFailed": "The pulse wasn't deleted. Try again."
   },
   "auth": {
     "loginTitle": "OUTSY Admin",

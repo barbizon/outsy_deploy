@@ -155,7 +155,10 @@
     "spot": "Spot",
     "none": "Ancora nessun pulse",
     "total": "{{count}} pulse",
-    "expired": "Terminati"
+    "expired": "Terminati",
+    "deleteTitle": "Eliminare questa iscrizione?",
+    "deleteText": "{{name}} non sarà più contato/a in “{{spot}}”.",
+    "deleteFailed": "L'iscrizione non è stata eliminata. Riprova."
   },
   "auth": {
     "loginTitle": "OUTSY Admin",

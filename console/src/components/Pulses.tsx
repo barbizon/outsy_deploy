@@ -4,14 +4,16 @@ import {
   TableHead, TableRow, Paper, TablePagination, CircularProgress,
   Chip, TextField, IconButton, ToggleButton, ToggleButtonGroup, Dialog, DialogTitle,
   DialogContent, DialogActions, Button, Avatar, Divider, List,
-  ListItem, ListItemText,
+  ListItem, ListItemText, Alert,
 } from '@mui/material';
+import DeleteIcon from '@mui/icons-material/Delete';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import StarIcon from '@mui/icons-material/Star';
 import SearchIcon from '@mui/icons-material/Search';
 import { useTranslation } from 'react-i18next';
-import { findSpots, listPulses, listRatings, listUserTypes } from '../api/person';
+import { deletePulse, findSpots, listPulses, listRatings, listUserTypes } from '../api/person';
 import type { SpotListItem, SignalAdminItem, RatingListItem, UserType } from '../types';
+import DangerConfirm from './DangerConfirm';
 
 function timeRemaining(expiresAt: string): string {
   const diff = new Date(expiresAt).getTime() - Date.now();
@@ -40,6 +42,9 @@ export default function Pulses() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(20);
 
+  const [toDelete, setToDelete] = useState<SignalAdminItem | null>(null);
+  const [deleteFailed, setDeleteFailed] = useState(false);
+
   // View Signal Dialog
   const [viewSignal, setViewSignal] = useState<SignalAdminItem | null>(null);
   const [signalRating, setSignalRating] = useState<RatingListItem | null>(null);
@@ -64,6 +69,20 @@ export default function Pulses() {
   }, [spot, state, page, rowsPerPage]);
 
   useEffect(() => { load(); }, [load]);
+
+  const remove = async () => {
+    if (!toDelete) return;
+    setToDelete(null);
+    setDeleteFailed(false);
+    try {
+      await deletePulse(toDelete.id);
+      // The last one on a page: go back a page, which loads by itself.
+      if (signals.length === 1 && page > 0) setPage(page - 1);
+      else await load();
+    } catch {
+      setDeleteFailed(true);
+    }
+  };
 
   const search = async () => {
     if (!query.trim()) {
@@ -157,6 +176,8 @@ export default function Pulses() {
         )}
       </Box>
 
+      {deleteFailed && <Alert severity="error" onClose={() => setDeleteFailed(false)} sx={{ mb: 2 }}>{t('joins.deleteFailed')}</Alert>}
+
       {loading ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
           <CircularProgress />
@@ -205,9 +226,12 @@ export default function Pulses() {
                       </TableCell>
                       <TableCell sx={{ whiteSpace: 'nowrap' }}>{s.score ? `★ ${s.score}` : '—'}</TableCell>
                       <TableCell>{new Date(s.created_at).toLocaleString()}</TableCell>
-                      <TableCell align="right">
+                      <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
                         <IconButton size="small" onClick={() => setViewSignal(s)}>
                           <VisibilityIcon fontSize="small" />
+                        </IconButton>
+                        <IconButton size="small" color="error" aria-label={t('common.delete')} onClick={() => setToDelete(s)}>
+                          <DeleteIcon fontSize="small" />
                         </IconButton>
                       </TableCell>
                     </TableRow>
@@ -227,6 +251,14 @@ export default function Pulses() {
           </TableContainer>
         </>
       )}
+
+      <DangerConfirm
+        open={Boolean(toDelete)}
+        title={t('joins.deleteTitle')}
+        message={t('joins.deleteText', { name: toDelete?.person_name || '—', spot: toDelete?.spot_title })}
+        onConfirm={remove}
+        onCancel={() => setToDelete(null)}
+      />
 
       <Dialog open={Boolean(viewSignal)} onClose={() => setViewSignal(null)} maxWidth="sm" fullWidth>
         {viewSignal && (
